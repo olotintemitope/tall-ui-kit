@@ -8,7 +8,9 @@
     Server-rendered SVG: each part is a stroke on one circle (stroke-dasharray), so the
     ring needs no path maths and no script. A 1-unit gap separates the parts of a donut
     so neighbours with close shades stay apart; parts at zero draw nothing but stay in
-    the legend. The donut's centre shows the total, or `centre` and `caption`.
+    the legend. The donut's centre shows the total, or `centre` and `caption`. The
+    legend keeps at least 192px, so on a narrow card it wraps under the ring rather
+    than squeezing its labels.
 
     Colours are chart tokens. Unset ones follow chart-1, chart-accent, chart-2, chart-3,
     chart-axis, so at most 5 parts; more throws in local and testing ("fold the rest
@@ -102,7 +104,7 @@
             @endunless
         </div>
         @if ($legend)
-            <ul class="flex min-w-0 flex-1 flex-col gap-1.5" aria-hidden="true" data-chart-legend>
+            <ul class="flex min-w-48 flex-1 flex-col gap-1.5" aria-hidden="true" data-chart-legend>
                 @foreach ($parts as $p)
                     <li class="type-meta flex items-center gap-2">
                         <span class="inline-block size-2 shrink-0 forced-color-adjust-none" style="background-color: var(--color-{{ $p['color'] }})"></span>

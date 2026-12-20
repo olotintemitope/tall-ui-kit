@@ -44,6 +44,13 @@ describe('donut and pie', function () {
             ->toContain('stroke-dasharray="100 0"');
     });
 
+    it('lets the legend wrap under the ring on a narrow card instead of squeezing it', function () {
+        $html = Blade::render('<x-ui.chart.donut :segments="[[\'label\' => \'Passed\', \'value\' => 3]]" />');
+
+        expect($html)->toContain('flex min-w-0 flex-wrap')
+            ->toContain('min-w-48 flex-1');
+    });
+
     it('shows the empty message when every part is zero', function () {
         $html = Blade::render('<x-ui.chart.donut :segments="[[\'label\' => \'A\', \'value\' => 0]]" empty="No candidates yet." />');
 
