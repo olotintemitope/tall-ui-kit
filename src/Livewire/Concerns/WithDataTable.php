@@ -400,8 +400,19 @@ trait WithDataTable
             throw ValidationException::withMessages(['action' => 'Confirm this action first.']);
         }
 
+        $dispatchedBefore = count((array) \Livewire\store($this)->get('dispatched', []));
         $result = ($action->handler)($row);
         $this->tableMemo = [];
+
+        // A handler that only opens a dialog or sheet (Edit, End, a reason to give) has done nothing yet: a success
+        // toast then announced an outcome before the person chose it. Such a handler, or one returning false, is quiet;
+        // a string it returns is still said.
+        $openedDialog = collect(array_slice((array) \Livewire\store($this)->get('dispatched', []), $dispatchedBefore))
+            ->contains(fn (mixed $event): bool => is_object($event) && method_exists($event, 'serialize')
+                && ($event->serialize()['name'] ?? null) === 'open-dialog');
+        if ($result === false || ($openedDialog && ! is_string($result))) {
+            return;
+        }
         $this->dispatch('toast', type: 'success', message: is_string($result) ? $result : $action->label.': '.$this->tableRowLabel($row));
     }
 
