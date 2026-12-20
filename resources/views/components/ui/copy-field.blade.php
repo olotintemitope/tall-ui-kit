@@ -30,6 +30,7 @@
     $force = in_array($attributes->get('data-force'), ['copied', 'failed'], true) ? $attributes->get('data-force') : null;
     $options = array_filter(['value' => $value, 'toast' => $toast ?: null, 'force' => $force], fn ($v) => $v !== null);
     // Inside x-ui.field the field's label points at this input; alone, a stable id from the text.
+    $id = \TallUiKit\Support\FormControl::inheritedId($id); // a form's or sheet's id is not this input's
     $controlId = ($id || $name) ? \TallUiKit\Support\FormControl::id($id, $name) : 'copy-field-'.substr(md5($text.($label ?? '')), 0, 8);
     $widths = ['full' => 'w-full', 'md' => 'w-full max-w-sm', 'sm' => 'w-full max-w-60'];
 @endphp

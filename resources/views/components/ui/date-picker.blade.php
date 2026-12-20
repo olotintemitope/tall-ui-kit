@@ -64,7 +64,7 @@
 
     $model = FormControl::model($attributes);
     $fieldName = $name ?? $model ?? ($bind['start']['name'] ?? null);
-    $controlId = FormControl::id($attributes->get('id', $id), $fieldName) ?? 'date-'.Str::lower(Str::random(8));
+    $controlId = FormControl::id($attributes->get('id', FormControl::inheritedId($id)), $fieldName) ?? 'date-'.Str::lower(Str::random(8));
     $message = FormControl::error($errors ?? null, $fieldName, $error)
         ?? ($bind ? (FormControl::error($errors ?? null, $bind['start']['name']) ?? FormControl::error($errors ?? null, $bind['end']['name'])) : null);
     $isInvalid = $invalid ?? (bool) $message;

@@ -13,7 +13,7 @@
 
     $binding = $attributes->filter(fn ($value, $key) => str_starts_with($key, 'wire:model') || $key === 'x-model' || str_starts_with($key, 'x-model.'));
     $fieldName = $name ?? FormControl::model($attributes);
-    $controlId = FormControl::id($attributes->get('id', $id), $fieldName) ?? 'switch-'.uniqid();
+    $controlId = FormControl::id($attributes->get('id', FormControl::inheritedId($id)), $fieldName) ?? 'switch-'.uniqid();
     $message = FormControl::error($errors ?? null, $fieldName, $error);
     $isInvalid = $invalid ?? (bool) $message;
     $descriptionId = $description ? $controlId.'-description' : null;

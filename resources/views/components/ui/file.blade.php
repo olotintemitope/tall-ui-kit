@@ -42,7 +42,7 @@
     use TallUiKit\Support\FormControl;
 
     $fieldName = $name ?? FormControl::model($attributes);
-    $controlId = FormControl::id($attributes->get('id', $id), $fieldName) ?? 'file-'.uniqid();
+    $controlId = FormControl::id($attributes->get('id', FormControl::inheritedId($id)), $fieldName) ?? 'file-'.uniqid();
     $message = FormControl::error($errors ?? null, $fieldName ? preg_replace('/\.\*$/', '', $fieldName) : null, $error);
     $isInvalid = $invalid ?? (bool) $message;
     $areaHintId = $controlId.'-area';

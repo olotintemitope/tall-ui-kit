@@ -28,7 +28,7 @@
     use TallUiKit\Support\FormControl;
 
     $fieldName = $name ?? FormControl::model($attributes);
-    $controlId = FormControl::id($attributes->get('id', $id), $fieldName) ?? 'combobox-'.uniqid();
+    $controlId = FormControl::id($attributes->get('id', FormControl::inheritedId($id)), $fieldName) ?? 'combobox-'.uniqid();
     $message = FormControl::error($errors ?? null, $fieldName, $error);
     $isInvalid = $invalid ?? (bool) $message;
     $list = collect($options)->map(fn ($option, $key) => is_array($option)

@@ -9,7 +9,7 @@
     use TallUiKit\Support\FormControl;
 
     $fieldName = $name ?? FormControl::model($attributes);
-    $controlId = FormControl::id($attributes->get('id', $id), $fieldName);
+    $controlId = FormControl::id($attributes->get('id', FormControl::inheritedId($id)), $fieldName);
     $message = FormControl::error($errors ?? null, $fieldName, $error);
     $isInvalid = $invalid ?? (bool) $message;
 @endphp

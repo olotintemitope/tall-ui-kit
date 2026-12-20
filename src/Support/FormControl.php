@@ -30,6 +30,37 @@ class FormControl
     }
 
     /**
+     * The id a control inherited through @aware, kept only when it is the enclosing x-ui.field's.
+     *
+     * @aware hands down the nearest ancestor's `id`, whichever component that is. A field given
+     * only a name passes none, so a control inside `<x-ui.form id="…">` took the form's id: every
+     * control in the form shared it and no label pointed at its own control. The nearest ancestor
+     * holding an id must be an x-ui.field; any other (a form, a sheet, a card) is not the control's.
+     */
+    public static function inheritedId(?string $awareId): ?string
+    {
+        if (blank($awareId)) {
+            return null;
+        }
+
+        $factory = app('view');
+        [$stack, $data] = (fn (): array => [$this->componentStack ?? [], $this->componentData ?? []])->call($factory);
+
+        // Blade has taken the control off the stack before its view renders, so the top is its parent
+        for ($i = count($stack) - 1; $i >= 0; $i--) {
+            if (! array_key_exists('id', $data[$i] ?? [])) {
+                continue;
+            }
+            $view = $stack[$i];
+            $name = is_string($view) ? $view : (is_object($view) && method_exists($view, 'name') ? (string) $view->name() : '');
+
+            return preg_match('/(^|[:.\/])ui\.field$/', $name) === 1 ? $awareId : null;
+        }
+
+        return $awareId;
+    }
+
+    /**
      * Width classes for a control box. `full|lg|md|sm|xs`; anything else
      * (including a parent component's unrelated `width`) falls back to the
      * control's own default. Inside x-ui.field-row every control fills its column.

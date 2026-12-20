@@ -43,7 +43,7 @@
     use TallUiKit\Support\FormControl;
 
     $fieldName = $name ?? FormControl::model($attributes);
-    $controlId = FormControl::id($attributes->get('id', $id), $fieldName) ?? 'tags-'.substr(md5(json_encode([$label, $suggestions, $placeholder])), 0, 6);
+    $controlId = FormControl::id($attributes->get('id', FormControl::inheritedId($id)), $fieldName) ?? 'tags-'.substr(md5(json_encode([$label, $suggestions, $placeholder])), 0, 6);
     $message = FormControl::error($errors ?? null, $fieldName, $error);
     $isInvalid = $invalid ?? (bool) $message;
     $list = collect($suggestions)->map(fn ($s) => is_array($s) ? ['value' => (string) ($s['value'] ?? $s[0]), 'hint' => $s['hint'] ?? $s[1] ?? null] : ['value' => (string) $s, 'hint' => null])->values();

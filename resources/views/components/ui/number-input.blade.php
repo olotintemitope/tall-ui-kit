@@ -23,7 +23,7 @@
 
     $model = FormControl::model($attributes);
     $fieldName = $name ?? $model;
-    $controlId = FormControl::id($attributes->get('id', $id), $fieldName) ?? 'number-'.uniqid();
+    $controlId = FormControl::id($attributes->get('id', FormControl::inheritedId($id)), $fieldName) ?? 'number-'.uniqid();
     $message = FormControl::error($errors ?? null, $fieldName, $error);
     $isInvalid = $invalid ?? (bool) $message;
     $small = FormControl::size($size) === 'sm';

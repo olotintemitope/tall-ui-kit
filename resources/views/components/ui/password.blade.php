@@ -11,7 +11,7 @@
 @aware(['name' => null, 'id' => null])
 
 @php
-    $hintId = 'password-strength-'.\Illuminate\Support\Str::slug($id ?? $name ?? \TallUiKit\Support\FormControl::model($attributes) ?? 'password');
+    $hintId = 'password-strength-'.\Illuminate\Support\Str::slug(\TallUiKit\Support\FormControl::inheritedId($id) ?? $name ?? \TallUiKit\Support\FormControl::model($attributes) ?? 'password');
 @endphp
 
 <div x-data="uiPassword({ strength: @js((bool) $strength) })" class="flex w-full flex-col" data-password>

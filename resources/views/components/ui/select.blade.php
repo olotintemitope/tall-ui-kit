@@ -36,7 +36,7 @@
 
     $model = FormControl::model($attributes);
     $fieldName = $name ?? $model;
-    $controlId = FormControl::id($attributes->get('id', $id), $fieldName) ?? 'select-'.Str::lower(Str::random(8));
+    $controlId = FormControl::id($attributes->get('id', FormControl::inheritedId($id)), $fieldName) ?? 'select-'.Str::lower(Str::random(8));
     $message = FormControl::error($errors ?? null, $fieldName, $error);
     $isInvalid = $invalid ?? (bool) $message;
     $isDisabled = (bool) $attributes->get('disabled', false);
