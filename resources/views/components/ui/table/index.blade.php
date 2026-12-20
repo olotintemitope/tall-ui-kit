@@ -33,9 +33,11 @@
     ]) }}
     x-data="{ scrolls: false }"
     x-init="new ResizeObserver(() => { scrolls = $el.scrollWidth > $el.clientWidth + 1 || $el.scrollHeight > $el.clientHeight + 1 }).observe($el)"
-    x-bind:tabindex="scrolls ? 0 : null"
-    x-bind:role="scrolls ? 'region' : null"
-    x-bind:aria-label="scrolls ? @js($caption ?? 'Table') : null"
+    {{-- $data.scrolls, not scrolls: when Livewire redraws a table (a row moving between filtered lists) Alpine can
+         evaluate these before the x-data scope is back, and a bare name threw "scrolls is not defined" --}}
+    x-bind:tabindex="$data.scrolls ? 0 : null"
+    x-bind:role="$data.scrolls ? 'region' : null"
+    x-bind:aria-label="$data.scrolls ? @js($caption ?? 'Table') : null"
     data-table
     @if ($sticky) data-table-sticky @endif
 >

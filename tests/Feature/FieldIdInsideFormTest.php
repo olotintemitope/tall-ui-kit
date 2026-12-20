@@ -33,3 +33,10 @@ it('ignores a form id for a control without a field, using its own name', functi
 
     expect(substr_count($html, 'id="search-form"'))->toBe(1)->and($html)->toContain('id="field-q"');
 });
+
+it('reads a table\'s scroll state through $data, so a Livewire redraw never throws "scrolls is not defined"', function () {
+    $html = (string) $this->blade('<x-ui.table caption="Requests"><x-slot:head><x-ui.table.th>Name</x-ui.table.th></x-slot:head></x-ui.table>');
+
+    expect($html)->toContain('x-bind:tabindex="$data.scrolls ? 0 : null"')
+        ->not->toMatch('/x-bind:[a-z-]+="scrolls\b/');
+});
