@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'intro' => 'Server-rendered SVG charts: line, bar, stacked-bar, bar-horizontal and sparkline, up to 3 series. Pass static `labels` and `series` arrays; a small Alpine component only adds the hover crosshair, tooltip and keyboard read-out.',
+    'intro' => 'Server-rendered SVG charts: line, bar, stacked-bar, bar-horizontal and sparkline (up to 3 series), plus the shaped types donut, pie, gauge, heatmap and funnel. Pass static `labels` and `series` arrays; a small Alpine component only adds the hover crosshair, tooltip and keyboard read-out.',
     'keyboard' => [
         ['Tab', 'Focuses the plot of a line, bar or stacked-bar chart.'],
         ['Right / Left', 'Moves the active point and announces its label and values.'],
@@ -19,10 +19,12 @@ return [
     'do' => [
         'Use chart tokens (`chart-1`, `chart-2`, `chart-3`, `chart-accent`) for series colours.',
         'Use `bar-horizontal` or `x-ui.ranked-list` with `share` for ranked categories.',
-        'Use `x-ui.segment-bar` for one whole split into parts.',
+        'Use `x-ui.segment-bar` for one whole split into parts inside a row, and `donut` for the same in a dashboard tile.',
+        'Use `gauge` for one headline figure with a good end, `heatmap` for a rows-by-columns grid, `funnel` for steps that lose people.',
     ],
     'dont' => [
-        'Draw donut, pie or gauge charts, or fill under a line with a gradient.',
+        'Hand-draw a donut, pie or gauge: use the chart types, which keep the legend, shares and accessible name.',
+        'Fill under a line with a gradient, or give a pie more than 5 parts.',
         'Add a fourth series: it throws in local and testing.',
         'Animate charts yourself: they draw in once (`motion="none"` opts out).',
     ],

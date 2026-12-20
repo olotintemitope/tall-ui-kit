@@ -8,6 +8,17 @@
       bar-horizontal  ranked categories: label (body) left, value (numeric) right;
                       the ranked-list share rows up to 8 rows, denser rows above that
       sparkline       24px trend line for tables and stat strips (x-ui.chart.sparkline)
+      donut, pie      one whole in up to 5 parts, ring or filled circle with a legend of
+                      counts and shares (x-ui.chart.donut); labels name the parts, the
+                      first series holds the values; `centre` and `caption` go in the ring
+      gauge           one figure on a half ring against min..max (x-ui.chart.gauge); the
+                      first point of the first series is the value; `max`, `low`, `high`,
+                      `optimum`, `target` and `targetLabel` as on x-ui.meter
+      heatmap         rows by columns, each cell shaded by its size, as a real table
+                      (x-ui.chart.heatmap); `rows` is a list of {label, values}, labels
+                      name the columns
+      funnel          steps that each lose people, with the drop between steps and the
+                      biggest drop marked (x-ui.chart.funnel); labels name the steps
     Line, bar and stacked-bar are server-rendered SVG and HTML (geometry from
     TallUiKit\Support\Charts\ChartPlot); the `uiChart` Alpine component (resources/js/charts.js)
     only draws the hover crosshair, dots and tooltip and the keyboard read-out.
@@ -25,7 +36,7 @@
 
     Props:
       type, series (list of {name|label, token|color (chart token), points|data,
-      total?}), labels (ISO days or category names), height (default 160, sm 120, or
+      total?, tokens? (donut and pie: one chart token per part)}), labels (ISO days or category names), height (default 160, sm 120, or
       an h-* class), money, currency, stacked (bar + stacked = stacked-bar), yFormat
       (number | compact | percent), empty (message over an all-zero plot), title,
       period ("Last 30 days"), label (accessible name; defaults to the title), total
@@ -34,7 +45,9 @@
       toggle (chart/table switch), loading, error (message), alpine (component name),
       motion (enter | none: line and bar plots draw in once, the first time they come
       into view; `none`, or data-motion-static on the chart or an ancestor, shows them
-      at once. Never replayed by a morph; resources/js/motion.js, "Chart entrance").
+      at once. Never replayed by a morph; resources/js/motion.js, "Chart entrance"),
+      and for the shaped types: centre, caption (donut), max, low, high, optimum,
+      target, targetLabel (gauge), rows, rowHeader, scale (heatmap).
     Slots: actions, summary.
     More than 3 series, or an unknown type, throws in local and testing.
 --}}
@@ -61,23 +74,35 @@
     'error' => null,
     'alpine' => 'uiChart',
     'motion' => 'enter',
+    'centre' => null,
+    'caption' => null,
+    'max' => 100,
+    'low' => null,
+    'high' => null,
+    'optimum' => null,
+    'target' => null,
+    'targetLabel' => 'Target',
+    'rows' => [],
+    'rowHeader' => 'Name',
+    'scale' => 'all',
 ])
 
 @php
     use TallUiKit\Support\Format;
 
     $type = $type === 'bar' && $stacked ? 'stacked-bar' : $type;
-    $types = ['line', 'bar', 'stacked-bar', 'bar-horizontal', 'sparkline'];
+    $types = ['line', 'bar', 'stacked-bar', 'bar-horizontal', 'sparkline', 'donut', 'pie', 'gauge', 'heatmap', 'funnel'];
+    $shaped = in_array($type, ['donut', 'pie', 'gauge', 'heatmap', 'funnel'], true);
     $strict = app()->environment('local', 'testing');
 
     if (! in_array($type, $types, true)) {
         if ($strict) {
-            throw new InvalidArgumentException("x-ui.chart: unknown type [{$type}]. Use ".implode(', ', $types).'. Pie, donut, gauge, radar and area charts are not part of the kit.');
+            throw new InvalidArgumentException("x-ui.chart: unknown type [{$type}]. Use ".implode(', ', $types).'. Radar and area charts are not part of the kit.');
         }
         $type = 'line';
     }
 
-    if (count($series) > 3 && $strict) {
+    if (count($series) > 3 && $strict && ! $shaped) {
         throw new InvalidArgumentException('x-ui.chart: at most 3 series, got '.count($series).'. Fold the rest into "Other" or split the chart.');
     }
 
@@ -95,9 +120,11 @@
     });
 
     $labels = array_values($labels);
-    $isEmpty = $normalised->every(fn (array $s): bool => collect($s['data'])->every(fn ($v): bool => (float) $v === 0.0));
+    $isEmpty = $type === 'heatmap' ? false : $normalised->every(fn (array $s): bool => collect($s['data'])->every(fn ($v): bool => (float) $v === 0.0));
     $sum = $normalised->sum('total');
-    $total = $total ?? ($title !== null ? $sum : null);
+    // A shaped chart's parts are not a running total (a funnel's steps overlap, a gauge
+    // is one figure), so it only shows a summary figure when one is passed in.
+    $total = $total ?? ($title !== null && ! $shaped ? $sum : null);
 
     $heights = ['default' => 'h-40', 'sm' => 'h-30'];
     $heightClass = $heights[$height] ?? (is_string($height) && str_starts_with($height, 'h-') ? $height : 'h-40');
@@ -301,6 +328,23 @@
                 <div class="@container relative col-start-2 *:type-caption *:absolute *:top-1 *:-translate-x-1/2 *:whitespace-nowrap" aria-hidden="true" data-chart-xticks>{!! $xTicksHtml !!}</div>
             </div>
             <p class="sr-only" aria-live="polite" x-ref="live" data-chart-live></p>
+        @elseif ($shaped)
+            @php
+                $values = $normalised->first()['data'] ?? [];
+                $parts = collect($labels)->values()->map(fn ($l, $i): array => ['label' => (string) $l, 'value' => $values[$i] ?? 0, 'color' => $series[0]['tokens'][$i] ?? null])->all();
+                $gap = $hasHeader || $hasSummary ? 'mt-3' : '';
+            @endphp
+            <div x-show="view === 'chart'" @class([$gap])>
+                @if ($type === 'donut' || $type === 'pie')
+                    <x-ui.chart.donut :segments="$parts" :variant="$type" :label="$ariaLabel" :centre="$centre" :caption="$caption" :empty="$empty" :format="$yFormat === 'percent' ? 'percent' : 'number'" />
+                @elseif ($type === 'gauge')
+                    <x-ui.chart.gauge :value="$values[0] ?? 0" :max="$max" :low="$low" :high="$high" :optimum="$optimum" :target="$target" :target-label="$targetLabel" :label="$label ?? $title ?? 'Gauge'" :caption="$caption" />
+                @elseif ($type === 'heatmap')
+                    <x-ui.chart.heatmap :rows="$rows" :labels="$labels" :label="$label ?? $title ?? 'Heatmap'" :row-header="$rowHeader" :scale="$scale" :format="$yFormat" :empty="$empty" />
+                @else
+                    <x-ui.chart.funnel :steps="$parts" :label="$label ?? $title ?? 'Funnel'" :format="$yFormat === 'compact' ? 'compact' : 'number'" :empty="$empty" />
+                @endif
+            </div>
         @else
             {{-- bar-horizontal: rows of label, bar and value. --}}
             @php
@@ -340,6 +384,7 @@
             mode a money table leaves the accessibility tree, as the plot's name already says
             the total is hidden.
         --}}
+        @unless (in_array($type, ['gauge', 'heatmap'], true))
         <div
             class="sr-only"
             @if ($toggle) x-bind:class="{ 'sr-only': view !== 'table', 'mt-3 overflow-x-auto rounded-lg border border-line': view === 'table' }" @endif
@@ -350,9 +395,9 @@
                 <caption class="sr-only">{{ ($title ?? $label ?? 'Chart').' data' }}</caption>
                 <thead>
                     <tr class="border-b border-line bg-panel-footer">
-                        <x-ui.table.th>{{ $type === 'bar-horizontal' ? 'Name' : 'Date' }}</x-ui.table.th>
+                        <x-ui.table.th>{{ $type === 'bar-horizontal' || $shaped ? 'Name' : 'Date' }}</x-ui.table.th>
                         @foreach ($normalised as $s)
-                            <x-ui.table.th numeric>{{ $type === 'bar-horizontal' && $normalised->count() === 1 ? 'Value' : $s['label'] }}</x-ui.table.th>
+                            <x-ui.table.th numeric>{{ ($type === 'bar-horizontal' || $shaped) && $normalised->count() === 1 ? 'Value' : $s['label'] }}</x-ui.table.th>
                         @endforeach
                     </tr>
                 </thead>
@@ -377,6 +422,7 @@
                 </tbody>
             </table>
         </div>
+        @endunless
     @endif
 </div>
 @endif
