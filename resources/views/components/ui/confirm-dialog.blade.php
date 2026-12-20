@@ -7,4 +7,4 @@
 --}}
 @props(['name', 'title', 'description' => null, 'confirmLabel' => 'Delete', 'action' => null, 'variant' => 'destructive'])
 
-<x-ui.confirm :name="$name" :title="$title" :description="$description" :confirm-label="$confirmLabel" :action="$action" :variant="$variant === 'destructive' ? 'destructive' : 'default'" {{ $attributes }} />
+<x-ui.confirm :name="$name" :title="$title" :description="$description" :confirm-label="$confirmLabel" :action="$action" :variant="in_array($variant, ['destructive', 'danger'], true) ? 'destructive' : 'default'" {{ $attributes }} />

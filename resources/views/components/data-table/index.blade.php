@@ -81,7 +81,7 @@
 <div wire:ignore data-dt-static-tail>@if ($initial)
 @if ($table->rowActions !== [])<x-data-table.row-menu :table="$table" />@endif
 @foreach ([...$table->bulkActions, ...$table->rowActions] as $action)
-@if ($action->needsConfirmation())<x-ui.confirm-dialog :name="$table->name.'-'.$action->kind.'-'.$action->key" :title="$action->confirmTitle" :description="$action->confirmDescription" :confirm-label="$action->confirmLabel" :variant="$action->destructive ? 'destructive' : 'default'" />@endif
+@if ($action->needsConfirmation())<x-ui.confirm-dialog :name="$table->name.'-'.$action->kind.'-'.$action->key" :title="$action->confirmTitle" :description="$action->confirmDescription" :confirm-label="$action->confirmLabel" :variant="$action->isDanger() ? 'destructive' : 'default'" />@endif
 @endforeach
 @endif</div>
 </div>

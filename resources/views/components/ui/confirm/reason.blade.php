@@ -68,6 +68,6 @@
 
     <x-slot:footer>
         <x-ui.button variant="outline" size="sm" x-on:click="close()" data-dialog-cancel>Cancel</x-ui.button>
-        <x-ui.dialog.action :variant="$variant === 'destructive' ? 'destructive' : 'default'" x-on:click="{{ $run }}" data-confirm-action>{{ $confirmLabel }}</x-ui.dialog.action>
+        <x-ui.dialog.action :variant="in_array($variant, ['destructive', 'danger'], true) ? 'destructive' : 'default'" x-on:click="{{ $run }}" data-confirm-action>{{ $confirmLabel }}</x-ui.dialog.action>
     </x-slot:footer>
 </x-ui.dialog.base>

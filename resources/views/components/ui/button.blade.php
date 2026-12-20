@@ -1,7 +1,7 @@
 {{--
     Button or link styled as a button.
     Props: variant (default|primary|secondary|outline|ghost|destructive|link; `primary` is an
-    alias of `default`), size (default h-9, `md` is an alias of `default` | sm h-8 | lg h-10 | icon 36 | icon-sm 32 | icon-lg 40), href
+    alias of `default`, `danger` of `destructive`: a delete is always red, whichever word is used), size (default h-9, `md` is an alias of `default` | sm h-8 | lg h-10 | icon 36 | icon-sm 32 | icon-lg 40), href
     (renders an <a>), type (button), loading (a Livewire action name, or true for any: a
     spinner over the label while it runs, same width, aria-busy and clicks blocked),
     busy (the loading state drawn statically, e.g. while an Alpine fetch runs), disabled
@@ -29,6 +29,9 @@
 @props(['variant' => 'default', 'size' => 'default', 'href' => null, 'type' => 'button', 'loading' => null, 'busy' => false, 'disabled' => false, 'pressed' => null])
 
 @php
+    // `danger` is the word x-ui.dropdown.item, x-ui.alert and x-ui.badge use: the same red here.
+    $variant = $variant === 'danger' ? 'destructive' : $variant;
+
     $variants = [
         'default' => 'bg-primary text-on-primary border border-primary-hover state-hover:bg-primary-fill-hover state-active:bg-primary-fill-active',
         'secondary' => 'bg-secondary text-on-secondary border border-secondary state-hover:bg-secondary-light state-hover:border-secondary-light state-active:bg-neutral-900 state-active:border-neutral-900',

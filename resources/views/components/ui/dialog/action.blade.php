@@ -6,7 +6,10 @@
 --}}
 @props(['variant' => 'default', 'type' => 'button', 'form' => null])
 
-@php $spinner = in_array($variant, ['secondary', 'destructive'], true) ? 'inverse' : 'default'; @endphp
+@php
+    $variant = $variant === 'danger' ? 'destructive' : $variant;
+    $spinner = in_array($variant, ['secondary', 'destructive'], true) ? 'inverse' : 'default';
+@endphp
 
 <x-ui.button
     :variant="$variant"

@@ -34,8 +34,8 @@
         @php
             $classes = [
                 'flex min-h-8 w-full items-center gap-2 rounded-md px-2 py-1.5 text-left font-body text-body outline-none transition-colors duration-100 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus [&_svg]:size-4',
-                'text-danger-text hover:bg-danger-tint focus:bg-danger-tint' => $action->destructive,
-                'text-ink hover:bg-surface-subtle focus:bg-surface-subtle [&_svg]:text-ink-muted' => ! $action->destructive,
+                'text-danger-text hover:bg-danger-tint focus:bg-danger-tint' => $action->isDanger(),
+                'text-ink hover:bg-surface-subtle focus:bg-surface-subtle [&_svg]:text-ink-muted' => ! $action->isDanger(),
             ];
         @endphp
         @if ($action->url)

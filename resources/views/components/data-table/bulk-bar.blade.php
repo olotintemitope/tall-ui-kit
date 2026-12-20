@@ -27,7 +27,7 @@
     <div class="flex flex-wrap items-center gap-2">
         @foreach ($table->bulkActions as $action)
             <x-ui.button
-                :variant="$action->destructive ? 'destructive' : 'outline'"
+                :variant="$action->isDanger() ? 'destructive' : 'outline'"
                 size="sm"
                 x-on:click="bulk({{ \Illuminate\Support\Js::from($action->key) }}, {{ $action->needsConfirmation() ? 'true' : 'false' }}, $el)"
                 data-fk="bulk-{{ $action->key }}"

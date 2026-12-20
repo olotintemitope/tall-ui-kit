@@ -17,7 +17,7 @@
     $run = $action
         ? 'run('.collect([$action, ...$params])->map(fn ($v) => (string) \Illuminate\Support\Js::from($v))->implode(', ').')'
         : '$dispatch(\'confirmed\', name); close(true)';
-    $destructive = $variant === 'destructive';
+    $destructive = in_array($variant, ['destructive', 'danger'], true);
 @endphp
 
 <x-ui.dialog.base

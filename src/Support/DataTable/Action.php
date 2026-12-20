@@ -20,6 +20,7 @@ use Illuminate\Database\Eloquent\Model;
  *  - ability: capability checked on the server before the action runs and before it is shown.
  *  - destructive: danger styling and a confirm dialog (confirmTitle, confirmDescription,
  *    confirmLabel). The server refuses a destructive action that was not confirmed.
+ *    A delete (key or label starting delete/destroy) is drawn red even without it: isDanger().
  *  - handler: bulk gets (Builder $rows, int $count) where $rows is already re-scoped
  *    through tableQuery(); row gets (Model $row), loaded through tableQuery().
  *  - url (row): Closure(Model): string, rendered as a link instead of a button.
@@ -79,6 +80,14 @@ final class Action
         $this->destructive = true;
 
         return $this->confirm($title, $description, $confirmLabel);
+    }
+
+    /** Drawn red: marked destructive, or a delete by its key or label (a delete is always red). */
+    public function isDanger(): bool
+    {
+        return $this->destructive
+            || (bool) preg_match('/^(delete|destroy)\b/i', str_replace(['-', '_'], ' ', $this->key))
+            || (bool) preg_match('/^(delete|destroy)\b/i', trim($this->label));
     }
 
     /** A confirm dialog without the danger styling. */
