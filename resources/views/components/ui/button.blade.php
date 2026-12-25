@@ -8,7 +8,8 @@
     (aria-disabled on a <button>, which stays focusable with clicks blocked, or an <a>
     with aria-disabled and no href), pressed (true or
     false makes it a toggle with aria-pressed; bind x-bind:aria-pressed for live state).
-    Everything else passes through (wire:click, x-on).
+    Everything else passes through (wire:click, x-on). A layout class you pass (display,
+    justify, items, text-align, gap, padding, w, h, min-h) replaces the button's own.
 
     States (docs/ui-kit.md "States"), from App-wide variants in app.css so the /admin/ui
     matrix can force them with data-force="hover|active|focus":
@@ -68,6 +69,10 @@
             ? ($size === 'sm' ? 'text-meta font-medium' : 'text-body-strong')
             : ($sizes[$size] ?? $sizes['default']),
     ];
+
+    // Layout classes the caller passes (block, justify-between, text-left, p-0, w-full...)
+    // replace the button's own, instead of losing to them in the stylesheet.
+    $classes = [\TallUiKit\Support\ClassOverrides::apply($classes, $attributes->get('class'))];
 
     $target = is_string($loading) ? $loading : null;
 
