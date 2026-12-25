@@ -97,7 +97,7 @@ describe('chat', function () {
 
         expect($html)->toContain('data-chat-state="sending">Sending<')
             ->toContain('data-chat-state="edited">Edited<')
-            ->toContain('wire:click="retry(\'z\')"');
+            ->toContain('wire:click="retry(&#039;z&#039;)"');
     });
 
     it('shows image attachments as buttons for the shared dialog and files as rows', function () {
@@ -227,7 +227,7 @@ describe('chat', function () {
         $html = cm('<x-ui.chat id="r1" reply-action="reply" reply-label="Answer" :messages="[[\'key\' => \'a\', \'author\' => \'Ada\', \'body\' => \'Hi\'], [\'key\' => \'b\', \'mine\' => true, \'body\' => \'Hello\', \'replyTo\' => [\'author\' => \'Ada\', \'body\' => \'Hi <b>there</b>\']]]" />');
 
         expect($html)->toContain('data-chat-reply-to')->toContain('Hi &lt;b&gt;there&lt;/b&gt;')
-            ->toContain('data-chat-reply')->toContain('>Answer<')->toContain('\u0022replyAction\u0022:\u0022reply\u0022');
+            ->toContain('data-chat-reply')->toContain('>Answer<')->toContain('&quot;replyAction&quot;:&quot;reply&quot;');
         expect(file_get_contents(kit_path('resources/js/chat-core.js')))->toContain("component.\$wire.call(options.replyAction, key)")->toContain("'ui-chat-reply'");
         expect(cm('<x-ui.chat id="r2" :messages="[[\'key\' => \'a\', \'body\' => \'Hi\']]" />'))->not->toContain('data-chat-reply');
     });
@@ -236,8 +236,8 @@ describe('chat', function () {
         $one = cm('<x-ui.chat.composer id="c12" attach="upload" :multiple="false" remove-action="dropFile" />');
 
         expect($one)->not->toMatch('/<input[^>]*data-composer-files[^>]*\\smultiple/')
-            ->toContain('\u0022multiple\u0022:true')->toContain('dropFile');
-        expect(cm('<x-ui.chat.composer id="c13" attach="upload" :multiple="false" />'))->toContain('\u0022multiple\u0022:false');
+            ->toContain('&quot;multiple&quot;:true')->toContain('dropFile');
+        expect(cm('<x-ui.chat.composer id="c13" attach="upload" :multiple="false" />'))->toContain('&quot;multiple&quot;:false');
     });
 
     it('takes tools beside Attach and a context line above the box', function () {
@@ -319,7 +319,7 @@ describe('community', function () {
             ->toContain('aria-controls="')->toContain('Hide replies')
             ->toContain('Continue thread (1 reply)')->toContain('href="/t/c2"')
             ->not->toContain('Three')
-            ->toContain('Show 2 more replies')->toContain('wire:click="more(\'c1\')"')
+            ->toContain('Show 2 more replies')->toContain('wire:click="more(&#039;c1&#039;)"')
             ->toContain('Add a comment');
     });
 

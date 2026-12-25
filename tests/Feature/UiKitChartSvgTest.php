@@ -151,7 +151,7 @@ describe('plot geometry', function () {
         // Axis: hidden by the html[data-privacy] flag set before first paint, keeping its width.
         expect($html)->toMatch('/class="[^"]*\[html\[data-privacy=hidden\]_&\]:invisible[^"]*"[^>]*data-chart-yticks/')
             ->toContain('"money":true')
-            ->toContain('x-bind:aria-label="$store.privacy.hidden ? \'Revenue, total hidden\'')
+            ->toContain('x-bind:aria-label="$store.privacy.hidden ? &#039;Revenue, total hidden&#039;')
             // Tooltip and keyboard read-out: the script masks when the payload says money.
             ->and($charts)->toContain("const MASK = '•••••'")
             ->toContain('masked ? MASK : s.values[index]')

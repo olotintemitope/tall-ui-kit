@@ -40,8 +40,8 @@ it('renders the New tag and badges, and tooltips for the rail', function () {
 it('persists the sidebar and its sections per area', function () {
     $html = Blade::render('<x-ui.sidebar variant="light" area="curator"><x-slot:nav><x-ui.sidebar.section label="Finance" key="finance" collapsible><x-ui.sidebar.item href="/f" label="Fees" :active="false" /></x-ui.sidebar.section></x-slot:nav></x-ui.sidebar>');
 
-    expect($html)->toContain("\$persist(false).as('tallui_sidebar_curator')")
-        ->toContain("\$persist(true).as('tallui_sidebar_curator_finance')")
+    expect($html)->toContain('&quot;persistKey&quot;:&quot;tallui_sidebar_curator&quot;')
+        ->toContain('&quot;open&quot;:true,&quot;persistKey&quot;:&quot;tallui_sidebar_curator_finance&quot;')
         ->toContain('data-sidebar-rail')->toContain('data-sidebar-drawer')
         ->toContain('<dialog')->toContain('rail:w-14')->toContain('data-sidebar-section-toggle')
         ->toContain('x-collapse');
@@ -88,4 +88,13 @@ it('persists the shell sidebar in a plain wrapper with the client sync data', fu
 
     $preview = sidebar('<x-ui.sidebar.section><x-ui.sidebar.item href="/x" label="X" /></x-ui.sidebar.section>');
     expect($preview)->not->toContain('x-persist')->not->toContain('data-nav-sync');
+});
+
+it('marks an absolute href on this host as the current page, as the browser does', function () {
+    $this->get('/sites/acme');
+
+    expect(\TallUiKit\Support\SidebarTones::isActive('http://localhost/sites'))->toBeTrue()
+        ->and(\TallUiKit\Support\SidebarTones::isActive('http://localhost/billing'))->toBeFalse()
+        ->and(\TallUiKit\Support\SidebarTones::isActive('https://elsewhere.test/sites'))->toBeFalse()
+        ->and(\TallUiKit\Support\SidebarTones::isActive('/sites'))->toBeTrue();
 });

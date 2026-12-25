@@ -20,7 +20,7 @@ describe('tabs', function () {
             ->toContain('x-on:keydown.left.prevent="focusTab(-1)"')
             ->toContain('x-on:keydown.home.prevent="focusTab(\'first\')"')
             ->toContain('x-on:keydown.end.prevent="focusTab(\'last\')"')
-            ->toContain('[role=tab]:not(:disabled)')
+            ->toContain('x-data="uiTabs(')
             ->toContain('h-10')
             ->not->toContain('aria-current');
 

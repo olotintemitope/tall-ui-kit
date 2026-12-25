@@ -38,7 +38,7 @@ it('renders a copy button with both icons stacked, every label reserved and a po
         ->toContain('x-show="failed"')
         ->toContain('x-anchor.bottom-start.offset.6.fixed')
         ->toContain('Press <span x-text="shortcut">Ctrl+C</span> to copy')
-        ->toContain("setAttribute('aria-describedby', \$id('copy-hint'))")
+        ->toContain("\$uiDescribedBy(\$el.previousElementSibling, failed ? \$id('copy-hint') : null)")
         // Status and the copied colour.
         ->toMatch('/<span class="sr-only" aria-live="polite" x-text="message" data-copy-status><\/span>/')
         ->toContain('&#039;text-success-text&#039;: copied')
@@ -66,7 +66,7 @@ it('names an icon-only button and keeps its tooltip in step with the state', fun
     expect($html)->toContain('aria-label="Copy reference"')
         ->toContain('size-8')
         ->toContain('role="tooltip"')
-        ->toContain("x-text=\"copied ? 'Copied' : (failed ? 'Press ' + shortcut + ' to copy' : 'Copy reference')\"")
+        ->toContain("x-text=\"copied ? &#039;Copied&#039; : (failed ? 'Press ' + shortcut + ' to copy' : &#039;Copy reference&#039;)\"")
         ->not->toContain('data-copy-labels');
 });
 
@@ -81,7 +81,7 @@ it('draws forced states for the gallery and never copies from them', function ()
     $copied = Blade::render('<x-ui.copy-button value="a" data-force="copied" />');
     expect($copied)->toContain('data-copy-state="copied"')
         ->toContain('text-success-text')
-        ->toContain('\u0022force\u0022:\u0022copied\u0022')
+        ->toContain('&quot;force&quot;:&quot;copied&quot;')
         ->toContain('<span class="" x-bind:class="{ invisible: ! copied }">Copied</span>');
 
     $failedButton = Blade::render('<x-ui.copy-button value="a" data-force="failed" />');
@@ -123,7 +123,7 @@ it('keeps the inline button in the tab order and its space reserved', function (
 });
 
 it('adds a toast only when asked', function () {
-    expect(Blade::render('<x-ui.copy-button value="a" toast />'))->toContain('\u0022toast\u0022:true');
+    expect(Blade::render('<x-ui.copy-button value="a" toast />'))->toContain('&quot;toast&quot;:true');
 });
 
 it('joins the field button inside the border with an inset focus ring', function () {
