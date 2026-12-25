@@ -797,12 +797,12 @@ document.addEventListener('alpine:init', () => {
             }
         },
 
-        changed(step, total, label, draft = null) {        /* From the view: the step's label is looked up here (the CSP-safe build reads no `??`). */
+        /* From the view: the step's label is looked up here (the CSP-safe build reads no `??`). */
         changedTo(step, total, labels = [], draft = null) {
             this.changed(step, total, labels[step - 1] ?? '', draft);
         },
 
-
+        changed(step, total, label, draft = null) {
             const moved = step !== this.step;
             this.step = step;
             this.total = total;
