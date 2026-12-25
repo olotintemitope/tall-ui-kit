@@ -52,6 +52,16 @@ it('positions x-anchor elements only while they are shown', function () {
         ->toContain('Alpine.skipDuringClone(lazy, handler)');
 });
 
+it('gives an inline x-anchor element a box so its lazy positioning can start', function () {
+    $anchor = file_get_contents(kit_path('resources/js/anchor.js'));
+
+    // A ResizeObserver never reports an inline element: the sidebar rail's <span> tips
+    // (straight in a block <li>) were never anchored and showed squeezed into the rail.
+    // The directive's own position is set before the observer watches the element.
+    expect($anchor)->toMatch("/el\\.style\\.position = directive\\.modifiers\\.includes\\('fixed'\\) \\? 'fixed' : 'absolute';[\\s\\S]*observe\\(el\\);/")
+        ->toContain("directive.modifiers.includes('no-style')");
+});
+
 it('never reads layout while Alpine initialises tables and tabs', function () {
     $table = Blade::render('<x-ui.table caption="Rows"><tr><td>1</td></tr></x-ui.table>');
     $tabs = file_get_contents(kit_path('resources/views/components/ui/tabs/index.blade.php'));
