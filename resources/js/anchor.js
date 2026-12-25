@@ -81,6 +81,15 @@ function patch(Alpine) {
                 };
             };
 
+            // A ResizeObserver never reports a non-replaced inline element, so an
+            // inline floating element (a <span> tip straight in a block parent, like
+            // the sidebar rail's) never got a box to report and was never positioned:
+            // it showed in place, squeezed into its parent. Give it now the position
+            // the directive sets on its first run anyway; that makes it a box.
+            if (!directive.modifiers.includes('no-style') && !el.style.position) {
+                el.style.position = directive.modifiers.includes('fixed') ? 'fixed' : 'absolute';
+            }
+
             states.set(el, { start, stop: null });
             observe(el);
 
