@@ -14,7 +14,7 @@ use TallUiKit\Support\Alpine;
 
 it('prints values for Alpine as literals, never JSON.parse()', function () {
     expect(Alpine::literal(['a' => 1, 'b' => [true, null]]))->toBe('{"a":1,"b":[true,null]}')
-        ->and(Alpine::literal("it's <b>"))->toBe('"it\u0027s \u003Cb\u003E"')
+        ->and(Alpine::literal("it's <b>"))->toBe('\'it\u0027s \u003Cb\u003E\'')
         ->and(Alpine::literal((object) []))->toBe('{}')
         ->and(Blade::render('<div x-data="f(@uiJs([\'a\' => \'x"y\']))"></div>'))->toBe('<div x-data="f({&quot;a&quot;:&quot;x\&quot;y&quot;})"></div>');
 });
@@ -42,4 +42,14 @@ it('writes every Alpine expression so the CSP-safe build can run it', function (
     $process->run();
 
     expect($process->getExitCode())->toBe(0, $process->getOutput().$process->getErrorOutput());
+});
+
+it('keeps the behaviour that moved out of the markup in csp.js', function () {
+    expect(file_get_contents(dirname(__DIR__, 2).'/resources/js/csp.js'))
+        ->toContain("button.setAttribute('aria-controls', this.\$refs.panel.id);")
+        ->toContain('[role=radio]:not(:disabled)')
+        ->toContain('[role=tab]:not(:disabled)')
+        ->toContain('this.$persist(false).as(config.persistKey)')
+        ->toContain('this.$persist(!! config.open).as(config.persistKey)')
+        ->toContain('read(input) {');
 });

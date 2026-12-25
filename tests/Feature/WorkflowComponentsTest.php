@@ -300,7 +300,7 @@ describe('progress family', function () {
         expect($failed)->toContain('Failed')->toContain('Dropped.')->toContain('data-upload-action="retry"')->toContain('data-upload-action="remove"')->toContain('ui-upload');
 
         expect(wf('<x-ui.upload-progress name="a.txt" status="done" />'))->toContain('Uploaded')->not->toContain('<progress');
-        expect(wf('<x-ui.upload-progress.list for="files" multiple />'))->toContain('uiUploadProgress')->toContain('u0022model\u0022:\u0022files');
+        expect(wf('<x-ui.upload-progress.list for="files" multiple />'))->toContain('uiUploadProgress')->toContain('&quot;model&quot;:&quot;files&quot;');
     });
 
     it('follows Livewire upload events in the browser', function () {

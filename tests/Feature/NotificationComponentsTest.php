@@ -16,7 +16,7 @@ it('shows unread by weight, a dot and screen-reader text, with the full time in 
 
     expect($html)->toContain('<span class="sr-only">Unread: </span>')->toContain('font-semibold')->toContain('bg-primary-text')
         ->toContain('datetime="2026-11-14T10:00:00+01:00"')->toContain('title="14 Nov 2026, 10:00"')->toContain('2h ago')
-        ->toContain('wire:click.prevent="openItem(\'n1\')"')->toContain('href="/admin/payouts"')
+        ->toContain('wire:click.prevent="openItem(&#039;n1&#039;)"')->toContain('href="/admin/payouts"')
         ->toContain('aria-label="Actions for Payout request"')->toContain('Mark as read')->toContain('Delete');
 
     $read = Blade::render('<x-ui.notification-item id="n2" title="Old" read />');

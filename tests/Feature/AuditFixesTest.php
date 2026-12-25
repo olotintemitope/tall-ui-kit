@@ -71,14 +71,15 @@ describe('accessibility fixes', function () {
 
     it('keeps Escape inside an open combobox and search from closing a dialog', function () {
         expect(file_get_contents(dirname(__DIR__, 2).'/resources/js/forms.js'))->toContain("event.preventDefault();\n                event.stopPropagation();\n                this.close();")
-            ->and(Blade::render('<x-ui.search />'))->toContain('$event.preventDefault(); $event.stopPropagation(); clear()');
+            ->and(Blade::render('<x-ui.search />'))->toContain('x-on:keydown.escape="escape($event)"')
+            ->and(file_get_contents(dirname(__DIR__, 2).'/resources/js/csp.js'))->toContain("event.preventDefault();\n            event.stopPropagation();\n            this.clear();");
     });
 
     it('describes the control, not the wrapper, with a tooltip and lets it be hovered', function () {
         $html = Blade::render('<x-ui.tooltip text="Exports as CSV"><button type="button">Export</button></x-ui.tooltip>');
 
-        expect($html)->toContain('describe()')->not->toContain('pointer-events-none')
-            ->and($html)->toContain('if (open) { $event.preventDefault()');
+        expect($html)->toContain('x-data="uiTooltip"')->toContain('x-on:keydown.escape="escape($event)"')->not->toContain('pointer-events-none')
+            ->and(file_get_contents(dirname(__DIR__, 2).'/resources/js/csp.js'))->toContain('this.$nextTick(() => this.describe());')->toContain("if (! this.open) return;\n            event.preventDefault();");
     });
 
     it('gives sortable rows Move up and Move down buttons', function () {

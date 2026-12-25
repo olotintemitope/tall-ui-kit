@@ -195,7 +195,7 @@ describe('file field: backward compatibility', function () {
     it('renders exactly the v0.8 markup without the new props', function () {
         $html = fc('<x-ui.file name="a" multiple accept=".pdf" hint="PDF only." />');
 
-        expect($html)->toContain('read(input)')->toContain('x-on:change="read($el)"')->not->toContain('uiFile(')
+        expect($html)->toContain('x-data="uiFileBasic"')->toContain('x-on:change="read($el)"')->not->toContain('uiFile(')
             ->toContain('PDF only.')->toContain('aria-label="Chosen files"')->toContain('livewire-upload-progress')
             ->and(fc('<x-ui.file name="b" variant="images" multiple />'))->toContain('data-file-previews')->toContain('accept="image/*"')->not->toContain('uiFile(')
             ->and(fc('<x-ui.file name="c"><x-slot:files><p>Server list</p></x-slot:files></x-ui.file>'))->toContain('Server list');

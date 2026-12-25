@@ -207,7 +207,7 @@ it('renders a dropdown with menu roles and keyboard handlers', function () {
         ->assertSee('x-on:keydown.down.prevent', false)
         // Escape is handled only while the menu is open, so a closed menu inside a dialog lets the dialog close.
         ->assertSee('x-on:keydown.escape="escape($event)"', false)
-        ->assertSee("button.setAttribute('aria-controls', \$refs.panel.id)", false)
+        ->assertSee('x-data="uiDropdown"', false)
         ->assertSee('x-anchor.bottom-end', false);
 });
 
@@ -502,7 +502,7 @@ describe('segmented control', function () {
     it('disables a segment so the arrow keys skip it and it cannot be the default', function () {
         $html = (string) $this->blade('<x-ui.segmented label="Range" :options="[\'7\' => [\'label\' => \'7d\', \'disabled\' => true], \'30\' => \'30d\']" />');
 
-        expect($html)->toContain('[role=radio]:not(:disabled)')
+        expect($html)->toContain('x-data="uiSegmented(&#039;30&#039;, [&quot;30&quot;], &#039;30&#039;)"')
             ->toMatch('/data-value="7"[^>]*disabled/s')
             ->toMatch('/data-value="30"[^>]*aria-checked="true"/s');
     });

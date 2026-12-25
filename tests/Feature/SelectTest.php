@@ -9,7 +9,7 @@ it('renders a combobox button, a listbox and options wired to the field', functi
     $html = Blade::render('<x-ui.field label="Payout day" name="payoutDay" hint="Weekly." required><x-ui.select wire:model.live="payoutDay" placeholder="Choose a day" :options="[\'mon\' => \'Monday\', \'fri\' => \'Friday\']" /></x-ui.field>');
 
     expect($html)
-        ->toMatch('/<div class="group\/select[^"]*"[^>]*wire:model.live="payoutDay"[^>]*x-data="uiSelect\(&quot;&quot;, false\)" x-modelable="value"/')
+        ->toMatch('/<div class="group\/select[^"]*"[^>]*wire:model.live="payoutDay"[^>]*x-data="uiSelect\(&#039;&#039;, false\)" x-modelable="value"/')
         ->toContain('<button type="button"')->toContain('id="field-payoutday" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="field-payoutday-listbox"')
         ->toContain('aria-required="true"')->toContain('aria-describedby="field-payoutday-hint"')
         ->toContain('<div role="listbox" id="field-payoutday-listbox"  aria-labelledby="field-payoutday-label"')

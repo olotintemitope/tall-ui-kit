@@ -40,8 +40,8 @@ it('renders the New tag and badges, and tooltips for the rail', function () {
 it('persists the sidebar and its sections per area', function () {
     $html = Blade::render('<x-ui.sidebar variant="light" area="curator"><x-slot:nav><x-ui.sidebar.section label="Finance" key="finance" collapsible><x-ui.sidebar.item href="/f" label="Fees" :active="false" /></x-ui.sidebar.section></x-slot:nav></x-ui.sidebar>');
 
-    expect($html)->toContain("\$persist(false).as('tallui_sidebar_curator')")
-        ->toContain("\$persist(true).as('tallui_sidebar_curator_finance')")
+    expect($html)->toContain('&quot;persistKey&quot;:&quot;tallui_sidebar_curator&quot;')
+        ->toContain('&quot;open&quot;:true,&quot;persistKey&quot;:&quot;tallui_sidebar_curator_finance&quot;')
         ->toContain('data-sidebar-rail')->toContain('data-sidebar-drawer')
         ->toContain('<dialog')->toContain('rail:w-14')->toContain('data-sidebar-section-toggle')
         ->toContain('x-collapse');
