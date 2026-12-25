@@ -67,10 +67,20 @@ class SidebarTones
     /**
      * Whether a nav href is the current page. Hrefs listed in
      * config('tall-ui-kit.sidebar.exact') (area roots such as /admin) match exactly;
-     * anything else also matches its sub-pages.
+     * anything else also matches its sub-pages. An absolute href (what route() gives)
+     * is read by its path when it points at this host, as navigate.js reads it in the
+     * browser; one on another host is never the current page.
      */
     public static function isActive(string $href): bool
     {
+        if (preg_match('#^[a-z][a-z0-9+.-]*://#i', $href)) {
+            $host = parse_url($href, PHP_URL_HOST);
+            if ($host === null || $host === false || strcasecmp($host, request()->getHost()) !== 0) {
+                return false;
+            }
+            $href = parse_url($href, PHP_URL_PATH) ?: '/';
+        }
+
         $path = ltrim($href, '/');
 
         if ($href === '/' || in_array($href, (array) config('tall-ui-kit.sidebar.exact', []), true)) {

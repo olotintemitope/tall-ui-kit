@@ -89,3 +89,12 @@ it('persists the shell sidebar in a plain wrapper with the client sync data', fu
     $preview = sidebar('<x-ui.sidebar.section><x-ui.sidebar.item href="/x" label="X" /></x-ui.sidebar.section>');
     expect($preview)->not->toContain('x-persist')->not->toContain('data-nav-sync');
 });
+
+it('marks an absolute href on this host as the current page, as the browser does', function () {
+    $this->get('/sites/acme');
+
+    expect(\TallUiKit\Support\SidebarTones::isActive('http://localhost/sites'))->toBeTrue()
+        ->and(\TallUiKit\Support\SidebarTones::isActive('http://localhost/billing'))->toBeFalse()
+        ->and(\TallUiKit\Support\SidebarTones::isActive('https://elsewhere.test/sites'))->toBeFalse()
+        ->and(\TallUiKit\Support\SidebarTones::isActive('/sites'))->toBeTrue();
+});
