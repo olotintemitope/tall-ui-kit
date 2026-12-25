@@ -15,8 +15,8 @@
 
 @php
     $run = $action
-        ? 'run('.collect([$action, ...$params])->map(fn ($v) => (string) \Illuminate\Support\Js::from($v))->implode(', ').')'
-        : '$dispatch(\'confirmed\', name); close(true)';
+        ? 'runIf('.$canConfirm.', '.collect([$action, ...$params])->map(fn ($v) => (string) \TallUiKit\Support\Alpine::literal($v))->implode(', ').')'
+        : 'confirm('.$canConfirm.')';
     $destructive = in_array($variant, ['destructive', 'danger'], true);
 @endphp
 
@@ -39,6 +39,6 @@
 
     <x-slot:footer>
         <x-ui.button variant="outline" size="sm" x-on:click="close()" x-bind:aria-disabled="busy ? 'true' : null" data-dialog-cancel>Cancel</x-ui.button>
-        <x-ui.dialog.action :variant="$destructive ? 'destructive' : 'default'" x-bind:aria-disabled="busy || ! ({{ $canConfirm }}) ? 'true' : null" :x-bind:aria-describedby="$unavailableReason ? '! ('.$canConfirm.') ? '.\Illuminate\Support\Js::from($unavailableReason).' : null' : null" x-on:click="if ({{ $canConfirm }}) {{ $run }}" data-confirm-action>{{ $confirmLabel }}</x-ui.dialog.action>
+        <x-ui.dialog.action :variant="$destructive ? 'destructive' : 'default'" x-bind:aria-disabled="busy || ! ({{ $canConfirm }}) ? 'true' : null" :x-bind:aria-describedby="$unavailableReason ? '! ('.$canConfirm.') ? '.\TallUiKit\Support\Alpine::literal($unavailableReason).' : null' : null" x-on:click="{{ $run }}" data-confirm-action>{{ $confirmLabel }}</x-ui.dialog.action>
     </x-slot:footer>
 </x-ui.dialog.base>

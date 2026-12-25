@@ -12,41 +12,8 @@
 
 <div
     data-submenu
-    x-data="{
-        sub: false,
-        flip: false,
-        hoverTimer: null,
-        get mobile() { return window.matchMedia('(max-width: 639.98px)').matches },
-        openSub(focus = false) {
-            clearTimeout(this.hoverTimer);
-            [...this.$el.parentElement.children].forEach((sibling) => {
-                if (sibling !== this.$el && sibling.matches('[data-submenu]')) window.Alpine.$data(sibling).closeSub(false);
-            });
-            if (! this.mobile) {
-                const rect = this.$el.getBoundingClientRect();
-                const width = Math.max(this.$refs.subpanel.offsetWidth, 192);
-                this.flip = rect.right + width + 8 > window.innerWidth && rect.left - width - 8 >= 0;
-            }
-            this.sub = true;
-            if (focus) this.$nextTick(() => this.focusFirst(this.$refs.subpanel));
-        },
-        closeSub(focusTrigger = true) {
-            clearTimeout(this.hoverTimer);
-            if (! this.sub) return;
-            this.$el.querySelectorAll('[data-submenu]').forEach((child) => window.Alpine.$data(child).closeSub(false));
-            // Move focus before the panel hides, or the menu's focusout would close every level.
-            if (focusTrigger) this.focusItem(this.$refs.subtrigger);
-            this.sub = false;
-            // Phones: the trigger is hidden while drilled in, so it can only take focus once shown.
-            if (focusTrigger) this.$nextTick(() => { if (document.activeElement !== this.$refs.subtrigger) this.focusItem(this.$refs.subtrigger) });
-        },
-        hover(entering) {
-            if (this.mobile || ! window.matchMedia('(hover: hover)').matches) return;
-            clearTimeout(this.hoverTimer);
-            this.hoverTimer = setTimeout(() => entering ? this.openSub(false) : this.closeSub(false), entering ? 80 : 160);
-        },
-    }"
-    x-effect="if (! open) { sub = false; flip = false }"
+    x-data="uiDropdownSub"
+    x-effect="menuShown(open)"
     x-bind:data-open="sub ? 'true' : null"
     x-on:mouseenter="hover(true)"
     x-on:mouseleave="hover(false)"

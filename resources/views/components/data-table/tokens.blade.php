@@ -11,7 +11,7 @@
     <h2 class="sr-only">Active filters</h2>
     <ul class="flex flex-wrap items-center gap-2">
         @foreach ($table->tokens as $token)
-            @php $remove = 'removeFilter('.\Illuminate\Support\Js::from($token['key']).($token['value'] !== null ? ', '.\Illuminate\Support\Js::from($token['value']) : '').')'; @endphp
+            @php $remove = 'removeFilter('.\TallUiKit\Support\Alpine::literal($token['key']).($token['value'] !== null ? ', '.\TallUiKit\Support\Alpine::literal($token['value']) : '').')'; @endphp
             <li wire:key="{{ $table->name }}-token-{{ $token['key'] }}-{{ $token['value'] ?? 'all' }}" data-dt-token>
                 <x-ui.filter-token
                     :label="$token['label']"

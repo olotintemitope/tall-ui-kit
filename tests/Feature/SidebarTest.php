@@ -15,7 +15,7 @@ it('shows a group as active and open when a child is the current page', function
 
     expect($html)->toMatch('/data-nav-group\s+data-active/')
         ->toContain('aria-expanded="true"')
-        ->toContain('x-data="{ open: true');
+        ->toContain('x-data="uiSidebarGroup(true)"');
 
     $closed = sidebar('<x-ui.sidebar.section><x-ui.sidebar.group label="Payouts"><x-ui.sidebar.item nested href="/a" label="Requests" :active="false" /></x-ui.sidebar.group></x-ui.sidebar.section>');
     expect($closed)->toContain('aria-expanded="false"')->not->toMatch('/data-nav-group\s+data-active/');

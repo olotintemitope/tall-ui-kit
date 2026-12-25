@@ -140,6 +140,11 @@ document.addEventListener('alpine:init', () => {
             return Number.isNaN(number) ? null : number;
         },
 
+        input(raw) {
+            this.typed(raw);
+            this.text = raw;
+        },
+
         typed(raw) {
             this.value = this.parse(raw);
         },
@@ -354,6 +359,16 @@ document.addEventListener('alpine:init', () => {
         id,
         status: '',
 
+        /* The chevron: opens the list and puts focus in the box, or closes it. */
+        toggleList() {
+            if (this.open) {
+                this.close();
+                return;
+            }
+            this.show();
+            this.$refs.input.focus();
+        },
+
         init() {
             this.query = this.labelFor(this.value);
             this.$watch('value', (v) => {
@@ -511,6 +526,11 @@ document.addEventListener('alpine:init', () => {
         synced() {
             if (this.$root.open && !this.open) this.expand();
         },
+
+        /* Another item of the same exclusive accordion opened. */
+        peerOpened(event, group) {
+            if (event.target !== this.$root && event.target.dataset?.group === group) this.collapse();
+        },
     }));
 
     /*
@@ -555,6 +575,17 @@ document.addEventListener('alpine:init', () => {
             this.open = false;
             if (returnFocus) this.trigger?.focus();
         },
+
+        /* Without the native popover: Escape and a click outside close it (the native one does both itself). */
+        escape(event) {
+            if (!this.open || this.native) return;
+            event.stopPropagation();
+            this.close();
+        },
+
+        outside() {
+            if (this.open && !this.native) this.open = false;
+        },
     }));
 
     /*
@@ -564,6 +595,12 @@ document.addEventListener('alpine:init', () => {
      * the play button toggles (native), Left/Right on it or the seek bar move 5s.
      */
     Alpine.data('uiAudio', ({ duration = 0, title = '' } = {}) => ({
+        playedWidth() {
+            return 'width: ' + (this.duration ? Math.min(100, this.current / this.duration * 100) : 0) + '%';
+        },
+        seekMax() {
+            return Math.max(this.duration, 0.1);
+        },
         playing: false,
         loading: false,
         failed: false,
@@ -760,7 +797,12 @@ document.addEventListener('alpine:init', () => {
             }
         },
 
-        changed(step, total, label, draft = null) {
+        changed(step, total, label, draft = null) {        /* From the view: the step's label is looked up here (the CSP-safe build reads no `??`). */
+        changedTo(step, total, labels = [], draft = null) {
+            this.changed(step, total, labels[step - 1] ?? '', draft);
+        },
+
+
             const moved = step !== this.step;
             this.step = step;
             this.total = total;

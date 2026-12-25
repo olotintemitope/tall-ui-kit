@@ -13,10 +13,10 @@
 @props(['summary' => null, 'open' => false, 'meta' => null, 'bordered' => false, 'name' => null])
 
 <details
-    x-data="uiDisclosure(@js((bool) $open))"
+    x-data="uiDisclosure(@uiJs((bool) $open))"
     x-bind:data-open="open ? 'true' : 'false'"
     x-on:toggle="synced()"
-    @if ($name) data-group="{{ $name }}" x-on:ui-disclosure-open.window="if ($event.target !== $el && $event.target.dataset?.group === @js($name)) collapse()" @endif
+    @if ($name) data-group="{{ $name }}" x-on:ui-disclosure-open.window="peerOpened($event, @uiJs($name))" @endif
     @if ($open) open @endif
     {{ $attributes->class(['group/disclosure min-w-0', 'border-b border-line first-of-type:border-t' => $bordered]) }}
     data-disclosure

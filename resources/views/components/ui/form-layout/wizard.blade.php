@@ -40,8 +40,8 @@
 @endphp
 
 <div
-    x-data="uiWizard({ flow: @js($flow), step: {{ $current }}, total: {{ $total }}, label: @js($label) })"
-    x-effect="changed($wire.{{ $model }}, {{ $total }}, @js($steps)[$wire.{{ $model }} - 1] ?? '', @js((bool) $flow) ? $wire.{{ $draftModel }} : null)"
+    x-data="uiWizard({ flow: @uiJs($flow), step: {{ $current }}, total: {{ $total }}, label: @uiJs($label) })"
+    x-effect="changedTo($wire.{{ $model }}, {{ $total }}, @uiJs(array_values($steps)), @uiJs((bool) $flow) ? $wire.{{ $draftModel }} : null)"
     {{ $attributes->class(['flex w-full flex-col gap-6']) }}
     data-form-layout="wizard"
     data-step="{{ $current }}"

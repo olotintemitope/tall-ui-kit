@@ -64,10 +64,12 @@ it('gives an inline x-anchor element a box so its lazy positioning can start', f
 
 it('never reads layout while Alpine initialises tables and tabs', function () {
     $table = Blade::render('<x-ui.table caption="Rows"><tr><td>1</td></tr></x-ui.table>');
-    $tabs = file_get_contents(kit_path('resources/views/components/ui/tabs/index.blade.php'));
+    $csp = file_get_contents(kit_path('resources/js/csp.js'));
 
-    expect($table)->toContain('new ResizeObserver(')->not->toContain('check();')
-        ->and($tabs)->toContain('x-init="requestAnimationFrame(() => reveal());');
+    // The table measures in its ResizeObserver (uiScrollRegion) and tabs reveal the current tab a frame later (uiTabs).
+    expect($table)->toContain('x-data="uiScrollRegion"')->not->toContain('check();')
+        ->and($csp)->toContain('this.observer = new ResizeObserver(')
+        ->toContain('requestAnimationFrame(() => this.reveal());');
 });
 
 it('does not slide tab and segmented indicators for Alpine\'s first bindings', function () {

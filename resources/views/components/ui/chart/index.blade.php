@@ -292,7 +292,7 @@
                     role="img"
                     tabindex="0"
                     aria-label="{{ $ariaLabel }}"
-                    @if ($money) x-bind:aria-label="$store.privacy.hidden ? @js($maskedLabel) : @js($ariaLabel)" @endif
+                    @if ($money) x-bind:aria-label="$store.privacy.hidden ? @uiJs($maskedLabel) : @uiJs($ariaLabel)" @endif
                     x-on:pointermove="move($event)"
                     x-on:pointerdown="move($event)"
                     x-on:pointerleave="hide()"
@@ -359,7 +359,7 @@
                 <div
                     role="img"
                     aria-label="{{ $ariaLabel }}"
-                    @if ($money) x-bind:aria-label="$store.privacy.hidden ? @js($maskedLabel) : @js($ariaLabel)" @endif
+                    @if ($money) x-bind:aria-label="$store.privacy.hidden ? @uiJs($maskedLabel) : @uiJs($ariaLabel)" @endif
                     @class(['mt-2' => $hasHeader || $hasSummary])
                     x-show="view === 'chart'"
                     data-chart-rows="{{ $dense ? 'dense' : 'ranked' }}"

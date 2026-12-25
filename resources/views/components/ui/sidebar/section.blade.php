@@ -13,12 +13,10 @@
     $tone = \TallUiKit\Support\SidebarTones::tones($variant);
     $slug = $key ?? \Illuminate\Support\Str::slug((string) $label);
     $persist = $collapsible && $area && $slug;
-    $state = $persist
-        ? '$persist('.\Illuminate\Support\Js::from((bool) $open).').as('.\Illuminate\Support\Js::from(config('tall-ui-kit.storage_prefix', 'tallui_').'sidebar_'.$area.'_'.$slug).')'
-        : \Illuminate\Support\Js::from((bool) $open);
+    $state = ['open' => (bool) $open, 'persistKey' => $persist ? config('tall-ui-kit.storage_prefix', 'tallui_').'sidebar_'.$area.'_'.$slug : null];
 @endphp
 
-<div x-data="{ open: {!! $state !!} }" x-id="['sidebar-section']" @class(['pt-4 first:pt-1' => $label, 'pt-1' => ! $label]) data-sidebar-section="{{ $slug }}">
+<div x-data="uiSidebarSection(@uiJs($state))" x-id="['sidebar-section']" @class(['pt-4 first:pt-1' => $label, 'pt-1' => ! $label]) data-sidebar-section="{{ $slug }}">
     @if ($label)
         @if ($collapsible)
             <button

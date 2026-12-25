@@ -49,12 +49,12 @@
                     <x-slot:trigger>
                         <x-ui.button variant="outline" size="sm" data-fk="{{ $fk }}">
                             {{ $filter->label }}
-                            <x-ui.badge size="sm" variant="neutral" x-show="filterCount({{ \Illuminate\Support\Js::from($filter->key) }}) > 0" x-cloak><span class="sr-only">, </span><span x-text="filterCount({{ \Illuminate\Support\Js::from($filter->key) }})"></span><span class="sr-only"> selected</span></x-ui.badge>
+                            <x-ui.badge size="sm" variant="neutral" x-show="filterCount({{ \TallUiKit\Support\Alpine::literal($filter->key) }}) > 0" x-cloak><span class="sr-only">, </span><span x-text="filterCount({{ \TallUiKit\Support\Alpine::literal($filter->key) }})"></span><span class="sr-only"> selected</span></x-ui.badge>
                             <x-ui.icon name="chevron-down" class="text-ink-muted" />
                         </x-ui.button>
                     </x-slot:trigger>
                     @foreach ($filter->options as $option)
-                        @php $has = 'filterHas('.\Illuminate\Support\Js::from($filter->key).', '.\Illuminate\Support\Js::from($option['value']).')'; @endphp
+                        @php $has = 'filterHas('.\TallUiKit\Support\Alpine::literal($filter->key).', '.\TallUiKit\Support\Alpine::literal($option['value']).')'; @endphp
                         <x-ui.dropdown.item
                             role="menuitemcheckbox"
                             x-bind:aria-checked="{{ $has }} ? 'true' : 'false'"
@@ -77,7 +77,7 @@
                         <x-ui.checkbox
                             :id="$id.'-'.$option['value']"
                             :label="$option['label']"
-                            x-bind:checked="filterHas({{ \Illuminate\Support\Js::from($filter->key) }}, {{ \Illuminate\Support\Js::from($option['value']) }})"
+                            x-bind:checked="filterHas({{ \TallUiKit\Support\Alpine::literal($filter->key) }}, {{ \TallUiKit\Support\Alpine::literal($option['value']) }})"
                             wire:click="toggleFilterValue('{{ $filter->key }}', '{{ $option['value'] }}')"
                         />
                     @endforeach

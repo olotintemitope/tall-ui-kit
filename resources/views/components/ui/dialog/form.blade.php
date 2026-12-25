@@ -14,7 +14,7 @@
 @php $formId = 'dialog-'.$name.'-form'; @endphp
 
 <x-ui.dialog.base :name="$name" :title="$title" :description="$description" :size="$size" :dismissible="false" guard="dirty" {{ $attributes }}>
-    <form id="{{ $formId }}" class="flex flex-col gap-4" x-on:submit.prevent="{{ $action ? 'run('.\Illuminate\Support\Js::from($action).')' : '$dispatch(\'dialog-submitted\', name); dirty = false; close(true)' }}" novalidate data-dialog-form>
+    <form id="{{ $formId }}" class="flex flex-col gap-4" x-on:submit.prevent="{{ $action ? 'run('.\TallUiKit\Support\Alpine::literal($action).')' : 'submitted()' }}" novalidate data-dialog-form>
         {{ $slot }}
     </form>
 

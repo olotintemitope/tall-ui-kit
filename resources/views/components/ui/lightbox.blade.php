@@ -19,7 +19,7 @@
 @endphp
 
 <div {{ $attributes->whereDoesntStartWith('data-')->class(['inline-block']) }} data-lightbox>
-    <button type="button" {{ $attributes->whereStartsWith('data-') }} class="block overflow-hidden rounded-lg border border-line bg-surface-muted hover:border-control-hover focus-ring" style="width: {{ (int) $size }}px; height: {{ (int) $size }}px" x-on:click="$dispatch('open-dialog', @js($name))" aria-label="View {{ $alt }}" data-lightbox-thumb>
+    <button type="button" {{ $attributes->whereStartsWith('data-') }} class="block overflow-hidden rounded-lg border border-line bg-surface-muted hover:border-control-hover focus-ring" style="width: {{ (int) $size }}px; height: {{ (int) $size }}px" x-on:click="$dispatch('open-dialog', @uiJs($name))" aria-label="View {{ $alt }}" data-lightbox-thumb>
         <img src="{{ $thumb ?? $src }}" alt="" width="{{ (int) $size }}" height="{{ (int) $size }}" loading="lazy" decoding="async" class="size-full object-cover">
     </button>
     <x-ui.dialog :name="$name" :title="$title ?? $alt" :description="$description" size="xl" data-image-lightbox>

@@ -32,11 +32,11 @@
     <div
         data-toast
         x-bind:data-toast="{{ $b }}.variant"
-        x-bind:class="@js($tones)[{{ $b }}.variant] ?? @js($tones['neutral'])"
+        x-bind:class="$uiPick(@uiJs($tones), {{ $b }}.variant, 'neutral')"
         x-on:mouseenter="$store.toasts.pause({{ $b }}.id)"
-        x-on:mouseleave="if (! $el.contains(document.activeElement)) $store.toasts.resume({{ $b }}.id)"
+        x-on:mouseleave="$store.toasts.leave($el, {{ $b }}.id)"
         x-on:focusin="$store.toasts.pause({{ $b }}.id)"
-        x-on:focusout="if (! $el.contains($event.relatedTarget) && ! $el.matches(':hover')) $store.toasts.resume({{ $b }}.id)"
+        x-on:focusout="$store.toasts.blurred($event, $el, {{ $b }}.id)"
         {{ $attributes->class([$base]) }}
     >
         <span x-show="{{ $b }}.variant === 'loading'" class="flex h-5 items-center"><x-ui.spinner size="sm" :announce="false" /></span>
@@ -70,7 +70,7 @@
             @endif
         </div>
         @if ($dismissible && $variant !== 'loading')
-            <button type="button" aria-label="Dismiss: {{ $title }}" class="flex size-6 shrink-0 items-center justify-center rounded-sm text-current hover:bg-ink/[0.06] focus-ring" x-data x-on:click="$el.closest('[data-toast]').remove()">
+            <button type="button" aria-label="Dismiss: {{ $title }}" class="flex size-6 shrink-0 items-center justify-center rounded-sm text-current hover:bg-ink/[0.06] focus-ring" x-data x-on:click="$uiRemoveClosest($el, '[data-toast]')">
                 <x-ui.icon name="x" class="size-3.5" />
             </button>
         @endif

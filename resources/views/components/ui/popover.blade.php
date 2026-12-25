@@ -22,8 +22,8 @@
 
 <div
     x-data="uiPopover"
-    x-on:keydown.escape="if (open && ! native) { $event.stopPropagation(); close() }"
-    x-on:click.outside="if (open && ! native) open = false"
+    x-on:keydown.escape="escape($event)"
+    x-on:click.outside="outside()"
     {{ $attributes->class(['relative inline-block']) }}
     data-popover
 >

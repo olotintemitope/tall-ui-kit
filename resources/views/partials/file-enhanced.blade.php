@@ -19,7 +19,7 @@
 @endphp
 
 <div
-    x-data="uiFile(@js($fileOptions))"
+    x-data="uiFile(@uiJs($fileOptions))"
     {{ $attributes->only('class')->class(['w-full']) }}
     data-file-field
     @if ($paste) data-file-paste @endif
@@ -55,7 +55,7 @@
         </p>
         <p id="{{ $areaHintId }}" class="type-caption pointer-events-none">{{ $hint ?? ($multiple ? 'Any number of files.' : 'One file.') }}</p>
         <div x-show="progress !== null" x-cloak class="mt-2 h-1 w-full overflow-hidden rounded-full bg-surface-muted" role="progressbar" aria-label="Upload progress" x-bind:aria-valuenow="progress" aria-valuemin="0" aria-valuemax="100">
-            <div class="h-full origin-left bg-secondary transition-transform duration-150 motion-reduce:transition-none" x-bind:style="`transform: scaleX(${(progress ?? 0) / 100})`"></div>
+            <div class="h-full origin-left bg-secondary transition-transform duration-150 motion-reduce:transition-none" x-bind:style="$uiScaleX(progress)"></div>
         </div>
     </div>
 

@@ -206,7 +206,7 @@ it('renders a dropdown with menu roles and keyboard handlers', function () {
         ->assertSee('role="separator"', false)
         ->assertSee('x-on:keydown.down.prevent', false)
         // Escape is handled only while the menu is open, so a closed menu inside a dialog lets the dialog close.
-        ->assertSee('x-on:keydown.escape="if (open) { $event.preventDefault(); $event.stopPropagation(); close() }"', false)
+        ->assertSee('x-on:keydown.escape="escape($event)"', false)
         ->assertSee("button.setAttribute('aria-controls', \$refs.panel.id)", false)
         ->assertSee('x-anchor.bottom-end', false);
 });

@@ -67,7 +67,7 @@
     id="{{ $id }}"
     @if ($region) aria-label="{{ $region }}" @endif
     data-banner="{{ $tone }}"
-    @if ($dismissible) x-data="uiBanner(@js(['key' => $key, 'persist' => $persist]))" x-show="! hidden" @endif
+    @if ($dismissible) x-data="uiBanner(@uiJs(['key' => $key, 'persist' => $persist]))" x-show="! hidden" @endif
 >
     <div class="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 gap-y-1 py-0.5">
         @if ($title)

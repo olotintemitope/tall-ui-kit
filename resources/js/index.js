@@ -10,6 +10,7 @@
  */
 import './color-scheme';
 import './kit';
+import './csp';
 import './toasts';
 import './dialogs';
 import './ui';

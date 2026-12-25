@@ -16,8 +16,7 @@
 @endphp
 
 <div
-    x-data="{ filled: false, sync() { this.filled = this.$refs.input.value !== '' }, clear() { this.$refs.input.value = ''; this.$refs.input.dispatchEvent(new Event('input', { bubbles: true })); this.$refs.input.dispatchEvent(new Event('change', { bubbles: true })); this.filled = false; this.$refs.input.focus() } }"
-    x-init="$nextTick(() => sync())"
+    x-data="uiSearch"
     {{ $attributes->only(['class', 'style'])->class(['relative w-full']) }}
 >
     <x-ui.input
@@ -30,7 +29,7 @@
         autocomplete="off"
         x-ref="input"
         x-on:input="sync()"
-        x-on:keydown.escape="if (filled) { $event.preventDefault(); $event.stopPropagation(); clear() }"
+        x-on:keydown.escape="escape($event)"
         :aria-label="$attributes->get('aria-label', $inField ? null : $placeholder)"
         {{ $attributes->except(['class', 'style']) }}
     >

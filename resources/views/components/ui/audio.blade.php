@@ -21,7 +21,7 @@
 @endphp
 
 <div
-    x-data="uiAudio({ duration: {{ (float) $duration }}, title: @js($title) })"
+    x-data="uiAudio({ duration: {{ (float) $duration }}, title: @uiJs($title) })"
     role="group"
     aria-label="{{ $title }} preview"
     {{ $attributes->class(['flex min-h-12 min-w-0 items-center gap-3 rounded-lg border border-line bg-card px-2 py-1.5']) }}
@@ -63,12 +63,12 @@
         <p x-show="failed" x-cloak class="type-caption text-danger-text!" role="status">Preview unavailable.</p>
         <div x-show="! failed" class="relative -my-1 h-6" data-audio-seek-track>
             <div class="pointer-events-none absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 rounded-sm bg-control" aria-hidden="true"></div>
-            <div class="pointer-events-none absolute left-0 top-1/2 h-1 -translate-y-1/2 rounded-sm bg-secondary" aria-hidden="true" x-bind:style="`width: ${duration ? Math.min(100, current / duration * 100) : 0}%`" style="width: 0"></div>
+            <div class="pointer-events-none absolute left-0 top-1/2 h-1 -translate-y-1/2 rounded-sm bg-secondary" aria-hidden="true" x-bind:style="playedWidth()" style="width: 0"></div>
             <input
                 type="range"
                 class="ui-range absolute inset-0"
                 min="0"
-                x-bind:max="Math.max(duration, 0.1)"
+                x-bind:max="seekMax()"
                 max="{{ max((float) $duration, 0.1) }}"
                 step="0.1"
                 value="0"

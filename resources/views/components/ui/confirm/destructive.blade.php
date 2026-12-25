@@ -17,7 +17,7 @@
     :action="$action"
     :params="$params"
     variant="destructive"
-    :can-confirm="$confirmText ? 'typed === '.\Illuminate\Support\Js::from($confirmText) : 'true'"
+    :can-confirm="$confirmText ? 'typed === '.\TallUiKit\Support\Alpine::literal($confirmText) : 'true'"
     :unavailable-reason="$confirmText ? $fieldId.'-hint' : null"
     {{ $attributes }}
 >

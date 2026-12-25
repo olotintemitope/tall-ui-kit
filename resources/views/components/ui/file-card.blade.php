@@ -37,7 +37,6 @@
 ])
 
 @php
-    use Illuminate\Support\Js;
     use TallUiKit\Support\Files;
 
     $name = (string) $name;
@@ -56,7 +55,7 @@
         'infected' => ['Infected', 'danger'],
         'blocked' => ['Blocked', 'warning'],
     ][$status] : null;
-    $event = fn (string $action): string => '$dispatch(\'ui-file\', { action: \''.$action.'\', key: '.Js::from($key).', name: '.Js::from($name).' })';
+    $event = fn (string $action): string => '$dispatch(\'ui-file\', { action: \''.$action.'\', key: '.\TallUiKit\Support\Alpine::literal($key).', name: '.\TallUiKit\Support\Alpine::literal($name).' })';
     $buttons = array_values(array_filter([
         ! $unsafe && $status !== 'uploading' && $status !== 'failed' && (($href && $variant !== 'compact') || $downloadAction || in_array('download', $actions, true))
             ? ['download', $newTab ? 'Open' : 'Download', ($newTab ? 'Open ' : 'Download ').$name, $downloadAction] : null,

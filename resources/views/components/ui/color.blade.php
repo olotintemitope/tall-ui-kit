@@ -20,7 +20,7 @@
 @endphp
 
 <div
-    x-data="uiColor(@js(strtoupper($value)))"
+    x-data="uiColor(@uiJs(strtoupper($value)))"
     x-modelable="value"
     {{ $attributes->whereStartsWith(['wire:model', 'x-model']) }}
     {{ $attributes->only('class')->class([
@@ -41,7 +41,7 @@
         x-bind:value="hex"
         x-on:change="typed($event.target.value)"
         x-on:keydown.enter.prevent="typed($event.target.value)"
-        x-bind:aria-invalid="(invalid || @js($isInvalid)) ? 'true' : null"
+        x-bind:aria-invalid="(invalid || @uiJs($isInvalid)) ? 'true' : null"
         @if ($isInvalid) aria-invalid="true" @endif
         @if ($label) aria-label="{{ $label }}" @endif
         @if ($d = FormControl::describedBy($controlId, filled($hint) && ! $message, (bool) $message)) aria-describedby="{{ $d }}" @endif

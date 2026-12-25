@@ -61,8 +61,8 @@ describe('tabs', function () {
         $html = (string) $this->blade('<x-ui.tabs :tabs="[\'a\' => \'A\']"><x-ui.tabs.panel name="a">A</x-ui.tabs.panel></x-ui.tabs>');
 
         expect($html)->toContain('data-tab-panel="a"')
-            ->toContain('hasPanel(')
-            ->toContain('x-bind:aria-controls="hasPanel(');
+            ->toContain('x-bind:aria-controls="controls(')
+            ->and(file_get_contents(kit_path('resources/js/csp.js')))->toContain('return this.hasPanel(key) ? this.$id(\'tabs\', key + \'-panel\') : null;');
     });
 
     it('builds stat skeleton cells as dt and dd pairs inside the strip', function () {

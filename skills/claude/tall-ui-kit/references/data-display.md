@@ -43,7 +43,12 @@ The gallery shows every type, the states, and a dashboard grid (3 summary cards,
 | `bar-horizontal` | Ranked categories | Rows, not a plot: label in body on the left (128px, wrapping), bar, value in numeric right-aligned (80px). Up to 8 rows it is the ranked-list share row (4px bar on a `surface-muted` track, 1px rules); above 8 it is a denser 24px row with an 8px bar and no rules |
 | `sparkline` | A trend inside a table cell or stat strip, never decoration | 24px tall inline SVG (`x-ui.chart.sparkline`, default 80px wide), 1.5px `chart-2` line, 3px dot on the last point, y anchored at 0. No axes, no tooltip |
 
-Banned: pie, donut, gauge, radar, area or gradient fills, 3D, shadows, glow, smoothing, pill legends, and more than 3 series. An unknown type or a fourth series throws in local and testing (fold the rest into "Other" or split the chart).
+| `donut`, `pie` | One whole in up to 5 parts, read as shares at a glance (a dashboard tile beside a headline figure) | `x-ui.chart.donut`: a 144px ring (5.5-unit stroke on a `chart-grid` track) or filled circle, parts drawn clockwise from 12 o'clock with a 1-unit gap, the total (or `centre` and `caption`) in the ring, and a legend beside it with each part's count and share. Parts follow `chart-1`, `chart-accent`, `chart-2`, `chart-3`, `chart-axis` unless the first series carries `tokens`. A sixth part throws in local and testing (fold the rest into "Other"). For a part of a whole inside a table row use `x-ui.segment-bar` |
+| `gauge` | One figure against a known range with a good end (a pass rate, a reliability coefficient, a licence's use) | `x-ui.chart.gauge`: a half ring, 9-unit stroke on a `chart-grid` track, the value in the figure role in the middle. Regions as `x-ui.meter` (`low`, `high`, `optimum`): Good draws in `success-text`, Fair in `warning-text`, Poor in `danger-text`, and the word prints under the value. `target` adds a 1.5px tick on the ring, named with `targetLabel`. role="meter" with its value text. In a list use `x-ui.meter` |
+| `heatmap` | A grid of rows by columns where the reader hunts for the hot cell (signals by centre and type, scores by school and subject) | `x-ui.chart.heatmap`: a real `<table>` with 2px gaps, every cell printing its value, shaded with `chart-1` mixed into `surface` (`color-mix`) from 4% to 100%; text turns to `surface` above 55% so it keeps its contrast in both themes. `scale="row"` shades each row against its own largest. A stepped five-swatch scale (no gradient) names the ends. Null prints a dash with no shade |
+| `funnel` | Steps that each lose people (registered, started, submitted, released) | `x-ui.chart.funnel`: centred 20px bars sized against the first step, label left and count right, and between steps the number lost and the share that carried on. The biggest drop is marked in `chart-accent` (bar and caption), so the leak is found without reading every row |
+
+Banned: radar, area or gradient fills, 3D, shadows, glow, smoothing, pill legends, exploded or labelled-on-slice pies, and more than 3 series on a plot. An unknown type or a fourth series throws in local and testing (fold the rest into "Other" or split the chart).
 
 **Anatomy** (every type except sparklines; each part only when asked for):
 
@@ -63,3 +68,27 @@ Banned: pie, donut, gauge, radar, area or gradient fills, 3D, shadows, glow, smo
 **Props**: `type`, `series` (list of `name`, `token`, `points`; `label`, `color`, `data` also accepted, plus an optional `total`), `labels`, `height` (default 160px, `sm` 120px, or an `h-*` class), `money`, `currency`, `stacked`, `yFormat`, `empty`, `title`, `period`, `label`, `total`, `previous`, `deltaPeriod` ("30d"), `upIsGood`, `legend` (false to hide), `toggle`, `loading`, `error`. Slots `actions`, `summary`.
 
 The overview uses the same chart: `x-admin.chart` is a thin wrapper (plot only, `adminChart` name kept, `h-32`), and `x-admin.trend` draws its own row header and passes `total`, `previous` and the period through for the accessible summary.
+
+## Calendar
+
+`x-ui.calendar` shows a month of events. It is display only: no JavaScript, no popups.
+
+- From `sm` up it is a real table: a caption naming the month, a column per weekday (short name shown, full name in `abbr`), a row per week. Days outside the month are muted; today carries `aria-current="date"` and a 1px ink ring on its number.
+- Each day lists its events in time order: the time, then the title (a link when the event has `href`), then an optional `meta` line such as a venue. After `max` events the cell says "+N more".
+- Below `sm` seven readable columns do not fit, so the same month shows as an agenda: a heading per day that has events, its events beneath. An empty month says so.
+- `tone` (neutral, info, success, warning, danger) draws a small dot before the title. The title still says what the event is, so nothing relies on colour.
+
+| Prop | Default | |
+|---|---|---|
+| `month` | this month | `Y-m`, or any date in the month |
+| `events` | `[]` | list of `key`, `date` (Y-m-d or a date-time), `title`, `time` (shown as given; default the date-time's `H:i`), `href`, `tone`, `meta` |
+| `weekStart` | `1` | `1` Monday, `0` Sunday |
+| `max` | `3` | events shown per day before "+N more" |
+| `more` | `+:count more` | the overflow text |
+| `empty` | `Nothing scheduled this month.` | the agenda's empty state |
+| `label` | the month | the table's caption |
+| `headingLevel` | `3` | agenda day headings |
+| `tz`, `now` | `Africa/Lagos`, now | where "today" is |
+
+Month navigation, filters and a legend belong to the page around it (for example `x-ui.month` and `x-ui.filter-token`).
+

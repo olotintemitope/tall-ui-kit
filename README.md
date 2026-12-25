@@ -44,7 +44,7 @@ Switch theme by changing the last line to `themes/newbanger.css` ([theming](docs
 import '../../vendor/olotintemitope/tall-ui-kit/resources/js/index.js';
 ```
 
-Per-feature modules and the lazy behaviour: [javascript](docs/javascript.md).
+Per-feature modules and the lazy behaviour: [javascript](docs/javascript.md). The kit runs under Alpine's CSP-safe build too (Livewire's `csp_safe`, for a Content-Security-Policy without `'unsafe-eval'`): [CSP-safe Alpine](docs/javascript.md#csp-safe-alpine).
 
 ### Layout
 
@@ -149,6 +149,7 @@ BASE=http://127.0.0.1:8106 node scripts/docs-check.mjs --sets=neutral:light,neut
 
 ```bash
 composer test                 # Pest + Orchestra Testbench: component renders, data table, contrast, guards
+composer csp                  # every Alpine expression in the views, against Alpine's CSP-safe build (needs node)
 composer contrast             # every contrast pair for both themes in light and dark (four sets); exits 1 on a failure
 BASE=http://127.0.0.1:8000 npm run a11y   # axe-core on every gallery page, both themes and schemes, 1440 and 390
 ```

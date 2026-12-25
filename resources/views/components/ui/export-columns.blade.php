@@ -32,84 +32,7 @@
     $format = array_key_exists($format, $formatOptions) ? $format : array_key_first($formatOptions);
     $hintId = $name.'-reorder-hint';
 
-    $state = 'columns: '.\Illuminate\Support\Js::from($columns).",\n"
-        .'committed: '.\Illuminate\Support\Js::from($columns).",\n"
-        .'format: '.\Illuminate\Support\Js::from($format).",\n"
-        .'pickerName: '.\Illuminate\Support\Js::from($name).",\n"
-        .'landscapeAfter: '.(int) $landscapeAfter.",\n"
-        .'suggestCsvAfter: '.(int) $suggestCsvAfter.",\n";
-
-    $alpine = '{'.$state.<<<'JS'
-        query: '',
-        announcement: '',
-        dragKey: null,
-        get checkedCount() { return this.columns.filter((c) => c.checked).length },
-        get allChecked() { return this.columns.every((c) => c.checked) },
-        get someChecked() { return this.columns.some((c) => c.checked) },
-        get canExport() { return this.checkedCount > 0 },
-        matches(column) {
-            const q = this.query.trim().toLowerCase();
-            return q === '' || column.heading.toLowerCase().includes(q) || (column.description ?? '').toLowerCase().includes(q);
-        },
-        toggleAll(checked) {
-            this.columns = this.columns.map((c) => ({ ...c, checked: c.required ? true : checked }));
-        },
-        move(key, step) {
-            const from = this.columns.findIndex((c) => c.key === key);
-            const to = from + step;
-            if (from < 0 || to < 0 || to >= this.columns.length) return;
-            const next = [...this.columns];
-            const [column] = next.splice(from, 1);
-            next.splice(to, 0, column);
-            this.columns = next;
-            this.announcement = column.heading + ' moved to position ' + (to + 1) + ' of ' + next.length + '.';
-            this.$nextTick(() => this.$root.querySelector('[data-column-handle=' + JSON.stringify(key) + ']')?.focus());
-        },
-        /* The arrow buttons keep focus on the pressed button; at an end it hands focus to the other arrow. */
-        nudge(key, step) {
-            this.move(key, step);
-            this.$nextTick(() => {
-                const row = this.$root.querySelector('[data-column=' + JSON.stringify(key) + ']');
-                const same = row?.querySelector(step < 0 ? '[data-column-up]' : '[data-column-down]');
-                const other = row?.querySelector(step < 0 ? '[data-column-down]' : '[data-column-up]');
-                (same && same.getAttribute('aria-disabled') !== 'true' ? same : other)?.focus();
-            });
-        },
-        dragStart(event, key) {
-            this.dragKey = key;
-            event.dataTransfer.effectAllowed = 'move';
-            event.dataTransfer.setData('text/plain', key);
-            const row = event.target.closest('li');
-            if (row) event.dataTransfer.setDragImage(row, 12, 16);
-        },
-        dragOver(event, key) {
-            if (this.dragKey === null || this.dragKey === key) return;
-            event.preventDefault();
-            const from = this.columns.findIndex((c) => c.key === this.dragKey);
-            const to = this.columns.findIndex((c) => c.key === key);
-            this.move(this.dragKey, to - from);
-        },
-        dragEnd() { this.dragKey = null },
-        reset() {
-            this.columns = [...this.columns]
-                .sort((a, b) => a.position - b.position)
-                .map((c) => ({ ...c, checked: c.default || c.required }));
-            this.announcement = 'Columns reset to the default selection and order.';
-        },
-        restore() { this.columns = this.committed.map((c) => ({ ...c })); this.query = '' },
-        submit() {
-            if (! this.canExport) return;
-            const keys = this.columns.filter((c) => c.checked).map((c) => c.key);
-            this.committed = this.columns.map((c) => ({ ...c }));
-            this.$dispatch('close-dialog', this.pickerName);
-            if (typeof this.runExport === 'function') {
-                this.runExport(this.format, this.format === 'pdf' ? 'detailed' : 'filtered', keys);
-            } else {
-                window.dispatchEvent(new CustomEvent('export-columns', { detail: { name: this.pickerName, format: this.format, columns: keys } }));
-            }
-        },
-    }
-    JS;
+    $config = ['columns' => $columns, 'format' => $format, 'pickerName' => $name, 'landscapeAfter' => (int) $landscapeAfter, 'suggestCsvAfter' => (int) $suggestCsvAfter];
 @endphp
 
 <x-ui.dialog
@@ -117,9 +40,9 @@
     title="Columns to export"
     description="Choose the columns and put them in the order you want: drag a row, or use its arrows."
     width="lg"
-    :x-data="$alpine"
-    x-on:open-dialog.window="if ($event.detail === pickerName || $event.detail?.name === pickerName) restore()"
-    x-on:export-columns-load.window="if ($event.detail?.name === pickerName) { committed = $event.detail.columns; restore() }"
+    x-data="uiExportColumns({{ \TallUiKit\Support\Alpine::literal($config) }})"
+    x-on:open-dialog.window="openedFor($event.detail)"
+    x-on:export-columns-load.window="loaded($event.detail)"
     data-export-columns
     {{ $attributes }}
 >
@@ -135,7 +58,7 @@
                         type="checkbox"
                         class="peer size-4 cursor-pointer appearance-none rounded-sm border border-control bg-surface transition-colors duration-100 checked:border-secondary checked:bg-secondary indeterminate:border-secondary indeterminate:bg-secondary group-hover:border-control-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
                         x-bind:checked="allChecked"
-                        x-effect="$el.indeterminate = someChecked && ! allChecked"
+                        x-effect="$uiIndeterminate($el, someChecked && ! allChecked)"
                         x-on:change="toggleAll($event.target.checked)"
                         data-select-all
                     />
@@ -204,7 +127,7 @@
                             class="flex size-6 items-center justify-center rounded-sm border border-transparent text-ink-muted hover:bg-surface-subtle hover:text-ink focus-ring aria-disabled:cursor-not-allowed aria-disabled:border-dashed aria-disabled:border-control aria-disabled:bg-surface-subtle aria-disabled:hover:text-ink-muted"
                             x-bind:aria-label="'Move ' + column.heading + ' up'"
                             x-bind:aria-disabled="index === 0 ? 'true' : 'false'"
-                            x-on:click="if (index > 0) nudge(column.key, -1)"
+                            x-on:click="nudgeUp(column.key, index)"
                             data-column-up
                         >
                             <x-ui.icon name="chevron-up" class="size-4" />
@@ -214,7 +137,7 @@
                             class="flex size-6 items-center justify-center rounded-sm border border-transparent text-ink-muted hover:bg-surface-subtle hover:text-ink focus-ring aria-disabled:cursor-not-allowed aria-disabled:border-dashed aria-disabled:border-control aria-disabled:bg-surface-subtle aria-disabled:hover:text-ink-muted"
                             x-bind:aria-label="'Move ' + column.heading + ' down'"
                             x-bind:aria-disabled="index === columns.length - 1 ? 'true' : 'false'"
-                            x-on:click="if (index < columns.length - 1) nudge(column.key, 1)"
+                            x-on:click="nudgeDown(column.key, index)"
                             data-column-down
                         >
                             <x-ui.icon name="chevron-down" class="size-4" />

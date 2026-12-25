@@ -34,7 +34,7 @@
 @endphp
 
 <div
-    x-data="uiStepper(@js($options))"
+    x-data="uiStepper(@uiJs($options))"
     x-modelable="value"
     {{ $attributes->whereStartsWith(['wire:model', 'x-model']) }}
     {{ $attributes->only('class')->class([
@@ -64,7 +64,7 @@
         @if ($required) aria-required="true" @endif
         @if ($d = FormControl::describedBy($controlId, filled($hint) && ! $message, (bool) $message)) aria-describedby="{{ $d }}" @endif
         x-bind:value="text"
-        x-on:input="typed($event.target.value); text = $event.target.value"
+        x-on:input="input($event.target.value)"
         x-on:focus="focus()"
         x-on:blur="blur()"
         x-on:keydown="key($event)"

@@ -41,7 +41,7 @@
 @endphp
 
 <div
-    x-data="uiRange(@js($options))"
+    x-data="uiRange(@uiJs($options))"
     @if (! $minModel) x-modelable="value" {{ $attributes->whereStartsWith(['wire:model', 'x-model']) }} @endif
     role="group"
     aria-labelledby="{{ $id }}-label"

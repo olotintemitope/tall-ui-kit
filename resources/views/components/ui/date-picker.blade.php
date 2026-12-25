@@ -133,7 +133,7 @@
     $describedBy = implode(' ', array_unique(array_filter(explode(' ', FormControl::describedBy($controlId, filled($hint) && ! $message, (bool) $message).' '.$attributes->get('aria-describedby'))))) ?: null;
     // On the root: the script's config (x-data never holds the value), the value, min and max as data attributes.
     $state = array_filter([
-        'x-data' => 'uiDatePicker('.($config ? \Illuminate\Support\Js::from($config) : '').')',
+        'x-data' => 'uiDatePicker('.($config ? \TallUiKit\Support\Alpine::literal($config) : '').')',
         'data-value' => $isRange ? json_encode($value) : $value,
         'x-modelable' => $bind ? null : 'value',
         'data-mode' => $mode,

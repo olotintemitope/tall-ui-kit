@@ -17,6 +17,7 @@ Vite resolves `gsap` from your app's `node_modules`: `npm install gsap` (3.15 or
 
 | Module | What it registers |
 |---|---|
+| `csp.js` | The components the views used to write inline, as named Alpine components and magics (`uiTooltip`, `uiDropdown`, `uiSegmented`, `uiTabs`, `uiSidebar`, `uiSwitch`, `uiOtp`, `uiExportMenu`, `$uiGuard`, `$uiPick`, ...), so every expression in the views reads under Alpine's CSP-safe build. See [CSP-safe Alpine](#csp-safe-alpine) |
 | `color-scheme.js` | `window.uiColorScheme` (`get`, `set`, `resolved`, `allowed`), the `ui-color-scheme` window event (also on OS changes under system, and from other tabs), `uiThemeToggle` (x-ui.theme-toggle). See [Dark mode](theming.md) |
 | `kit.js` | `privacy` store (x-ui.money masking, H shortcut), `dismissible` data, the `uiChart` component (`charts.js`) |
 | `toasts.js` | `toasts` store, `$toast` magic, the `toast` browser event (Livewire `$this->dispatch('toast', ...)`); imports `toaster-layer.js` (toasts above modals) |
@@ -41,3 +42,16 @@ Sizes measured on the workbench build: the whole kit entry is 19.5 KB gzip, plus
 ## Head script
 
 Put `<x-ui.head />` in `<head>` (with `:area="'admin'"` in a shell that has a sidebar). It sets the storage prefix and applies the colour scheme (`html[data-color-scheme]`), privacy mode, sidebar collapse and focus mode before first paint, so nothing flashes. Put it before the stylesheet link.
+
+## CSP-safe Alpine
+
+The kit works under Alpine's CSP-safe build: Livewire's `'csp_safe' => true` (config/livewire.php), for apps whose Content-Security-Policy has no `'unsafe-eval'`. That build evaluates only what its own parser reads: property access, calls, assignments, ternaries, `&&` and `||`, object and array literals. It does not read arrow functions, methods in object literals, statements (`if`, `;`), `new`, template literals, `??`, `?.` or spread; it refuses globals (`window`, `document`, `JSON`, `Math`, `String`, ...), blocked DOM methods (`setAttribute`, `appendChild`, ...) and property assignments on DOM objects (`$el.value = ...`). The standard build reads the same expressions, so nothing changes for apps that keep it.
+
+So in the kit's views every Alpine expression is one call or one simple expression, and anything longer is a named component or magic in `csp.js` (or the component's own module):
+
+- Values from PHP go in with `@uiJs($value)` (or `{{ \TallUiKit\Support\Alpine::literal($value) }}` inside a component tag), a plain literal escaped for HTML. Laravel's `@js` and `Js::from()` print arrays as `JSON.parse('...')`, which the CSP build refuses.
+- Handlers call methods with `$event`: `x-on:keydown.escape="escape($event)"`, not `if (open) { ... }`.
+- Two things in one handler go in a method, or in an array literal in an example: `[$toast({ ... }), $dispatch('close-dialog', 'edit')]`.
+- DOM changes go through a magic: `$uiIndeterminate($el, on)`, `$uiDescribedBy($el, id)`, `$uiRemoveClosest($el, 'li')`.
+
+`composer csp` (`node scripts/csp-check.mjs`) checks every expression in the views with the parser copied out of Livewire's `livewire.csp.js`; `CspSafeAlpineTest` also renders every docs example and checks the HTML. Apps can run the script on their own rendered pages: `node vendor/olotintemitope/tall-ui-kit/scripts/csp-check.mjs page.html` (set `LIVEWIRE_CSP` to the app's `vendor/livewire/livewire/dist/livewire.csp.js`).

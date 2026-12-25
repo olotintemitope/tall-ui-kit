@@ -11,13 +11,13 @@ Form controls take `wire:model` / `x-model` and other attributes through to the 
 | `x-ui.head` | Once in `<head>`, before the stylesheet: storage prefix, and colour scheme, privacy, sidebar and focus state applied before first paint. `area` (the shell's sidebar area), `privacyKey`, `scheme` (a server-decided light, dark or system) |
 | `x-ui.theme-toggle` | Light / Dark / System radiogroup (the segmented look, sun, moon and monitor icons). `label` (Colour scheme), `size` (default, sm), `iconOnly`. Announces the change; keyboard per the radio group pattern. Renders nothing when only one scheme is configured. See [Dark mode](theming.md) |
 | `x-ui.logo` | `brand.logo_light`, swapped for `brand.logo_dark` in the dark scheme; the brand name as text with no logo. `href`, `height` (22) |
-| `x-ui.button` | `variant` default (alias `primary`), secondary, outline, ghost, destructive, link; `size` default (alias `md`), sm, lg, icon, icon-sm, icon-lg; `href`; `type`; `loading` (action name or true: spinner, same width, `aria-busy`); `busy`; `disabled`; `pressed` (toggle). See [States](tokens.md) |
+| `x-ui.button` | `variant` default (alias `primary`), secondary, outline, ghost, destructive (alias `danger`; every delete uses it), link; `size` default (alias `md`), sm, lg, icon, icon-sm, icon-lg; `href`; `type`; `loading` (action name or true: spinner, same width, `aria-busy`); `busy`; `disabled`; `pressed` (toggle). See [States](tokens.md) |
 | `x-ui.badge` | `variant` (alias `tone`) neutral, success, warning, danger (or `error`), info, accent, outline (tag); `size` default, sm; `lean` (one `.ui-badge` class and data attributes, about 60 bytes, for table cells). One line always: sized to the label, never wrapped, shrunk or clipped |
-| `x-ui.field` | `label`, `name`, `id`, `hint`, `error`, `required` (muted ` *`), `width` |
+| `x-ui.field` | `label`, `name`, `id`, `hint`, `error`, `required` (muted ` *`), `width`; controls fill the field column by default |
 | `x-ui.field-row` | `cols` 2 or 3; controls fill their column |
 | `x-ui.input` | `type`, `size` (sm 32px, default 36px, lg 40px; the same scale on every control), `width` full, lg, md (default), sm, xs; `invalid`; slots `prefix`, `suffix` (`plain` attribute drops the divider) |
 | `x-ui.textarea` | `rows` (min 3), `width` (default full), `invalid` |
-| `x-ui.select` | Custom listbox, never a native `<select>` (see [Select](accessibility.md)). `options` (value => label, or a list of `['value', 'label', 'disabled']`; a string key with an array value is a group), `placeholder` (an empty first option), `selected` (a list with `multiple`), `size` (36px or `sm` 32px), `width` (default `auto`: as wide as the longest option or placeholder plus the chevron, at least 6rem, at most its container; `full`, `lg`, `md`, `sm`, `xs`), `invalid`, `multiple`, `rows` (kept for the old API); `<option>`s in the slot are parsed; `wire:model` (any modifier) or `x-model` on the component |
+| `x-ui.select` | Custom listbox, never a native `<select>` (see [Select](accessibility.md)). `options` (value => label, or a list of `['value', 'label', 'disabled']`; a string key with an array value is a group), `placeholder` (an empty first option), `selected` (a list with `multiple`), `size` (36px or `sm` 32px), `width` (default `md`, matching text inputs; `auto` sizes to the longest option or placeholder plus the chevron, at least 6rem and at most its container; `full`, `lg`, `md`, `sm`, `xs`), `invalid`, `multiple`, `rows` (kept for the old API); `<option>`s in the slot are parsed; `wire:model` (any modifier) or `x-model` on the component |
 | `x-ui.date` | Custom date picker (never native; see [Dates and times](forms.md)). `size`, `width` (default `w-40`), `invalid`, `min`, `max`, `disabledDates`, `weekStart`, `placeholder`, `defer`; value Y-m-d |
 | `x-ui.date-range` | Two dates in one field and one popup with preset buttons. `wire:model.start` + `wire:model.end`, or one array `wire:model`; `presets`, `min`, `max`, `disabledDates`, `start`, `end`, `startName`, `endName`; width `w-64` |
 | `x-ui.search` | `size`, `width` (default md), `placeholder`, `shortPlaceholder` (shown when the full placeholder does not fit the box, then "Search"; measured on resize by `resources/js/forms.js`; the accessible name stays the full text); clear button |
@@ -37,13 +37,14 @@ Form controls take `wire:model` / `x-model` and other attributes through to the 
 | `x-ui.tabs`, `x-ui.tabs.panel` | `tabs` (key => label, or key => `label`, `icon`, `count`, `badge`, `disabled`, `href`), `active`, `size` (default h-10, sm h-9), `label`; panel `name`. See [Tabs](navigation.md) |
 | `x-ui.segmented` | `options`, `value`, `size` (default 36px overall with 30px segments, `sm` 32px with 26px, matching buttons and inputs), `label`, `responsive` (an `x-ui.select` with the same binding below `sm`); three forms: **text** (`value => label`) for periods and short choices; **icon with label** (`value => ['label', 'icon']`, 16px icon, 6px gap) for views whose words need a cue; **icon only** (`['label', 'icon', 'iconOnly' => true]`, square segment, label as `aria-label` and tooltip) only for well-known views such as table vs chart. Any option can be `'disabled' => true`. Never mix icon and plain segments (throws in local and testing). Never wraps. Look and states: see States. `data-segmented-indicator` marks the selected segment for a later sliding indicator |
 | `x-ui.table`, `.th`, `.row`, `.td` | table `flush`, `captionVisible`, `sticky`, `maxHeight`, slots `colgroup` and `foot` (see `docs/components/html-elements.md`), th `row` and `scope`, `caption` (also names the scroll region: a table that scrolls sideways becomes a focusable `region` so keyboard users can scroll it), slot `head` (its attributes go on the `<thead>`); th `numeric`; td `numeric`, `strong`, `muted`, `mono` (every cell wraps and the row grows; numbers stay on one line), `wrap` (kept for old call sites) |
-| `x-ui.stat-strip`, `x-ui.stat` | strip `columns` (2 to 6 at `xl`; 2 per row on phones, 3 from `sm`), `border-y` `line`; stat `label`, `value`, `sub`, `money`, `currency`, slot value; null shows a muted dash |
+| `x-ui.stat-strip`, `x-ui.stat` | strip `columns` (2 to 6 at `xl`; 2 per row on phones, 3 from `sm`), left, top and bottom `line` borders; stat cells draw right and row divider borders; stat `label`, `value`, `sub`, `money`, `currency`, slot value; null shows a muted dash |
 | `x-ui.delta` | `current`, `previous`, `period`, `upIsGood`; words in the meta role, only the percentage in the numeric role; success-text, danger-text or ink-muted |
 | `x-ui.kv-list`, `x-ui.kv` | kv `label`, `sub`, slot `subline`, slot value (numeric, right-aligned) |
 | `x-ui.segment-bar` | `segments` (label, value, chart token `color`), `label`, `empty`; 8px bar plus legend |
 | `x-ui.ranked-list`, `x-ui.ranked-item` | list `empty`; item `label`, `sub`, `rank`, `value`, `share` (0 to 1: compact bar row), `href` (the label links) |
 | `x-ui.alert` | `tone` (alias `variant`) danger (or `error`), warning, success, info, neutral; flat inline notice: 1px border all round in a light status tone (`danger-edge`, `warning-edge`, `success-edge`, `line`), a very light fill (`-50`, `panel-footer`) and AA tone text, measured on their fills: danger-strong 7.64:1, warning-strong 8.73:1, success-strong 7.23:1, ink 15.15:1; no edge, no icon. Toasts and the error summary use the same look |
-| `x-ui.page-header` | `title` (wraps; long unbroken titles break), `eyebrow`, `description`, `level` (1); slot `actions` (wrap on narrow screens) |
+| `x-ui.page` | A portal page: the tinted level-0 page (`page-muted`) and one centred content column, sections 16px apart. `width` full (default, 80rem) or form (48rem); the column carries `data-page-shell`; one root element (a Livewire root); other attributes go on the column |
+| `x-ui.page-header` | `title` (wraps; long unbroken titles break), `eyebrow`, `description`, `level` (1), `breadcrumbs` (list of `label`, `href`: drawn above, 12px apart), `breadcrumbLabel`, `boxed` (title and actions on a raised borderless surface, for `x-ui.page`), `moreLabel`; slots `actions` (one primary, at most one secondary; natural width from sm, wrap below it) and `more` (`x-ui.dropdown.item` rows behind an ellipsis button before the actions) |
 | `x-ui.section-label` | `as` |
 | `x-ui.link-arrow` | `href` |
 | `x-ui.pagination` | `paginator`, `elements`, `livewire`, `scrollTo`, `aria-label` (default "Pagination"; name it when a page has two); default for Livewire and plain paginators |
@@ -56,6 +57,7 @@ Form controls take `wire:model` / `x-model` and other attributes through to the 
 | `x-ui.tooltip` | `text`, `position` (alias `placement`); slot `content` replaces `text` (e.g. a label with `x-ui.kbd tone="dark"`) |
 | `x-ui.card` (+ header, title, description, content, footer) | `title`, `description`, `flush`, `as`; slots `badge`, `actions`, `footer`. See [Cards](data-display.md) for the typed cards |
 | `x-ui.chart`, `x-ui.chart.sparkline` | See [Charts](data-display.md) |
+| `x-ui.calendar` | A month of events: `month`, `events` (date, title, time, href, tone, meta), `weekStart`, `max`; a table from `sm`, an agenda on phones. See [Calendar](data-display.md) |
 | `x-ui.filter-token` | `label`, `removeLabel`. See Filter tokens |
 | `x-ui.spinner`, `x-ui.loading-inline`, `x-ui.loading-overlay`, `x-ui.progress-bar`, `x-ui.load-more` | See [Loading](feedback.md) |
 | `x-ui.empty-state` | `title`, `description`, `actionLabel`, `actionHref`, slot `action` |
@@ -158,6 +160,29 @@ class Index extends Component
 ```
 
 Cells: `payouts/cells/status.blade.php` is one line, e.g. `<x-ui.badge lean size="sm" :variant="$variant">{{ $label }}</x-ui.badge>`; money cells `<x-ui.money lean :value="$row->amount" />`.
+
+## Portal page (every route the same width and rhythm)
+
+```blade
+<x-ui.page>
+    <x-ui.page-header boxed title="Payouts" description="Requests waiting for review."
+        :breadcrumbs="[['label' => 'Dashboard', 'href' => route('dashboard')], ['label' => 'Payouts']]">
+        <x-slot:more>
+            <x-ui.dropdown.item wire:click="export"><x-ui.icon name="download" />Export</x-ui.dropdown.item>
+        </x-slot:more>
+        <x-slot:actions>
+            <x-ui.button variant="outline" :href="route('payouts.settings')">Settings</x-ui.button>
+            <x-ui.button wire:click="create">New payout</x-ui.button>
+        </x-slot:actions>
+    </x-ui.page-header>
+
+    <x-ui.stat-strip :columns="3">...</x-ui.stat-strip>
+    <x-ui.card><x-ui.card.content class="p-4">{{-- filters --}}</x-ui.card.content></x-ui.card>
+    <x-data-table :table="$table" />
+</x-ui.page>
+```
+
+One `x-ui.page` per route (`width="form"` for create and edit forms). The header carries one dark action at most; every other visible one is `outline`, and the rest go in `more`. Filters and empty states sit in a card; a stat strip stands alone. Period and navigation controls go in a toolbar under the header, not in it.
 
 ## Detail page
 

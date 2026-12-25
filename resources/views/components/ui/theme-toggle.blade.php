@@ -30,7 +30,7 @@
 
 @if (\TallUiKit\Support\ColorScheme\ColorScheme::switchable())
 <div
-    x-data="uiThemeToggle({ persist: @js(\TallUiKit\Support\ColorScheme\ColorScheme::persist()), announceLabel: @js($label) })"
+    x-data="uiThemeToggle({ persist: @uiJs(\TallUiKit\Support\ColorScheme\ColorScheme::persist()), announceLabel: @uiJs($label) })"
     role="radiogroup"
     aria-label="{{ $label }}"
     x-on:keydown.right.prevent="move(1)"
@@ -46,9 +46,9 @@
             role="radio"
             data-value="{{ $scheme }}"
             @if ($iconOnly) aria-label="{{ $all[$scheme]['label'] }}" @endif
-            x-bind:aria-checked="value === @js($scheme) ? 'true' : 'false'"
-            x-bind:tabindex="value === @js($scheme) ? 0 : -1"
-            x-on:click="choose(@js($scheme))"
+            x-bind:aria-checked="value === @uiJs($scheme) ? 'true' : 'false'"
+            x-bind:tabindex="value === @uiJs($scheme) ? 0 : -1"
+            x-on:click="choose(@uiJs($scheme))"
             aria-checked="{{ $initial === $scheme ? 'true' : 'false' }}"
             tabindex="{{ $initial === $scheme ? 0 : -1 }}"
             @class([

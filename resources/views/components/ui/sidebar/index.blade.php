@@ -27,9 +27,8 @@
 @php
     $tone = \TallUiKit\Support\SidebarTones::tones($variant);
     $storageKey = $area ? config('tall-ui-kit.storage_prefix', 'tallui_').'sidebar_'.$area : null;
-    $state = $fixed && $storageKey
-        ? 'collapsed: $persist(false).as('.\Illuminate\Support\Js::from($storageKey).')'
-        : 'collapsed: '.\Illuminate\Support\Js::from((bool) $collapsed);
+    // Fixed shells keep the rail choice per area in localStorage ($persist); previews start from the prop.
+    $config = ['persistKey' => $fixed ? $storageKey : null, 'collapsed' => (bool) $collapsed, 'static' => ! $fixed, 'collapsible' => (bool) $collapsible];
     $edge = $variant === 'light' ? 'border-r border-line' : 'dark:border-r dark:border-line';
     $persistKey = $fixed && $persist ? ($persist === true ? 'sidebar-'.($area ?? 'shell') : (string) $persist) : null;
     // The class sets navigate.js swaps when the current item changes after wire:navigate.
@@ -48,32 +47,11 @@
 {{-- The persisted element is a plain wrapper: Livewire destroys and re-initialises the persisted element's own Alpine directives on every visit, which would leave its children bound to a stale scope. --}}
 @if ($persistKey)<div x-persist="{{ $persistKey }}" class="contents" data-sidebar-persist>@endif
 <div
-    x-data="{
-        {!! $state !!},
-        static: @js(! $fixed),
-        collapsible: @js((bool) $collapsible),
-        railed(el) {
-            if (el && el.closest('[data-sidebar-root=drawer]')) return false;
-            return this.static ? this.collapsed : this.collapsed && window.matchMedia('(min-width: 1024px)').matches;
-        },
-        toggle() { if (this.collapsible) this.collapsed = ! this.collapsed },
-        expand() { this.collapsed = false },
-        openDrawer() { const d = this.$root.querySelector('[data-sidebar-drawer]'); if (d && ! d.open) { d.showModal(); d.querySelector('[aria-current=page], [data-nav-item]')?.focus() } },
-        closeDrawer() { this.$root.querySelector('[data-sidebar-drawer]')?.close() },
-        moveNav(event, step) {
-            const nav = event.currentTarget;
-            const items = [...nav.querySelectorAll('[data-nav-item]')].filter((el) => el.getClientRects().length > 0);
-            const index = items.indexOf(document.activeElement);
-            if (index === -1) return;
-            event.preventDefault();
-            const next = step === 'first' ? items[0] : step === 'last' ? items.at(-1) : items[(index + step + items.length) % items.length];
-            next?.focus();
-        },
-    }"
+    x-data="uiSidebar(@uiJs($config))"
     @if ($fixed)
-        x-effect="document.documentElement.dataset.sidebar = collapsed ? 'collapsed' : 'expanded'"
+        x-effect="markShell(collapsed)"
         x-on:open-sidebar-drawer.window="openDrawer()"
-        x-on:resize.window.debounce.150ms="if (window.matchMedia('(min-width: 1024px)').matches) closeDrawer()"
+        x-on:resize.window.debounce.150ms="resized()"
         class="contents"
         @if ($navigate)
             data-nav-sync
@@ -98,8 +76,8 @@
             @if ($drawer)
                 data-sidebar-drawer
                 aria-label="Menu"
-                x-on:click="if ($event.target === $el) $el.close()"
-                x-on:click.capture="if ($event.target.closest('a[href]')) $el.close()"
+                x-on:click="drawerBackdrop($event)"
+                x-on:click.capture="drawerLink($event)"
             @elseif ($copy === 'static')
                 role="group"
                 aria-label="{{ $label }}"

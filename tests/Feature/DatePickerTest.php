@@ -15,9 +15,9 @@ afterEach(fn () => Carbon::setTestNow());
 /** The config a picker hands to uiDatePicker(), decoded. */
 function pickerConfig(string $html): array
 {
-    preg_match('/x-data="uiDatePicker\(JSON.parse\(\'(.*?)\'\)\)"/', html_entity_decode($html, ENT_QUOTES), $m);
+    preg_match('/x-data="uiDatePicker\((.*?)\)"/', $html, $m);
 
-    return json_decode(json_decode('"'.$m[1].'"'), true);
+    return json_decode(html_entity_decode($m[1], ENT_QUOTES), true);
 }
 
 it('runs the picker script tests: lenient parsing, min and max, the keyboard map and ISO output', function () {
@@ -99,7 +99,8 @@ it('hands min, max, disabled dates and the week start to the script, normalised'
     // min and max ride on data attributes; one that is not a date is dropped.
     expect($html)->toContain('data-min="2026-01-01"')->not->toContain('data-max');
     expect(Blade::render('<x-ui.month min="2025-01" max="2027-12" />'))->toContain('data-min="2025-01" data-max="2027-12" class="relative min-w-0 max-w-full w-40" data-ui-date>')->toContain('x-data="uiDatePicker()"');
-    expect($html)->toContain('x-data="uiDatePicker(JSON.parse(&#039;');
+    // A plain literal, never JSON.parse(): Alpine's CSP-safe build reads no globals.
+    expect($html)->toContain('x-data="uiDatePicker({&quot;')->not->toContain('JSON.parse');
 
     $time = Blade::render('<x-ui.time-input step="900" hours="12" />');
     expect(pickerConfig($time))->toMatchArray(['minuteStep' => 15, 'hours' => 12]);

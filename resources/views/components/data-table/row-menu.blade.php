@@ -13,12 +13,12 @@
     x-show="menu.open"
     x-cloak
     x-bind:style="menu.style"
-    x-on:click.outside="if (! menu.trigger || ! menu.trigger.contains($event.target)) closeMenu(false)"
+    x-on:click.outside="menuOutside($event)"
     x-on:keydown.escape.prevent.stop="closeMenu(true)"
     x-on:keydown.down.prevent="menuMove(1)"
     x-on:keydown.up.prevent="menuMove(-1)"
-    x-on:keydown.home.prevent="menuItems()[0]?.focus()"
-    x-on:keydown.end.prevent="menuItems().at(-1)?.focus()"
+    x-on:keydown.home.prevent="menuEdge(false)"
+    x-on:keydown.end.prevent="menuEdge(true)"
     {{-- Tab returns to the trigger first, so the browser moves on from the row, not from the menu at the end of the table. --}}
     x-on:keydown.tab="closeMenu(true)"
     x-transition:enter="transition ease-out duration-100 motion-reduce:transition-none"
@@ -39,12 +39,12 @@
             ];
         @endphp
         @if ($action->url)
-            <a role="menuitem" tabindex="-1" x-show="menu.actions.includes(@js($action->key))" x-bind:href="menu.hrefs[@js($action->key)]" @class($classes) data-dt-row-action="{{ $action->key }}">
+            <a role="menuitem" tabindex="-1" x-show="menu.actions.includes(@uiJs($action->key))" x-bind:href="menu.hrefs[@uiJs($action->key)]" @class($classes) data-dt-row-action="{{ $action->key }}">
                 @if ($action->icon)<x-ui.icon :name="$action->icon" />@endif
                 {{ $action->label }}
             </a>
         @else
-            <button type="button" role="menuitem" tabindex="-1" x-show="menu.actions.includes(@js($action->key))" x-on:click="rowAction(@js($action->key), @js($action->needsConfirmation()))" @class($classes) data-dt-row-action="{{ $action->key }}">
+            <button type="button" role="menuitem" tabindex="-1" x-show="menu.actions.includes(@uiJs($action->key))" x-on:click="rowAction(@uiJs($action->key), @uiJs($action->needsConfirmation()))" @class($classes) data-dt-row-action="{{ $action->key }}">
                 @if ($action->icon)<x-ui.icon :name="$action->icon" />@endif
                 {{ $action->label }}
             </button>

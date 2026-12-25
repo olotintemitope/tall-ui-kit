@@ -91,7 +91,7 @@
     {{ $attributes->class(['ui-timeline min-w-0']) }}
     id="{{ $id }}"
     data-timeline
-    @if ($limit !== null) x-data="{ expanded: false }" x-bind:data-expanded="expanded ? '' : null" @endif
+    @if ($limit !== null) x-data="uiTimeline" x-bind:data-expanded="expanded ? '' : null" @endif
 >
     @if ($rows !== null && $rows->isEmpty())
         <p class="type-meta py-2">{{ $empty }}</p>
@@ -134,7 +134,7 @@
                 aria-controls="{{ $id }}"
                 aria-expanded="false"
                 x-bind:aria-expanded="expanded ? 'true' : 'false'"
-                x-on:click="expanded = true; $nextTick(() => $root.querySelector('[data-timeline-first-extra]')?.focus())"
+                x-on:click="showAll()"
                 data-timeline-more
             >{{ $rows === null ? 'Show more' : $more }}</x-ui.button>
         </div>

@@ -22,43 +22,9 @@
 @endphp
 
 <div
-    x-data="{
-        open: false,
-        menuOf(el) { return el?.closest('[role=menu]') ?? this.$refs.panel },
-        itemsIn(menu) {
-            return [...menu.querySelectorAll('[role^=menuitem]:not([disabled])')]
-                .filter((item) => item.closest('[role=menu]') === menu && item.getClientRects().length > 0);
-        },
-        items() { return this.itemsIn(this.$refs.panel) },
-        focusItem(item) {
-            if (! item) return;
-            this.$refs.panel.querySelectorAll('[role^=menuitem]').forEach((el) => el.setAttribute('tabindex', el === item ? '0' : '-1'));
-            item.focus();
-        },
-        focusFirst(menu, last = false) {
-            const items = this.itemsIn(menu);
-            const real = items.filter((item) => ! item.hasAttribute('data-submenu-back'));
-            this.focusItem(last ? items.at(-1) : (real[0] ?? items[0]));
-        },
-        show(focus = 'first') {
-            this.open = true;
-            if (focus) this.$nextTick(() => this.focusFirst(this.$refs.panel, focus === 'last'));
-        },
-        close(returnFocus = true) {
-            if (! this.open) return;
-            this.open = false;
-            if (returnFocus) this.$refs.trigger.querySelector('button, a, [tabindex]')?.focus();
-        },
-        move(step) {
-            const items = this.itemsIn(this.menuOf(document.activeElement));
-            const index = items.indexOf(document.activeElement);
-            this.focusItem(items[(index + step + items.length) % items.length]);
-        },
-        jump(last) { this.focusFirst(this.menuOf(document.activeElement), last) },
-    }"
-    x-init="$nextTick(() => { const button = $refs.trigger.querySelector('button, a, [tabindex]'); if (button) { button.id ||= $id('menu-button'); button.setAttribute('aria-haspopup', 'menu'); button.setAttribute('aria-controls', $refs.panel.id); $refs.panel.setAttribute('aria-labelledby', button.id); $watch('open', (value) => button.setAttribute('aria-expanded', value ? 'true' : 'false')); button.setAttribute('aria-expanded', 'false') } })"
-    x-on:keydown.escape="if (open) { $event.preventDefault(); $event.stopPropagation(); close() }"
-    x-on:focusout="if (open && ! $el.contains($event.relatedTarget) && ! ($event.relatedTarget === null && $event.target.getClientRects().length === 0)) close(false)"
+    x-data="uiDropdown"
+    x-on:keydown.escape="escape($event)"
+    x-on:focusout="focusOut($event)"
     {{ $attributes->class(['relative']) }}
 >
     <div
@@ -67,8 +33,8 @@
         x-on:click="open ? close(false) : show(null)"
         x-on:keydown.down.prevent="show('first')"
         x-on:keydown.up.prevent="show('last')"
-        x-on:keydown.enter="if ($event.target.matches('button')) { $event.preventDefault(); show('first') }"
-        x-on:keydown.space="if ($event.target.matches('button')) { $event.preventDefault(); show('first') }"
+        x-on:keydown.enter="openFromKey($event)"
+        x-on:keydown.space="openFromKey($event)"
     >
         {{ $trigger }}
     </div>
@@ -92,7 +58,7 @@
         x-on:keydown.home.prevent="jump(false)"
         x-on:keydown.end.prevent="jump(true)"
         x-on:keydown.tab="close(false)"
-        x-on:click="if ($event.target.closest('[role^=menuitem]:not([aria-haspopup]):not([data-submenu-back]):not([data-keep-open])')) close()"
+        x-on:click="picked($event)"
         role="menu"
         @class([
             'z-50 rounded-lg border border-line bg-popover p-1 text-popover-foreground shadow-popover',

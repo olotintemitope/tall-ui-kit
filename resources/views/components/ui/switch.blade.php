@@ -22,7 +22,7 @@
     $hasText = $label || $description;
 @endphp
 
-<div x-data="{ on: @js((bool) $checked) }" x-modelable="on" {{ $binding }} {{ $attributes->only('class')->class(['flex flex-col']) }}>
+<div x-data="uiSwitch(@uiJs((bool) $checked))" x-modelable="on" {{ $binding }} {{ $attributes->only('class')->class(['flex flex-col']) }}>
     <{{ $hasText ? 'label' : 'span' }} @if ($hasText) for="{{ $controlId }}" @endif class="group flex cursor-pointer items-start gap-3 has-disabled:cursor-not-allowed">
         <span class="flex h-5 shrink-0 items-center">
             <button
@@ -31,7 +31,7 @@
                 id="{{ $controlId }}"
                 x-bind:aria-checked="on ? 'true' : 'false'"
                 aria-checked="{{ $checked ? 'true' : 'false' }}"
-                x-on:click="on = ! on; $nextTick(() => { $el.dispatchEvent(new Event('input', { bubbles: true })); $el.dispatchEvent(new Event('change', { bubbles: true })) })"
+                x-on:click="flip($el)"
                 data-ui="switch"
                 @if ($isInvalid) aria-invalid="true" @endif
                 @if ($describedBy) aria-describedby="{{ $describedBy }}" @endif

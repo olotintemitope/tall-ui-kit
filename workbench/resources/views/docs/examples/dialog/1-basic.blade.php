@@ -7,6 +7,6 @@
     </x-ui.field>
     <x-slot:footer>
         <x-ui.button variant="outline" size="sm" x-on:click="$dispatch('close-dialog', 'edit-campaign')">Cancel</x-ui.button>
-        <x-ui.button size="sm" x-on:click="$toast({ variant: 'success', title: 'Campaign saved.' }); $dispatch('close-dialog', 'edit-campaign')">Save changes</x-ui.button>
+        <x-ui.button size="sm" x-on:click="[$toast({ variant: 'success', title: 'Campaign saved.' }), $dispatch('close-dialog', 'edit-campaign')]">Save changes</x-ui.button>
     </x-slot:footer>
 </x-ui.dialog>

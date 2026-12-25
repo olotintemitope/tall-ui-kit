@@ -114,7 +114,7 @@
     'inline-grid min-w-24 max-w-full align-middle' => $auto,
     'grid' => ! $auto,
     FormControl::width($width, 'md') => ! $auto,
-]) }} x-data="uiSelect(@js($initial), @js((bool) $multiple))" x-modelable="value" data-ui-select @if ($multiple) data-multiple @endif @if ($auto) data-select-auto @endif>
+]) }} x-data="uiSelect(@uiJs($initial), @uiJs((bool) $multiple))" x-modelable="value" data-ui-select @if ($multiple) data-multiple @endif @if ($auto) data-select-auto @endif>
     @if ($auto && $longest)
         <span class="invisible [grid-area:1/1] h-0 overflow-hidden whitespace-pre pl-3 pr-9 font-body text-body" aria-hidden="true" data-select-sizer>{{ $longest }}</span>
     @endif

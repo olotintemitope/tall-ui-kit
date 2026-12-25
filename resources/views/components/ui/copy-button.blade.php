@@ -62,7 +62,7 @@
 @endphp
 
 @if ($scoped)
-<span x-data="uiCopy(@js((object) $options))" x-on:focusout="leave($event)" class="relative inline-flex" data-copy>
+<span x-data="uiCopy(@uiJs((object) $options))" x-on:focusout="leave($event)" class="relative inline-flex" data-copy>
 @endif
     @if ($variant === 'icon')
         <x-ui.tooltip>
@@ -79,7 +79,7 @@
                 <x-ui.copy-icons :state="$state" />
             </button>
             <x-slot:content>
-                <span x-text="copied ? @js($copiedLabel) : (failed ? 'Press ' + shortcut + ' to copy' : @js($label))">{{ $state === 'copied' ? $copiedLabel : ($state === 'failed' ? 'Press Ctrl+C to copy' : $label) }}</span>
+                <span x-text="copied ? @uiJs($copiedLabel) : (failed ? 'Press ' + shortcut + ' to copy' : @uiJs($label))">{{ $state === 'copied' ? $copiedLabel : ($state === 'failed' ? 'Press Ctrl+C to copy' : $label) }}</span>
             </x-slot:content>
         </x-ui.tooltip>
     @else
@@ -105,7 +105,7 @@
             @if ($state !== 'failed') x-cloak @endif
             x-anchor.bottom-start.offset.6.fixed="$el.previousElementSibling"
             x-bind:id="$id('copy-hint')"
-            x-effect="failed ? $el.previousElementSibling.setAttribute('aria-describedby', $id('copy-hint')) : $el.previousElementSibling.removeAttribute('aria-describedby')"
+            x-effect="$uiDescribedBy($el.previousElementSibling, failed ? $id('copy-hint') : null)"
             class="pointer-events-none z-[60] w-max max-w-xs wrap-anywhere rounded-md bg-secondary px-2 py-1 font-body text-caption font-medium text-on-secondary"
             data-copy-hint
         >Press <span x-text="shortcut">Ctrl+C</span> to copy</span>

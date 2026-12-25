@@ -25,8 +25,7 @@
 @endphp
 
 <div
-    x-data="uiToaster"
-    x-init="$store.toasts.configure({ max: @js((int) $max), duration: @js((int) $duration) }); @if ($flash) $store.toasts.push(@js($flash)) @endif"
+    x-data="uiToaster(@uiJs(['max' => (int) $max, 'duration' => (int) $duration]), @uiJs($flash ?: null))"
     data-toast-region
     data-toaster="{{ $position }}"
     role="region"
@@ -37,7 +36,7 @@
         type="button"
         x-show="$store.toasts.hiddenCount > 0"
         x-cloak
-        x-on:click="$store.toasts.expanded = true; $nextTick(() => $root.querySelector('[data-toast] button')?.focus())"
+        x-on:click="expandAll()"
         x-bind:aria-expanded="$store.toasts.expanded ? 'true' : 'false'"
         aria-expanded="false"
         class="pointer-events-auto self-end rounded-md border border-line bg-popover px-2.5 py-1 font-body text-meta text-ink shadow-popover hover:bg-surface-subtle focus-ring"
@@ -45,9 +44,9 @@
         data-toast-more
     ></button>
 
-    @foreach (['polite' => "toast.variant !== 'error'", 'assertive' => "toast.variant === 'error'"] as $politeness => $filter)
+    @foreach (['polite', 'assertive'] as $politeness)
         <div aria-live="{{ $politeness }}" aria-relevant="additions text" class="flex flex-col gap-2" data-toast-live="{{ $politeness }}">
-            <template x-for="toast in $store.toasts.visible.filter((toast) => {!! $filter !!})" :key="toast.id">
+            <template x-for="toast in visibleFor('{{ $politeness }}')" :key="toast.id">
                 <div
                     x-transition:enter="transition duration-150 ease-motion-out"
                     x-transition:enter-start="opacity-0 translate-y-1"

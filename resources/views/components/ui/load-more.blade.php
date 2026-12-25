@@ -23,6 +23,6 @@
         @endif
     @else
         {{-- The last batch removes the button: if it had focus, focus lands on the count line, not the top of the page. --}}
-        <p class="type-meta rounded-sm focus-ring" role="status" tabindex="-1" wire:key="load-more-done" x-data x-init="if (! document.activeElement || document.activeElement === document.body) $el.focus({ preventScroll: true })">{{ $count }}</p>
+        <p class="type-meta rounded-sm focus-ring" role="status" tabindex="-1" wire:key="load-more-done" x-data="uiLoadMoreDone">{{ $count }}</p>
     @endif
 </div>

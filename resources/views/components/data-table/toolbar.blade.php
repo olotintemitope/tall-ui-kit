@@ -59,7 +59,7 @@
                 @foreach ($table->allColumns as $column)
                     <x-ui.dropdown.item
                         role="menuitemcheckbox"
-                        x-bind:aria-checked="colShown({{ \Illuminate\Support\Js::from($column->key) }}) ? 'true' : 'false'"
+                        x-bind:aria-checked="colShown({{ \TallUiKit\Support\Alpine::literal($column->key) }}) ? 'true' : 'false'"
                         :aria-disabled="$column->required ? 'true' : null"
                         data-keep-open
                         :disabled="$column->required"
@@ -67,7 +67,7 @@
                         wire:click="toggleColumn('{{ $column->key }}')"
                         data-column="{{ $column->key }}"
                     >
-                        <x-ui.icon name="check" class="text-ink" x-bind:class="colShown({{ \Illuminate\Support\Js::from($column->key) }}) ? '' : 'invisible'" />
+                        <x-ui.icon name="check" class="text-ink" x-bind:class="colShown({{ \TallUiKit\Support\Alpine::literal($column->key) }}) ? '' : 'invisible'" />
                         {{ $column->label }}
                     </x-ui.dropdown.item>
                 @endforeach
@@ -97,7 +97,7 @@
                 x-transition:leave-end="opacity-0"
                 x-trap.noscroll.inert="sheet"
                 {{-- First focus goes to the first filter control, never the close button (the kit's dialog rule). --}}
-                x-effect="sheet && setTimeout(() => [...$el.querySelectorAll('input, button, [tabindex]:not([tabindex=\'-1\'])')].find((node) => ! node.hasAttribute('data-sheet-close') && node.getClientRects().length)?.focus(), 0)"
+                x-effect="focusSheet(sheet, $el)"
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="{{ $table->name }}-sheet-title"
@@ -121,7 +121,7 @@
                                 <x-ui.checkbox
                                     :id="$table->name.'-sheet-col-'.$column->key"
                                     :label="$column->label"
-                                    x-bind:checked="colShown({{ \Illuminate\Support\Js::from($column->key) }})"
+                                    x-bind:checked="colShown({{ \TallUiKit\Support\Alpine::literal($column->key) }})"
                                     :disabled="$column->required"
                                     :description="$column->required ? 'Required' : null"
                                     wire:click="toggleColumn('{{ $column->key }}')"

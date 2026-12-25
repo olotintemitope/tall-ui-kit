@@ -72,8 +72,7 @@
 
 @if ($links)
     <nav
-        x-data
-        x-init="requestAnimationFrame(() => { const current = $el.querySelector('[aria-current=page]'); if (current) $el.scrollLeft = Math.max(0, current.offsetLeft - ($el.clientWidth - current.offsetWidth) / 2) })"
+        x-data="uiTabLinks"
         @if ($label) aria-label="{{ $label }}" @endif
         data-tabs="links"
         {{ $attributes->class(['relative overflow-x-auto no-scrollbar']) }}
@@ -82,29 +81,9 @@
         <div class="flex w-max min-w-full gap-1 border-b border-line">
 @else
     <div
-        x-data="{
-            tab: @js($initial),
-            tabs() { return [...this.$refs.list.querySelectorAll('[role=tab]:not(:disabled)')] },
-            hasPanel(key) { return [...this.$root.querySelectorAll('[data-tab-panel]')].some((panel) => panel.dataset.tabPanel === key) },
-            focusTab(step) {
-                const tabs = this.tabs();
-                if (! tabs.length) return;
-                const index = tabs.indexOf(document.activeElement);
-                const next = step === 'first' ? tabs[0] : step === 'last' ? tabs[tabs.length - 1] : tabs[(index + step + tabs.length) % tabs.length];
-                next.focus();
-                this.tab = next.dataset.tab;
-            },
-            reveal() {
-                const list = this.$refs.list;
-                const current = list.querySelector('[aria-selected=true]');
-                if (! current) return;
-                if (current.offsetLeft < list.scrollLeft) list.scrollLeft = current.offsetLeft;
-                else if (current.offsetLeft + current.offsetWidth > list.scrollLeft + list.clientWidth) list.scrollLeft = current.offsetLeft + current.offsetWidth - list.clientWidth;
-            },
-        }"
+        x-data="uiTabs(@uiJs($initial), @uiJs($enabled->pluck('key')->values()->all()), @uiJs($enabled->first()['key'] ?? null))"
         x-modelable="tab"
         x-id="['tabs']"
-        x-init="requestAnimationFrame(() => reveal()); $watch('tab', () => $nextTick(() => reveal()))"
         data-tabs="tablist"
         {{ $attributes }}
     >
@@ -137,11 +116,11 @@
                 type="button"
                 role="tab"
                 data-tab="{{ $item['key'] }}"
-                x-bind:id="$id('tabs', @js($item['key']))"
-                x-bind:aria-selected="tab === @js($item['key']) ? 'true' : 'false'"
-                x-bind:tabindex="(tab === @js($item['key']) || (! @js($enabled->pluck('key')->values()->all()).includes(tab) && @js($item['key']) === @js($enabled->first()['key'] ?? null))) ? 0 : -1"
-                x-bind:aria-controls="hasPanel(@js($item['key'])) ? $id('tabs', @js($item['key']) + '-panel') : null"
-                x-on:click="tab = @js($item['key'])"
+                x-bind:id="$id('tabs', @uiJs($item['key']))"
+                x-bind:aria-selected="selected(@uiJs($item['key']))"
+                x-bind:tabindex="tabStop(@uiJs($item['key']))"
+                x-bind:aria-controls="controls(@uiJs($item['key']))"
+                x-on:click="pick(@uiJs($item['key']))"
                 aria-selected="{{ $selected ? 'true' : 'false' }}"
                 tabindex="{{ $selected ? 0 : -1 }}"
                 @if ($item['disabled']) disabled aria-disabled="true" @endif

@@ -41,7 +41,7 @@
     };
     $word = ['queued' => 'Waiting', 'uploading' => 'Uploading, '.$progress.'%', 'done' => 'Uploaded', 'failed' => 'Failed'][$status];
     $tag = $as === 'li' ? 'li' : 'div';
-    $event = fn (string $action): string => "\$dispatch('ui-upload', { action: '{$action}', name: ".\Illuminate\Support\Js::from($name).' })';
+    $event = fn (string $action): string => "\$dispatch('ui-upload', { action: '{$action}', name: ".\TallUiKit\Support\Alpine::literal($name).' })';
     $buttons = array_filter([
         in_array($status, ['queued', 'uploading'], true) ? ['cancel', 'Cancel', 'Cancel upload of '.$name, $cancelAction] : null,
         $status === 'failed' ? ['retry', 'Retry', 'Retry upload of '.$name, $retryAction] : null,

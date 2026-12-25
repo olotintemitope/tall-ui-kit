@@ -1,5 +1,5 @@
 {{-- Column picker on its own: Export dispatches export-columns on window --}}
-<div x-data="{ picked: '' }" x-on:export-columns.window="if ($event.detail.name === 'payouts-columns') picked = $event.detail.format.toUpperCase() + ': ' + $event.detail.columns.join(', ')" class="space-y-2">
+<div x-data="{ picked: '' }" x-on:export-columns.window="picked = $event.detail.name === 'payouts-columns' ? $event.detail.format.toUpperCase() + ': ' + $event.detail.columns.join(', ') : picked" class="space-y-2">
     <x-ui.button variant="outline" size="sm" x-on:click="$dispatch('open-dialog', 'payouts-columns')">Choose columns</x-ui.button>
     <p class="type-meta wrap-anywhere" x-show="picked" x-text="picked" aria-live="polite"></p>
     <x-ui.export-columns

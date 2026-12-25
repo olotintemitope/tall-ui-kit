@@ -387,6 +387,18 @@
                 const index = items.indexOf(document.activeElement);
                 items[(index + step + items.length) % items.length]?.focus();
             },
+            /* Calls the views make (Alpine's CSP-safe build reads no `if`, `?.` or arrow functions in them). */
+            menuOutside(event) {
+                if (! this.menu.trigger || ! this.menu.trigger.contains(event.target)) this.closeMenu(false);
+            },
+            menuEdge(last) {
+                const items = this.menuItems();
+                (last ? items.at(-1) : items[0])?.focus();
+            },
+            focusSheet(open, sheet) {
+                if (! open) return;
+                setTimeout(() => [...sheet.querySelectorAll('input, button, [tabindex]:not([tabindex=\'-1\'])')].find((node) => ! node.hasAttribute('data-sheet-close') && node.getClientRects().length)?.focus(), 0);
+            },
             rowAction(key, needsConfirm) {
                 const id = this.menu.id;
                 const triggerKey = 'row-' + id + '-actions';
