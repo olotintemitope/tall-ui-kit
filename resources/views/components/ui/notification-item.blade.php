@@ -14,7 +14,7 @@
 @php
     $at = $time instanceof \DateTimeInterface ? \Illuminate\Support\Carbon::instance($time) : ($time ? \Illuminate\Support\Carbon::parse($time) : null);
     $relative = $at?->diffForHumans($now ?? now(), \Carbon\CarbonInterface::DIFF_RELATIVE_TO_NOW, true);
-    $js = \Illuminate\Support\Js::from((string) $id);
+    $js = \TallUiKit\Support\Alpine::literal((string) $id);
 @endphp
 
 <li

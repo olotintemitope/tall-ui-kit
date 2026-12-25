@@ -129,6 +129,16 @@ function createStore() {
             }
         },
 
+        /* The pointer left a toast: resume its timer unless focus is still inside it. */
+        leave(el, id) {
+            if (! el.contains(document.activeElement)) this.resume(id);
+        },
+
+        /* Focus left a toast: resume its timer unless the pointer is still over it. */
+        blurred(event, el, id) {
+            if (! el.contains(event.relatedTarget) && ! el.matches(':hover')) this.resume(id);
+        },
+
         resume(id) {
             const toast = this.items.find((item) => item.id === id);
             if (!toast || !toast.paused) {

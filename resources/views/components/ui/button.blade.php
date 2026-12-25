@@ -73,7 +73,7 @@
 
     // Unavailable buttons stay focusable: aria-disabled (never `disabled`, which drops a
     // focused button to <body>) and a capture-phase guard that swallows the click.
-    $guard = 'if ($el.getAttribute(\'aria-disabled\') === \'true\' || $el.getAttribute(\'aria-busy\') === \'true\') { $event.preventDefault(); $event.stopImmediatePropagation() }';
+    $guard = '$uiGuard($event)';
     $spinner = in_array($variant, ['default', 'primary', 'secondary', 'destructive'], true) ? 'inverse' : 'default';
 @endphp
 

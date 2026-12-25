@@ -126,6 +126,17 @@ document.addEventListener('alpine:init', () => {
         },
 
         /** Called on every input and click: opens, narrows or closes the mention list. */
+        /* One handler for the box's input (the CSP-safe build reads one expression per attribute). */
+        changed() {
+            this.grow();
+            this.detect();
+            this.typing();
+        },
+
+        mentionId(index) {
+            return `${this.$root.id}-mention-${index}`;
+        },
+
         detect() {
             if (!this.mentionsEnabled) return;
             const input = this.$refs.input;

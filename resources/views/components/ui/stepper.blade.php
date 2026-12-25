@@ -101,7 +101,7 @@
                 @elseif ($canClick($s) && ($s['action'] || $action))
                     <button type="button" wire:click="{{ $s['action'] ?? $action.'('.$s['n'].')' }}" class="rounded-sm type-meta text-ink-body hover:text-ink focus-ring">{!! $inner !!}</button>
                 @elseif ($canClick($s))
-                    <button type="button" x-on:click="$dispatch('ui-step', { step: {{ $s['n'] }}, key: @js($s['key']) })" class="rounded-sm type-meta text-ink-body hover:text-ink focus-ring">{!! $inner !!}</button>
+                    <button type="button" x-on:click="$dispatch('ui-step', { step: {{ $s['n'] }}, key: @uiJs($s['key']) })" class="rounded-sm type-meta text-ink-body hover:text-ink focus-ring">{!! $inner !!}</button>
                 @else
                     <span @class(['type-meta', 'font-medium text-ink!' => $s['state'] === 'current', 'text-ink-body' => $s['state'] === 'complete'])>{!! $inner !!}</span>
                 @endif
@@ -131,7 +131,7 @@
                     @if ($tag === 'button')
                         type="button"
                         @if ($s['action'] || $action) wire:click="{{ $s['action'] ?? $action.'('.$s['n'].')' }}"
-                        @else x-on:click="$dispatch('ui-step', { step: {{ $s['n'] }}, key: @js($s['key']) })" @endif
+                        @else x-on:click="$dispatch('ui-step', { step: {{ $s['n'] }}, key: @uiJs($s['key']) })" @endif
                     @endif
                     @class([
                         'group flex min-w-0 items-start gap-3 text-left',

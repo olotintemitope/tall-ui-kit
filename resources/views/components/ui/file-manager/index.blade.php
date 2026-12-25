@@ -72,7 +72,6 @@
 
 @php
     use Illuminate\Support\Carbon;
-    use Illuminate\Support\Js;
     use TallUiKit\Support\Files;
 
     $id ??= 'fm-'.substr(md5($label), 0, 6);
@@ -144,13 +143,13 @@
 @endphp
 
 <div
-    x-data="uiFileManager({{ Js::from($options) }})"
+    x-data="uiFileManager({{ \TallUiKit\Support\Alpine::literal($options) }})"
     x-bind:data-view="view"
     data-view="{{ $view }}"
     data-folder="{{ $folder }}"
     data-here="{{ $here }}"
     data-sort="{{ $sortKey }}"
-    x-on:confirmed="if ($event.detail === {{ Js::from($id.'-delete') }}) fmDelete()"
+    x-on:confirmed="confirmedDelete($event.detail, {{ \TallUiKit\Support\Alpine::literal($id.'-delete') }})"
     {{ $attributes->class(['ui-fm relative min-w-0']) }}
     id="{{ $id }}"
     data-file-manager
@@ -164,7 +163,7 @@
                         @if ($i === $crumbs->count() - 1)
                             <h2 class="type-body-strong min-w-0 wrap-anywhere text-ink" aria-current="location" tabindex="-1" data-fm-heading>{{ $crumb['label'] }}</h2>
                         @elseif ($openAction)
-                            <button type="button" class="min-w-0 rounded-sm text-left text-ink-muted wrap-anywhere transition-colors duration-100 hover:text-ink focus-ring" wire:click="{{ $openAction }}({{ Js::from($crumb['id'] ?? null) }})" data-fm-crumb>{{ $crumb['label'] }}</button>
+                            <button type="button" class="min-w-0 rounded-sm text-left text-ink-muted wrap-anywhere transition-colors duration-100 hover:text-ink focus-ring" wire:click="{{ $openAction }}({{ \TallUiKit\Support\Alpine::literal($crumb['id'] ?? null) }})" data-fm-crumb>{{ $crumb['label'] }}</button>
                         @else
                             <span class="min-w-0 text-ink-muted wrap-anywhere">{{ $crumb['label'] }}</span>
                         @endif
@@ -178,7 +177,7 @@
         <div class="flex flex-wrap items-center gap-2" data-fm-toolbar wire:key="{{ $chromeKey }}-top" wire:ignore @if ($chrome) data-fm-chrome="{{ $chromeKey }}" @endif>
             @if ($chrome)
             @if ($createFolderAction)
-                <x-ui.button variant="outline" size="sm" x-on:click="$dispatch('open-dialog', {{ Js::from($id.'-new') }})" data-fm-new-folder><x-ui.icon name="folder-plus" />New folder</x-ui.button>
+                <x-ui.button variant="outline" size="sm" x-on:click="$dispatch('open-dialog', {{ \TallUiKit\Support\Alpine::literal($id.'-new') }})" data-fm-new-folder><x-ui.icon name="folder-plus" />New folder</x-ui.button>
             @endif
             @if ($upload)
                 <input type="file" multiple class="sr-only" tabindex="-1" aria-hidden="true" wire:model="{{ $upload }}" @if ($accept) accept="{{ $accept }}" @endif x-ref="upload" x-on:click="fmPrepareUpload(null)" data-fm-upload-input>
@@ -187,7 +186,7 @@
             @if ($sortAction)
                 <x-ui.dropdown align="right" width="min-w-[12rem]">
                     <x-slot:trigger>
-                        <x-ui.button variant="outline" size="sm" data-fm-sort><x-ui.icon name="arrow-up-down" /><span>Sort<span class="sr-only" x-text="', now ' + ({{ Js::from($sorts) }}[sort] ?? '')"></span></span></x-ui.button>
+                        <x-ui.button variant="outline" size="sm" data-fm-sort><x-ui.icon name="arrow-up-down" /><span>Sort<span class="sr-only" x-text="', now ' + $uiPick({{ \TallUiKit\Support\Alpine::literal($sorts) }}, sort, '')"></span></span></x-ui.button>
                     </x-slot:trigger>
                     @foreach ($sorts as $value => $text)
                         @php([$field, $dir] = explode(':', $value))

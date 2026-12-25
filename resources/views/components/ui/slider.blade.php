@@ -69,7 +69,7 @@
 @endphp
 
 <div
-    x-data="uiSlider(@js($options))"
+    x-data="uiSlider(@uiJs($options))"
     data-value="{{ json_encode($dual ? $values : $values[0]) }}"
     x-modelable="value"
     {{ $attributes->whereStartsWith(['wire:model', 'x-model']) }}

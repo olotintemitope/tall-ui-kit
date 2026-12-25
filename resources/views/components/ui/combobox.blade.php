@@ -46,7 +46,7 @@
     </datalist>
 @else
 <div
-    x-data="uiCombobox({ options: @js($list), value: @js($value === null ? null : (string) $value), allowCustom: @js((bool) $allowCustom), id: @js($controlId) })"
+    x-data="uiCombobox({ options: @uiJs($list), value: @uiJs($value === null ? null : (string) $value), allowCustom: @uiJs((bool) $allowCustom), id: @uiJs($controlId) })"
     x-modelable="value"
     {{ $attributes->whereStartsWith(['wire:model', 'x-model']) }}
     x-on:focusout="blur($event)"
@@ -89,7 +89,7 @@
             {{ $attributes->except(['class', 'id'])->whereDoesntStartWith(['wire:model', 'x-model']) }}
             class="peer min-w-0 flex-1 bg-transparent pl-3 font-body text-body text-ink placeholder:text-ink-muted outline-none disabled:cursor-not-allowed disabled:text-ink-muted"
         />
-        <button type="button" tabindex="-1" aria-hidden="true" x-on:mousedown.prevent x-on:click="open ? close() : (show(), $refs.input.focus())" class="flex w-8 shrink-0 items-center justify-center text-ink-muted hover:text-ink">
+        <button type="button" tabindex="-1" aria-hidden="true" x-on:mousedown.prevent x-on:click="toggleList()" class="flex w-8 shrink-0 items-center justify-center text-ink-muted hover:text-ink">
             <x-ui.icon name="chevron-down" class="size-4 transition-transform duration-150 motion-reduce:transition-none" x-bind:class="open && 'rotate-180'" />
         </button>
     </div>
@@ -99,7 +99,7 @@
         role="listbox"
         @if ($label) aria-label="{{ $label }}" @else aria-labelledby="{{ $controlId }}-label" @endif
         {{-- Outside x-ui.field there is no label element: name the list from the input instead. --}}
-        x-init="if (! $el.hasAttribute('aria-label') && ! document.getElementById($el.getAttribute('aria-labelledby'))) { const name = ($refs.input.labels?.[0]?.textContent ?? $refs.input.getAttribute('aria-label') ?? '').replace(/\s*\*\s*$/, '').trim(); $el.removeAttribute('aria-labelledby'); if (name) $el.setAttribute('aria-label', name) }"
+        x-init="$uiNameList($el, $refs.input)"
         x-show="open"
         x-cloak
         x-effect="open && $revealBelow($el, $el.parentElement.querySelector('[role=combobox]'))"

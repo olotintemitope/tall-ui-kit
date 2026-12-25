@@ -18,7 +18,7 @@
     :form="$form"
     x-bind:aria-busy="busy ? 'true' : null"
     x-bind:aria-disabled="busy ? 'true' : null"
-    x-on:click.capture="if (busy) { $event.preventDefault(); $event.stopImmediatePropagation() }"
+    x-on:click.capture="guardBusy($event)"
     {{ $attributes->class(['relative aria-busy:pointer-events-none']) }}
 >
     <span class="inline-flex items-center gap-1.5" x-bind:class="busy ? 'opacity-0' : ''">{{ $slot }}</span>

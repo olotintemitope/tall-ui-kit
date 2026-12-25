@@ -21,53 +21,8 @@
 @endphp
 
 <fieldset
-    x-data="{
-        length: {{ (int) $length }},
-        value: '',
-        digits: Array({{ (int) $length }}).fill(''),
-        boxes() { return [...this.$root.querySelectorAll('[data-otp-digit]')] },
-        paint() { this.boxes().forEach((box, i) => { box.value = this.digits[i] }) },
-        focusBox(i) { const box = this.boxes()[i]; box?.focus(); box?.select() },
-        sync() {
-            this.value = this.digits.join('');
-            if (this.digits.every((d) => d !== '')) this.$nextTick(() => this.$dispatch('otp-complete'));
-        },
-        fill(index, raw) {
-            const typed = String(raw ?? '').replace(/\D/g, '');
-            if (typed === '') {
-                if (String(raw ?? '') === '') this.digits[index] = '';
-                this.paint();
-                this.sync();
-                return;
-            }
-            let cursor = index;
-            for (const digit of typed) {
-                if (cursor >= this.length) break;
-                this.digits[cursor] = digit;
-                cursor++;
-            }
-            this.paint();
-            this.focusBox(Math.min(cursor, this.length - 1));
-            this.sync();
-        },
-        key(index, event) {
-            if (event.key === 'Backspace' && this.digits[index] === '' && index > 0) {
-                event.preventDefault();
-                this.digits[index - 1] = '';
-                this.paint();
-                this.focusBox(index - 1);
-                this.sync();
-            } else if (event.key === 'ArrowLeft' && index > 0) {
-                event.preventDefault();
-                this.focusBox(index - 1);
-            } else if (event.key === 'ArrowRight' && index < this.length - 1) {
-                event.preventDefault();
-                this.focusBox(index + 1);
-            }
-        },
-    }"
+    x-data="uiOtp({{ (int) $length }})"
     x-modelable="value"
-    x-init="$watch('value', (v) => { if (v === '' && digits.some((d) => d !== '')) { digits = digits.map(() => ''); paint(); focusBox(0) } })"
     {{ $attributes->whereStartsWith(['wire:model', 'x-model']) }}
     {{ $attributes->whereDoesntStartWith(['wire:model', 'x-model'])->class(['min-w-0']) }}
     @if ($error) data-invalid @endif
@@ -91,7 +46,7 @@
                 x-on:input="fill({{ $i }}, $event.target.value)"
                 x-on:keydown="key({{ $i }}, $event)"
                 x-on:paste.prevent="fill({{ $i }}, $event.clipboardData.getData('text'))"
-                x-on:focus="$event.target.select()"
+                x-on:focus="selectBox($event)"
                 @class([
                     'h-12 w-full min-w-0 max-w-12 flex-1 rounded-md border bg-surface text-center font-body text-xl font-semibold text-ink tabular-nums outline-none transition-[border-color,box-shadow] duration-100',
                     'disabled:cursor-not-allowed disabled:border-dashed disabled:bg-surface-subtle disabled:text-ink-muted',

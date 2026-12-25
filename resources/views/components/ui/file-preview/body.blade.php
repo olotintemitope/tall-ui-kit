@@ -8,7 +8,6 @@
 @props(['file' => [], 'files' => [], 'navigateAction' => null, 'maxText' => 100000, 'tz' => 'Africa/Lagos', 'now' => null, 'heading' => true])
 
 @php
-    use Illuminate\Support\Js;
     use TallUiKit\Support\Files;
 
     $name = (string) ($file['name'] ?? 'File');
@@ -46,7 +45,7 @@
 @endphp
 
 <div
-    x-data="uiFilePreview(@js(['action' => $navigateAction]))"
+    x-data="uiFilePreview(@uiJs(['action' => $navigateAction]))"
     x-on:keydown="key($event)"
     {{ $attributes->class(['flex min-w-0 flex-col gap-4']) }}
     data-file-preview="{{ $kind }}"
@@ -63,10 +62,10 @@
         </div>
         <div class="flex flex-wrap items-center gap-2">
             @if ($set->count() > 1 && $index !== false)
-                <x-ui.button variant="outline" size="sm" :disabled="! $previous" :aria-label="$previous ? 'Previous file: '.$previous['name'] : 'Previous file'" x-on:click="go({{ Js::from($previous['key'] ?? null) }})" data-file-preview-prev>
+                <x-ui.button variant="outline" size="sm" :disabled="! $previous" :aria-label="$previous ? 'Previous file: '.$previous['name'] : 'Previous file'" x-on:click="go({{ \TallUiKit\Support\Alpine::literal($previous['key'] ?? null) }})" data-file-preview-prev>
                     <x-ui.icon name="chevron-left" />Previous
                 </x-ui.button>
-                <x-ui.button variant="outline" size="sm" :disabled="! $next" :aria-label="$next ? 'Next file: '.$next['name'] : 'Next file'" x-on:click="go({{ Js::from($next['key'] ?? null) }})" data-file-preview-next>
+                <x-ui.button variant="outline" size="sm" :disabled="! $next" :aria-label="$next ? 'Next file: '.$next['name'] : 'Next file'" x-on:click="go({{ \TallUiKit\Support\Alpine::literal($next['key'] ?? null) }})" data-file-preview-next>
                     Next<x-ui.icon name="chevron-right" />
                 </x-ui.button>
             @endif
@@ -88,7 +87,7 @@
                         <x-ui.button variant="outline" size="sm" x-on:click="zoomBy(-1)" x-bind:aria-disabled="level <= 0 ? 'true' : null" data-zoom="out" aria-label="Zoom out"><x-ui.icon name="zoom-out" /></x-ui.button>
                         <x-ui.button variant="outline" size="sm" x-on:click="zoomBy(1)" x-bind:aria-disabled="level >= steps.length - 1 ? 'true' : null" data-zoom="in" aria-label="Zoom in"><x-ui.icon name="zoom-in" /></x-ui.button>
                         <x-ui.button variant="outline" size="sm" x-on:click="fit()" x-bind:aria-pressed="level === 0 ? 'true' : 'false'" aria-pressed="true" data-zoom="fit">Fit</x-ui.button>
-                        <span class="type-meta tabular-nums" aria-live="polite" x-text="level === 0 ? 'Fitted' : Math.round(steps[level] * 100) + '%'" data-zoom-level>Fitted</span>
+                        <span class="type-meta tabular-nums" aria-live="polite" x-text="zoomLabel()" data-zoom-level>Fitted</span>
                     </div>
                     <div class="ui-file-zoom" tabindex="0" role="region" aria-label="Image: {{ $name }}. Press plus or minus to zoom, 0 to fit." x-ref="zoom" x-bind:data-zoomed="level > 0 ? '' : null" x-bind:style="level > 0 && '--zoom: ' + steps[level]" data-file-zoom>
                         <img src="{{ $url }}" alt="{{ $file['alt'] ?? $name }}" decoding="async" class="ui-file-zoom-image">

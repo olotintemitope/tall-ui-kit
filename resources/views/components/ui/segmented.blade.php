@@ -70,17 +70,7 @@
 @endif
 
 <div
-    x-data="{
-        value: @js($initial),
-        move(step) {
-            const items = [...$el.querySelectorAll('[role=radio]:not(:disabled)')];
-            if (! items.length) return;
-            const index = items.findIndex((item) => item.dataset.value === String(this.value));
-            const next = items[(index + step + items.length) % items.length];
-            this.value = next.dataset.value;
-            next.focus();
-        },
-    }"
+    x-data="uiSegmented(@uiJs($initial), @uiJs($enabledValues), @uiJs($firstEnabled))"
     x-modelable="value"
     role="radiogroup"
     @if ($label) aria-label="{{ $label }}" @endif
@@ -99,10 +89,10 @@
                     role="radio"
                     data-value="{{ $option['value'] }}"
                     aria-label="{{ $option['label'] }}"
-                    x-bind:aria-checked="String(value) === @js($option['value']) ? 'true' : 'false'"
-                    x-bind:tabindex="(String(value) === @js($option['value']) || (! @js($enabledValues).includes(String(value)) && @js($option['value']) === @js($firstEnabled))) ? 0 : -1"
-                    x-bind:data-segmented-indicator="String(value) === @js($option['value']) ? '' : null"
-                    x-on:click="value = @js($option['value'])"
+                    x-bind:aria-checked="checked(@uiJs($option['value']))"
+                    x-bind:tabindex="tabStop(@uiJs($option['value']))"
+                    x-bind:data-segmented-indicator="indicator(@uiJs($option['value']))"
+                    x-on:click="pick(@uiJs($option['value']))"
                     aria-checked="{{ $initial === $option['value'] ? 'true' : 'false' }}"
                     tabindex="{{ $initial === $option['value'] ? 0 : -1 }}"
                     @if ($option['disabled']) disabled aria-disabled="true" @endif
@@ -120,10 +110,10 @@
                 type="button"
                 role="radio"
                 data-value="{{ $option['value'] }}"
-                x-bind:aria-checked="String(value) === @js($option['value']) ? 'true' : 'false'"
-                x-bind:tabindex="(String(value) === @js($option['value']) || (! @js($enabledValues).includes(String(value)) && @js($option['value']) === @js($firstEnabled))) ? 0 : -1"
-                x-bind:data-segmented-indicator="String(value) === @js($option['value']) ? '' : null"
-                x-on:click="value = @js($option['value'])"
+                x-bind:aria-checked="checked(@uiJs($option['value']))"
+                x-bind:tabindex="tabStop(@uiJs($option['value']))"
+                x-bind:data-segmented-indicator="indicator(@uiJs($option['value']))"
+                x-on:click="pick(@uiJs($option['value']))"
                 aria-checked="{{ $initial === $option['value'] ? 'true' : 'false' }}"
                 tabindex="{{ $initial === $option['value'] ? 0 : -1 }}"
                 @if ($option['disabled']) disabled aria-disabled="true" @endif

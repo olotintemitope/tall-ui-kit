@@ -14,7 +14,7 @@
     $hintId = 'password-strength-'.\Illuminate\Support\Str::slug(\TallUiKit\Support\FormControl::inheritedId($id) ?? $name ?? \TallUiKit\Support\FormControl::model($attributes) ?? 'password');
 @endphp
 
-<div x-data="uiPassword({ strength: @js((bool) $strength) })" class="flex w-full flex-col" data-password>
+<div x-data="uiPassword({ strength: @uiJs((bool) $strength) })" class="flex w-full flex-col" data-password>
     <x-ui.input
         type="password"
         :width="$width"

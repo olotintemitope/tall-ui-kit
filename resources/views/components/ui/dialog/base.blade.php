@@ -47,12 +47,12 @@
 @endphp
 
 <div
-    x-data="uiDialog(@js($name), @js($config))"
-    x-on:open-dialog.window="if (matches($event.detail)) show()"
-    x-on:close-dialog.window="if (matches($event.detail)) close(true)"
+    x-data="uiDialog(@uiJs($name), @uiJs($config))"
+    x-on:open-dialog.window="openFor($event.detail)"
+    x-on:close-dialog.window="closeFor($event.detail)"
     @if ($aliases)
-        x-on:open-confirm.window="if (matches($event.detail)) show()"
-        x-on:close-confirm.window="if (matches($event.detail)) close(true)"
+        x-on:open-confirm.window="openFor($event.detail)"
+        x-on:close-confirm.window="closeFor($event.detail)"
     @endif
     class="contents"
     data-dialog-host="{{ $name }}"

@@ -136,7 +136,7 @@ dropped by `normalize()`, so a hand-edited URL never reaches the query.
 |---|---|---|---|---|
 | `key`, `label`, `kind` (`Action::bulk()` or `Action::row()`) | string | required | `^[a-z][a-z0-9_-]*$` | `Action::row('reject', 'Reject')` |
 | `ability` (`ability()`) | string | null | Checked on the server before it runs, and before it is shown | `ability('payouts.write')` |
-| `destructive` (`destructive($title, $description, $label = 'Delete')`) | bool | false | Red, and confirms first (`x-ui.confirm-dialog`); the server refuses it unless confirmed | |
+| `destructive` (`destructive($title, $description, $label = 'Delete')`) | bool | false | Red, and confirms first (`x-ui.confirm-dialog`); the server refuses it unless confirmed. A delete (key or label starting delete/destroy) is drawn red without it (`isDanger()`) | |
 | `confirmTitle`, `confirmDescription`, `confirmLabel` (`confirm()`) | string | null, null, Confirm | A confirm dialog without the danger styling | |
 | `handler` (`handle()`) | Closure | null | Bulk: `fn (Builder $rows, int $count)`, rows re-scoped through `tableQuery()`. Row: `fn (Model $row)`, loaded through `tableQuery()`. A returned string is the toast | |
 | `url` (`href()`) | Closure | null | Row only: `fn (Model): string`, rendered as a link | |

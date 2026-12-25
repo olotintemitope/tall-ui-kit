@@ -54,7 +54,8 @@
             "Composer\\Config::disableProcessTimeout",
             "npm run build",
             "@php vendor/bin/testbench docs:build --ansi"
-        ]
+        ],
+        "csp": "node scripts/csp-check.mjs"
     },
     "config": {
         "sort-packages": true,
@@ -65,6 +66,7 @@
     "minimum-stability": "stable",
     "prefer-stable": true,
     "scripts-descriptions": {
-        "docs:build": "Build the static docs site into site/ (needs npm install once)."
+        "docs:build": "Build the static docs site into site/ (needs npm install once).",
+        "csp": "Check every Alpine expression in the views against Alpine's CSP-safe build (needs node)."
     }
 }

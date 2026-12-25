@@ -16,26 +16,12 @@
 @endphp
 
 <span
-    x-data="{
-        open: false,
-        timer: null,
-        show() { clearTimeout(this.timer); this.open = true },
-        hide(delay = 100) { clearTimeout(this.timer); this.timer = setTimeout(() => this.open = false, delay) },
-        describe() {
-            const target = this.$refs.trigger.querySelector('a[href], button, input, textarea, [tabindex]:not([tabindex=\'-1\'])') ?? this.$refs.trigger;
-            const id = this.$id('tooltip');
-            const tip = document.getElementById(id);
-            if (! tip || (target.getAttribute('aria-label') ?? '').trim() === tip.textContent.trim()) return;
-            const ids = (target.getAttribute('aria-describedby') ?? '').split(' ').filter((x) => x && x !== id);
-            target.setAttribute('aria-describedby', [...ids, id].join(' '));
-        },
-    }"
-    x-init="$nextTick(() => describe())"
+    x-data="uiTooltip"
     x-on:mouseenter="show()"
     x-on:mouseleave="hide()"
     x-on:focusin="show()"
     x-on:focusout="hide(0)"
-    x-on:keydown.escape="if (open) { $event.preventDefault(); $event.stopPropagation(); open = false }"
+    x-on:keydown.escape="escape($event)"
     {{ $attributes->except('placement')->class(['inline-flex']) }}
 >
     <span x-ref="trigger" class="inline-flex">{{ $slot }}</span>

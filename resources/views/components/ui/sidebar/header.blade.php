@@ -49,7 +49,7 @@
     <div class="px-3 pb-2 rail:px-2">
         <button
             type="button"
-            x-on:click="closeDrawer(); $dispatch('open-command-palette')"
+            x-on:click="openPalette()"
             aria-label="{{ $searchLabel }} pages"
             aria-keyshortcuts="Meta+K Control+K"
             @class(['flex min-h-8 w-full items-center gap-2 rounded-md border px-2.5 type-body transition-colors duration-100 focus-ring rail:justify-center rail:px-0', $tone['search']])
@@ -58,7 +58,7 @@
             <x-ui.icon name="search" class="size-4 shrink-0" />
             <span class="flex-1 text-left rail:hidden">{{ $searchLabel }}</span>
             <span class="hidden sm:flex rail:hidden!">
-                <x-ui.kbd :tone="$tone['kbd']" x-data x-text="/Mac|iPhone|iPad/.test(navigator.userAgent) ? '⌘K' : 'Ctrl K'">⌘K</x-ui.kbd>
+                <x-ui.kbd :tone="$tone['kbd']" x-data="uiShortcut" x-text="palette">⌘K</x-ui.kbd>
             </span>
         </button>
     </div>

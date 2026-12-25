@@ -58,7 +58,7 @@
 @endphp
 
 <div
-    x-data="uiTagInput(@js($options))"
+    x-data="uiTagInput(@uiJs($options))"
     data-value="{{ json_encode($tags) }}"
     x-modelable="tags"
     {{ $attributes->whereStartsWith(['wire:model', 'x-model']) }}
@@ -89,7 +89,7 @@
                         type="button"
                         tabindex="-1"
                         class="ui-tag-remove focus-ring"
-                        x-bind:aria-label="@js($removeLabel) + ' ' + tag"
+                        x-bind:aria-label="@uiJs($removeLabel) + ' ' + tag"
                         x-on:click="remove(index, true)"
                         x-on:keydown="tagKey($event, index)"
                         data-tag-remove
@@ -134,7 +134,7 @@
             role="listbox"
             @if ($label) aria-label="{{ $label }} suggestions" @else aria-labelledby="{{ $controlId }}-label" @endif
             {{-- Outside x-ui.field there is no label element: name the list from the input instead. --}}
-            x-init="if (! $el.hasAttribute('aria-label') && ! document.getElementById($el.getAttribute('aria-labelledby'))) { const name = ($refs.input.labels?.[0]?.textContent ?? $refs.input.getAttribute('aria-label') ?? '').replace(/\s*\*\s*$/, '').trim(); $el.removeAttribute('aria-labelledby'); if (name) $el.setAttribute('aria-label', name) }"
+            x-init="$uiNameList($el, $refs.input)"
             x-show="open"
             x-cloak
             x-effect="open && $revealBelow($el, $refs.input)"

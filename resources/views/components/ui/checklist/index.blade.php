@@ -128,7 +128,7 @@
         {{ $attributes->class(['min-w-0 rounded-lg border border-line bg-card']) }}
         id="{{ $id }}"
         aria-labelledby="{{ $id }}-title"
-        x-data="uiChecklist(@js(['name' => $name, 'persist' => $persist, 'collapsed' => $collapsed]))"
+        x-data="uiChecklist(@uiJs(['name' => $name, 'persist' => $persist, 'collapsed' => $collapsed]))"
         x-show="! hidden"
         @if ($persist === 'local' && $dismissible && $complete) x-cloak @endif
         data-checklist="{{ $name ?? $id }}"

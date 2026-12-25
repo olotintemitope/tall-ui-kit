@@ -43,7 +43,7 @@
         @if ($matched) data-nav-match @endif
         x-ref="link"
         @if ($active) aria-current="page" @endif
-        x-bind:aria-label="railed($el) ? @js($railName) : null"
+        x-bind:aria-label="railed($el) ? @uiJs($railName) : null"
         x-on:mouseenter="tip = railed($el)"
         x-on:mouseleave="tip = false"
         x-on:focus="tip = railed($el)"

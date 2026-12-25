@@ -14,7 +14,7 @@
 
     // Built as strings where possible: each Blade conditional adds two morph markers per comment.
     $key = (string) $comment['key'];
-    $js = \Illuminate\Support\Js::from($key);
+    $js = \TallUiKit\Support\Alpine::literal($key);
     $jsAttr = e($js);
     $who = $comment['author'] ?? 'Someone';
     $replies = collect($comment['replies'] ?? [])->values();
@@ -33,7 +33,7 @@
     $replyButton = ! empty($shared['replyAction']) && ($shared['nested'] ?? true)
         ? '<button type="button" class="ui-act" x-on:click="reply('.$jsAttr.')" x-bind:aria-expanded="replyTo === '.$jsAttr.' ? \'true\' : \'false\'" aria-expanded="false" aria-controls="'.e($domId).'-reply" data-reply-to="'.e($key).'">Reply<span class="sr-only"> to '.e($who).'</span></button>'
         : '';
-    $showLabel = e(\Illuminate\Support\Js::from('Show '.$count.' '.($count === 1 ? 'reply' : 'replies')));
+    $showLabel = e(\TallUiKit\Support\Alpine::literal('Show '.$count.' '.($count === 1 ? 'reply' : 'replies')));
     $toggle = $replies->isNotEmpty() && ! $deeper
         ? '<button type="button" class="ui-act" x-on:click="toggle('.$jsAttr.')" x-bind:aria-expanded="collapsed['.$jsAttr.'] ? \'false\' : \'true\'" aria-expanded="true" aria-controls="'.e($domId).'-replies" data-thread-toggle><span x-text="collapsed['.$jsAttr.'] ? '.$showLabel.' : \'Hide replies\'">Hide replies</span></button>'
         : '';

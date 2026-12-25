@@ -37,68 +37,19 @@
     $lazy = $columns === true;
     $columns = is_array($columns) ? array_values($columns) : ($lazy ? [] : null);
     $checked = $columns === null ? 0 : collect($columns)->where('checked', true)->count();
-    $selectionExpr = $selection ? '($wire.'.$selection.' ?? []).length' : '0';
-
-    $alpine = '{'
-        .'preset: '.\Illuminate\Support\Js::from($range).','
-        .'presets: '.\Illuminate\Support\Js::from($presets).','
-        .'from: "", to: "", draftFrom: "", draftTo: "", rangeError: "",'
-        .'columnsChecked: '.$checked.','
-        .'columnsTotal: '.($columns === null ? 0 : count($columns)).','
-        .'columnsLoaded: '.($lazy ? 'false' : 'true').','
-        .'columnsLoading: false,'
-        .'dialogs: '.\Illuminate\Support\Js::from(['range' => $name.'-range', 'columns' => $name.'-columns']).','
-        .<<<JS
-        get selectedCount() { return {$selectionExpr} },
-        get rangeLabel() {
-            if (this.preset !== 'custom') return this.presets[this.preset] ?? 'All dates';
-            const fmt = (d) => new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
-            return fmt(this.from) + ' to ' + fmt(this.to);
-        },
-        rangePayload() {
-            if (this.preset === 'all') return null;
-            return this.preset === 'custom' ? { preset: 'custom', from: this.from, to: this.to } : { preset: this.preset };
-        },
-        choose(preset) { this.preset = preset; this.closeSub(true) },
-        openCustom() {
-            this.draftFrom = this.from; this.draftTo = this.to; this.rangeError = '';
-            this.close(true);
-            this.\$dispatch('open-dialog', this.dialogs.range);
-        },
-        applyCustom() {
-            if (! this.draftFrom || ! this.draftTo) { this.rangeError = 'Enter a start and an end date.'; return }
-            if (this.draftFrom > this.draftTo) { this.rangeError = 'The start date must be on or before the end date.'; return }
-            this.from = this.draftFrom; this.to = this.draftTo; this.preset = 'custom'; this.rangeError = '';
-            this.\$dispatch('close-dialog', this.dialogs.range);
-        },
-        async loadColumns() {
-            if (this.columnsLoaded || this.columnsLoading) return;
-            this.columnsLoading = true;
-            try {
-                const options = await this.\$wire.exportColumnOptions();
-                this.columnsChecked = options.filter((c) => c.checked).length;
-                this.columnsTotal = options.length;
-                this.columnsLoaded = true;
-                window.dispatchEvent(new CustomEvent('export-columns-load', { detail: { name: this.dialogs.columns, columns: options } }));
-            } finally {
-                this.columnsLoading = false;
-            }
-        },
-        async openColumns() {
-            this.close(true);
-            await this.loadColumns();
-            this.\$dispatch('open-dialog', this.dialogs.columns);
-        },
-        runExport(format, scope, columns = null) {
-            if (columns !== null) this.columnsChecked = columns.length;
-            return this.\$wire.export(format, scope, this.rangePayload(), columns);
-        },
-    }
-    JS;
+    $config = [
+        'preset' => $range,
+        'presets' => $presets,
+        'selection' => $selection ?: null,
+        'columnsChecked' => $checked,
+        'columnsTotal' => $columns === null ? 0 : count($columns),
+        'columnsLoaded' => ! $lazy,
+        'dialogs' => ['range' => $name.'-range', 'columns' => $name.'-columns'],
+    ];
 @endphp
 
 <div
-    x-data="{{ $alpine }}"
+    x-data="uiExportMenu(@uiJs($config))"
     @if ($lazy) x-on:pointerenter.once="loadColumns()" x-on:focusin.once="loadColumns()" @endif
     data-export-menu="{{ $name }}"
     {{ $attributes->class(['inline-flex']) }}

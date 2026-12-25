@@ -66,6 +66,7 @@ document.addEventListener('alpine:init', () => {
         fmAskMove() { this._fm?.askMove(); },
         fmAskDelete() { this._fm?.askDelete(); },
         fmDelete() { this._fm?.remove(); },
+        confirmedDelete(detail, name) { if (detail === name) this.fmDelete(); },
         fmMove(scope) { this._fm?.move(scope); },
         fmCreate(scope) { this._fm?.create(scope); },
         fmPrepareUpload(folder) { this._fm?.prepareUpload(folder); },
@@ -76,6 +77,9 @@ document.addEventListener('alpine:init', () => {
      * previous and next file. One per preview; a page shows one preview at a time.
      */
     Alpine.data('uiFilePreview', (o = {}) => ({
+        zoomLabel() {
+            return this.level === 0 ? 'Fitted' : Math.round(this.steps[this.level] * 100) + '%';
+        },
         level: 0,
         steps: [0, 1, 1.5, 2, 3],
 

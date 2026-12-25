@@ -1,6 +1,6 @@
 {{-- Sticky actions: edit a field to show them --}}
 <x-ui.form-page>
-    <x-ui.form x-on:submit.prevent="$toast({ variant: 'success', title: 'Notifications saved.' }); dirty = false">
+    <x-ui.form x-on:submit.prevent="[$toast({ variant: 'success', title: 'Notifications saved.' }), dirty = false]">
         <x-ui.form-section title="Notifications" description="Where we send payout and invoice notices.">
             <x-ui.panel>
                 <x-ui.field label="Send notices to" name="notifyEmail">

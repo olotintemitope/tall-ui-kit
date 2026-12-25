@@ -52,7 +52,7 @@
     $files = collect($attachments)->reject(fn ($a) => ($a['type'] ?? 'file') === 'image')->values();
     $at = $time ? Carbon::parse($time)->setTimezone($tz) : null;
     $clock = $at ? '<time datetime="'.e($at->toIso8601String()).'" title="'.e($at->format('j M Y, H:i')).'">'.$at->format('H:i').'</time>' : '';
-    $jsKey = e(\Illuminate\Support\Js::from((string) $key));
+    $jsKey = e(\TallUiKit\Support\Alpine::literal((string) $key));
 
     $avatarHtml = '';
     if (! $mine) {

@@ -4,7 +4,7 @@ Conversations, an inbox, posts, reactions, comment threads, polls, people, chann
 
 JavaScript: `resources/js/chat.js` (the composer, the thread, the inbox keys and a stub for the chat) and `resources/js/community.js` (a few delegated listeners), both imported by `index.js`. The heavy parts load lazily with `import()`: `chat-core.js` (1.2 KB gzip) when the first chat starts, `community-core.js` (2.1 KB gzip) when a page has a post, reaction row, poll or follow button. One controller per chat or thread, one listener for the page; never an Alpine component per message, post or row.
 
-User text is always escaped first: `TallUiKit\Support\RichText::render($text, $mentionUrl, $hashtagUrl)` splits the text into URLs, `@mentions` and `#hashtags`, escapes every piece, and links only http(s) URLs (`rel="nofollow ugc noopener"`, underlined). Line breaks are kept with `whitespace-pre-wrap`. Nothing a user types can become markup.
+Chat messages, posts and comments render safe CommonMark with GitHub-flavored strikethrough, tables, task lists and automatic HTTP(S) links. Use `**bold**`, `*italic*`, `` `code` ``, headings, quotes and lists. Raw HTML is escaped and unsafe link protocols are rendered as plain text. Generated links carry `rel="nofollow ugc noopener"`. `@mentions` and `#hashtags` remain styled text or become links when `mentionUrl` and `hashtagUrl` patterns are supplied.
 
 Payloads: every workbench demo response stays under 40 KB (tested). Repeated controls use lean classes (`.ui-act`, `.ui-reaction`, `.ui-chat-bubble`, `.ui-composer-input`) and messages and comments are built without per-row Blade conditionals, because each one adds two morph markers to every Livewire response.
 
@@ -60,6 +60,7 @@ Each message: `key` (stable), `author`, `authorKey` (grouping; the author by def
 | `typing` | Names for `x-ui.chat.typing` ("Ada is typing") |
 | `sendAction`, `maxlength`, `attach` | The default composer; or a `composer` slot |
 | `retryAction`, `reactAction` | Per message: called with the key (and the reaction) |
+| `reactionOptions` | Optional key => [symbol, accessible label] map passed to `x-ui.reactions` |
 | `groupMinutes` | 5: one author's messages within this many minutes form a group |
 | `framed`, `height` | A 1px border and 8px radius; the height classes (`h-[36rem] max-h-[85vh]`) |
 | `label`, `empty`, `tz`, `now`, `id`, `mentionUrl`, `hashtagUrl` | Name, empty text, time zone, fixed "now", id, link patterns |
@@ -68,9 +69,22 @@ Behaviour: opens at the newest message; stays at the bottom while you are there;
 
 Accessibility: the list is `role="log"` (named, focusable for keyboard scrolling) with `aria-live="off"`; a separate polite status region reads each incoming message once ("Ada Obi: Are we still on for 3pm?"). Loading history, the first render and your own sends are never announced. Grouped messages keep the author and time for screen readers. States are words. The typing line is its own status region; its dots fade with the motion tokens and hold still under reduced motion.
 
+Replies: a message's `replyTo` (`['author' => ..., 'body' => ...]`) quotes the message it answers above the bubble (pass the excerpt to show); `replyAction` on the chat (or the message) adds a Reply button under each message, called with its key; `replyLabel` names it.
+
 ### Composer
 
 `x-ui.chat.composer`: a textarea that grows to 6 rows, then scrolls; Enter sends and Shift+Enter adds a line (`enterSends` false: Ctrl or Cmd+Enter sends); an input method (IME) never sends early. `action` is called once with `params`, the text and an idempotency key; Send is blocked while it runs, so a double click or double Enter cannot post twice. `maxlength` adds a counter ("120 / 2,000", danger text in the last 10%); `attach` (a `wire:model` upload property) adds Attach and `x-ui.upload-progress.list`; `disabled` with `disabledReason`; `size` sm, md, lg (32, 36, 40px). Events: `ui-chat-send` (no action), `ui-composer-sent`, `ui-composer-cancel` (Escape).
+
+Mentions: `mentions` (a list of `['key' => ..., 'name' => ...]`) makes the textarea a combobox. Typing "@" at the start of the text or after a space opens a list below the box (above it only when the composer is docked at the foot of a chat that clips it and has no room below, the one exception to rule 6); typing narrows it (name start first, then word start, then anywhere; at most 6); Up and Down move, Enter or Tab inserts "@Name ", Escape closes the list and keeps the draft, and an email address never opens it. Each pick dispatches a bubbling `ui-composer-mention`, detail `{ key, name, params }`. The keys of the picked people whose "@Name" is still in the text are passed to `action` after the idempotency key, `send(body, key, ['u1', 'u2'])` (and as `mentions` in the `ui-chat-send` detail). A person may carry an `avatar` URL; otherwise their initial is drawn. `mentionSearch` names a Livewire method that takes the typed query and returns more people in the same shape, called 300 ms after typing stops and once per query, for teams larger than the list you load; it turns mentions on even when `mentions` starts empty. Tools can call `insert(text)` (adds text at the caret, for an emoji picker) and `startMention()` (an "@" button). `removeAction` (a Livewire method taking the file's index) drops a finished upload when its Remove is pressed, and the upload rows clear after each send. On Livewire's S3 temporary-upload disk, which refuses multi-file batches, use one file at a time: `:multiple="false"` with `attach` bound to a single property that the component appends to a list in its updated hook, plus a `removeAction`; the composer then keeps one row per file. `draft` starts the box with text the app kept, such as an unsent draft. `mentionsLabel` ("People") names the list. `typingAction` (a Livewire method) is called with `params` while someone types, at most once every 3 seconds, to drive `x-ui.chat.typing` for the others.
+
+Slots: `tools` holds extra icon buttons beside Attach (`x-ui.button size="icon"`, outline or ghost, each with an `aria-label`: emoji, record, insert code); `context` is one line above the box, such as "Replying to Ada" with a cancel button.
+
+```blade
+<x-ui.chat.composer action="send" typing-action="typing" :mentions="$members" mention-search="findMembers" mentions-label="Course members" id="room-composer">
+    <x-slot:context>Replying to Ada Obi <x-ui.button variant="ghost" size="icon-sm" aria-label="Cancel reply" wire:click="cancelReply"><x-ui.icon name="x" /></x-ui.button></x-slot:context>
+    <x-slot:tools><x-ui.button type="button" variant="ghost" size="icon" aria-label="Mention someone" x-on:click="startMention()"><x-ui.icon name="at-sign" /></x-ui.button></x-slot:tools>
+</x-ui.chat.composer>
+```
 
 ## Inbox
 
@@ -80,9 +94,13 @@ Accessibility: the list is `role="log"` (named, focusable for keyboard scrolling
 
 `x-ui.post`: `key`, `author`, `avatar`, `handle`, `verified`, `time`, `body`, `href` (permalink on the time), `likes`, `liked`, `comments`, `likeAction`, `commentHref` or `commentAction`, `shareUrl`, `mentionUrl`, `hashtagUrl`, `headingLevel`. Slots: default (under the body, e.g. reactions or a poll), `media`, `more` (`x-ui.dropdown.item` rows), `footer` (e.g. a comment thread). Like is optimistic: pressed and counted at once, then `likeAction(key, on)`; `false` or a failed request rolls back and shows a toast. Counts are compact ("1.2k"); the full number is spoken. Share uses the system share sheet, or copies the link with "Link copied."
 
+Threads and questions: `title` becomes the post's heading and names the article (linked to `titleHref`, else `href`); `status` puts a badge beside it ("Solved", `statusVariant` success); `authorBadge` a role beside the author ("Instructor"); `likeLabel`, `likeIcon` and `commentLabel` rename the actions ("Upvote", "Replies").
+
 ## Comment thread
 
 `x-ui.comment-thread`: `comments` (`key`, `author`, `avatar`, `time`, `body`, `edited`, `replies`, `more`), `depth` (3; deeper replies become "Continue thread" via `continueHref` with `:key`), `replyAction(parent, text, key)` (null parent for the "Add a comment" box), `moreAction(key)` ("Show 3 more replies"), `maxlength`. Timeline look: avatar markers on a 1px rail. One reply box for the thread, copied under the comment being answered (focus moves in; Escape or a sent reply returns focus to Reply). "Hide replies" collapses a thread (`aria-expanded`).
+
+For questions and answers: `nested` false drops Reply under comments (only the box at the top, for flat answers); `likeAction(key, on)` adds an optimistic like (the post's like; `false` rolls back) with `likeLabel` and `likeIcon`, and a comment carries `likes` and `liked`; `acceptAction(key)` shows `acceptLabel` ("Mark as answer") on comments that are not `accepted`, and an accepted comment shows the `acceptedLabel` badge ("Accepted answer"). A comment's `tag` puts a neutral badge beside the author's name, for a role such as "Instructor". `addLabel`, `addPlaceholder` and `addSubmitLabel` name the box at the top.
 
 ## Reactions
 

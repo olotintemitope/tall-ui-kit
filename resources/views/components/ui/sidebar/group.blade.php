@@ -21,14 +21,14 @@
         : 'rail:bg-ink/[0.06] rail:ring-1 rail:ring-inset rail:ring-control-hover';
 @endphp
 
-<li x-data="{ open: @js((bool) $open), tip: false }" x-id="['sidebar-group']" data-nav-group @if ($active) data-active @endif @if ($matched) data-nav-match @endif>
+<li x-data="uiSidebarGroup(@uiJs((bool) $open))" x-id="['sidebar-group']" data-nav-group @if ($active) data-active @endif @if ($matched) data-nav-match @endif>
     <button
         type="button"
         x-ref="link"
-        x-on:click="if (railed($el)) { expand(); open = true } else { open = ! open }"
+        x-on:click="toggleGroup($el)"
         x-bind:aria-expanded="open && ! railed($el) ? 'true' : 'false'"
         x-bind:aria-controls="$id('sidebar-group')"
-        x-bind:aria-label="railed($el) ? @js($label) : null"
+        x-bind:aria-label="railed($el) ? @uiJs($label) : null"
         aria-expanded="{{ $open ? 'true' : 'false' }}"
         x-on:mouseenter="tip = railed($el)"
         x-on:mouseleave="tip = false"

@@ -190,9 +190,21 @@ function attach(region) {
 }
 
 document.addEventListener('alpine:init', () => {
-    window.Alpine.data('uiToaster', () => ({
+    window.Alpine.data('uiToaster', (config = {}, flash = null) => ({
         init() {
             this.layer = attach(this.$el);
+            const toasts = window.Alpine.store('toasts');
+            toasts.configure({ max: config.max, duration: config.duration });
+            if (flash) toasts.push(flash);
+        },
+        /* The "N more" button: show every toast and move focus to the first one's button. */
+        expandAll() {
+            window.Alpine.store('toasts').expanded = true;
+            this.$nextTick(() => this.$root.querySelector('[data-toast] button')?.focus());
+        },
+        /* The two live regions: errors are announced assertively, everything else politely. */
+        visibleFor(politeness) {
+            return window.Alpine.store('toasts').visible.filter((toast) => (politeness === 'assertive') === (toast.variant === 'error'));
         },
         destroy() {
             this.layer?.detach();

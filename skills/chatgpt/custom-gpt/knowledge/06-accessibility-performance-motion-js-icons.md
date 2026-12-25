@@ -73,7 +73,7 @@ Rules for every Livewire page and kit component (measured in NewBanger with `npm
 
 What made NewBanger's long gallery and marketplace pages slow (2026-11-15, headless Chromium, thread CPU time from a DevTools trace, so a busy machine does not inflate it) and the rules that came out of it:
 
-- **x-anchor is lazy** (`resources/js/anchor.js`). Alpine's anchor plugin started Floating UI for every `x-anchor` at init: a `computePosition` that walks every ancestor with `getComputedStyle`, and an `autoUpdate` with scroll listeners on every scrolling ancestor. With 77 closed popovers and tooltips it was about 1s of the marketplace's first long task, and each scroll recomputed all of them. The directive is now wrapped before Livewire registers the plugin, so positioning starts when the floating element gets a box (one shared ResizeObserver) and stops when it is hidden. Markup and modifiers are unchanged.
+- **x-anchor is lazy** (`resources/js/anchor.js`). Alpine's anchor plugin started Floating UI for every `x-anchor` at init: a `computePosition` that walks every ancestor with `getComputedStyle`, and an `autoUpdate` with scroll listeners on every scrolling ancestor. With 77 closed popovers and tooltips it was about 1s of the marketplace's first long task, and each scroll recomputed all of them. The directive is now wrapped before Livewire registers the plugin, so positioning starts when the floating element gets a box (one shared ResizeObserver) and stops when it is hidden. Markup and modifiers are unchanged. A ResizeObserver never reports an inline element, so the floating element gets the directive's own position (`fixed` with `.fixed`, else `absolute`; not with `.no-style`) before it is observed: an inline `<span>` tip in a block parent is then a box too.
 - **No layout reads while Alpine initialises.** A synchronous `scrollWidth` or `offsetLeft` read in an `x-init` forces a full layout per component, between other components' DOM writes. `x-ui.table` measured its scroll box in `x-init` (3.8s of forced layout on the workbench gallery); it now relies on the ResizeObserver's first callback. `x-ui.tabs` reveals the current tab in `requestAnimationFrame`. New components: measure in a ResizeObserver or a frame, never inline.
 - **Nothing animates for Alpine's first bindings.** The tabs and segmented indicator slid on load (GSAP loaded and a Flip ran per control); `motion.js` now waits until two frames after `alpine:initialized` (and after a deferred section starts).
 - **No Alpine component per item in a long list.** Morphing an element that carries Alpine state makes Livewire clone and re-initialise it, so the cost of every re-render grows with the number of components. A card or row is plain markup; per-item behaviour is one delegated listener for the page (`resources/js/marketplace.js`), and per-item popovers use the Popover API (light dismiss, Escape and the top layer for free) with their content in an inert `<template>` until they open. Tests: `tests/Feature/Marketplace/MarketplacePerformanceTest.php`.
@@ -132,6 +132,7 @@ Vite resolves `gsap` from your app's `node_modules`: `npm install gsap` (3.15 or
 
 | Module | What it registers |
 |---|---|
+| `csp.js` | The components the views used to write inline, as named Alpine components and magics (`uiTooltip`, `uiDropdown`, `uiSegmented`, `uiTabs`, `uiSidebar`, `uiSwitch`, `uiOtp`, `uiExportMenu`, `$uiGuard`, `$uiPick`, ...), so every expression in the views reads under Alpine's CSP-safe build. See [CSP-safe Alpine](#csp-safe-alpine) |
 | `color-scheme.js` | `window.uiColorScheme` (`get`, `set`, `resolved`, `allowed`), the `ui-color-scheme` window event (also on OS changes under system, and from other tabs), `uiThemeToggle` (x-ui.theme-toggle). See [Dark mode](theming.md) |
 | `kit.js` | `privacy` store (x-ui.money masking, H shortcut), `dismissible` data, the `uiChart` component (`charts.js`) |
 | `toasts.js` | `toasts` store, `$toast` magic, the `toast` browser event (Livewire `$this->dispatch('toast', ...)`); imports `toaster-layer.js` (toasts above modals) |
@@ -156,6 +157,19 @@ Sizes measured on the workbench build: the whole kit entry is 19.5 KB gzip, plus
 ## Head script
 
 Put `<x-ui.head />` in `<head>` (with `:area="'admin'"` in a shell that has a sidebar). It sets the storage prefix and applies the colour scheme (`html[data-color-scheme]`), privacy mode, sidebar collapse and focus mode before first paint, so nothing flashes. Put it before the stylesheet link.
+
+## CSP-safe Alpine
+
+The kit works under Alpine's CSP-safe build: Livewire's `'csp_safe' => true` (config/livewire.php), for apps whose Content-Security-Policy has no `'unsafe-eval'`. That build evaluates only what its own parser reads: property access, calls, assignments, ternaries, `&&` and `||`, object and array literals. It does not read arrow functions, methods in object literals, statements (`if`, `;`), `new`, template literals, `??`, `?.` or spread; it refuses globals (`window`, `document`, `JSON`, `Math`, `String`, ...), blocked DOM methods (`setAttribute`, `appendChild`, ...) and property assignments on DOM objects (`$el.value = ...`). The standard build reads the same expressions, so nothing changes for apps that keep it.
+
+So in the kit's views every Alpine expression is one call or one simple expression, and anything longer is a named component or magic in `csp.js` (or the component's own module):
+
+- Values from PHP go in with `@uiJs($value)` (or `{{ \TallUiKit\Support\Alpine::literal($value) }}` inside a component tag), a plain literal escaped for HTML. Laravel's `@js` and `Js::from()` print arrays as `JSON.parse('...')`, which the CSP build refuses.
+- Handlers call methods with `$event`: `x-on:keydown.escape="escape($event)"`, not `if (open) { ... }`.
+- Two things in one handler go in a method, or in an array literal in an example: `[$toast({ ... }), $dispatch('close-dialog', 'edit')]`.
+- DOM changes go through a magic: `$uiIndeterminate($el, on)`, `$uiDescribedBy($el, id)`, `$uiRemoveClosest($el, 'li')`.
+
+`composer csp` (`node scripts/csp-check.mjs`) checks every expression in the views with the parser copied out of Livewire's `livewire.csp.js`; `CspSafeAlpineTest` also renders every docs example and checks the HTML. Apps can run the script on their own rendered pages: `node vendor/olotintemitope/tall-ui-kit/scripts/csp-check.mjs page.html` (set `LIVEWIRE_CSP` to the app's `vendor/livewire/livewire/dist/livewire.csp.js`).
 # UI kit: icons and copy to clipboard
 
 Companion to [the components index](components.md). Gallery: the workbench gallery, section "Copy to clipboard"

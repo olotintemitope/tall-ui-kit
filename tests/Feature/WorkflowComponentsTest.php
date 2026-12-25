@@ -85,7 +85,7 @@ describe('timeline', function () {
 
         expect(substr_count($html, 'data-timeline-extra'))->toBe(2)
             ->and($html)->toContain('data-timeline-first-extra')->toContain('Show 2 more')
-            ->toContain('aria-expanded="false"')->toContain('x-data="{ expanded: false }"');
+            ->toContain('aria-expanded="false"')->toContain('x-data="uiTimeline"');
     });
 
     it('pages from the server with load more and has an empty state', function () use ($items) {

@@ -4,7 +4,7 @@
     (`hint` is an alias, as on x-ui.field), error (an explicit message; otherwise the
     error for the name or wire:model), invalid, indeterminate (sets the native mixed state on load: an ink box with a white
     dash, announced as "mixed"; for a live value bind
-    x-effect="$el.indeterminate = someCondition" on the component). Attributes (wire:model, x-model, value, checked, disabled, name) go to the
+    x-effect="$uiIndeterminate($el, someCondition)" on the component). Attributes (wire:model, x-model, value, checked, disabled, name) go to the
     <input>; errors are looked up by name or wire:model.
 --}}
 @props(['label' => null, 'description' => null, 'invalid' => null, 'indeterminate' => false, 'hint' => null, 'error' => null])
@@ -31,7 +31,7 @@
                 'aria-labelledby' => $label && $description ? $controlId.'-label' : null,
                 'aria-describedby' => FormControl::describedBy($controlId, false, (bool) $message, $descriptionId),
                 'data-ui' => 'checkbox',
-                'x-init' => $indeterminate ? '$el.indeterminate = true' : null,
+                'x-init' => $indeterminate ? '$uiIndeterminate($el, true)' : null,
                 'data-indeterminate' => $indeterminate ? 'true' : null,
             ])->class([
                 'peer size-4 cursor-pointer appearance-none forced-colors:appearance-auto rounded-sm border bg-surface transition-colors duration-100',

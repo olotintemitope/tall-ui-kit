@@ -9,7 +9,7 @@ it('renders a combobox button, a listbox and options wired to the field', functi
     $html = Blade::render('<x-ui.field label="Payout day" name="payoutDay" hint="Weekly." required><x-ui.select wire:model.live="payoutDay" placeholder="Choose a day" :options="[\'mon\' => \'Monday\', \'fri\' => \'Friday\']" /></x-ui.field>');
 
     expect($html)
-        ->toMatch('/<div class="group\/select[^"]*"[^>]*wire:model.live="payoutDay"[^>]*x-data="uiSelect\(\'\', false\)" x-modelable="value"/')
+        ->toMatch('/<div class="group\/select[^"]*"[^>]*wire:model.live="payoutDay"[^>]*x-data="uiSelect\(&quot;&quot;, false\)" x-modelable="value"/')
         ->toContain('<button type="button"')->toContain('id="field-payoutday" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="field-payoutday-listbox"')
         ->toContain('aria-required="true"')->toContain('aria-describedby="field-payoutday-hint"')
         ->toContain('<div role="listbox" id="field-payoutday-listbox"  aria-labelledby="field-payoutday-label"')
@@ -58,7 +58,7 @@ it('posts plain forms through hidden inputs, one per value with multiple, and a 
 
     $many = Blade::render('<x-ui.select name="genres[]" multiple :selected="[\'a\', \'c\']" placeholder="Any genre" :options="[\'a\' => \'A\', \'b\' => \'B\', \'c\' => \'C\']" />');
     expect($many)->toContain('<input type="hidden" name="genres[]" value="a"')->toContain('<input type="hidden" name="genres[]" value="c"')
-        ->not->toContain('value="b"  ')->toContain('data-none="Any genre"')->toContain('x-data="uiSelect(JSON.parse(\'[\u0022a\u0022,\u0022c\u0022]\'), true)"');
+        ->not->toContain('value="b"  ')->toContain('data-none="Any genre"')->toContain('x-data="uiSelect([&quot;a&quot;,&quot;c&quot;], true)"');
 
     $required = Blade::render('<x-ui.select name="bank" required placeholder="Choose" :options="[\'gtb\' => \'GTBank\']" />');
     expect($required)->toContain('<input type="text" name="bank" value="" required tabindex="-1" aria-hidden="true"')->toContain('x-on:invalid.prevent="invalidated()"');

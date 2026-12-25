@@ -12,9 +12,7 @@
     $selectId = 'confirm-'.$name.'-reason';
     $otherId = 'confirm-'.$name.'-other';
     $errorId = 'confirm-'.$name.'-reason-error';
-    $run = $action
-        ? 'const chosen = chosenReason(); if (chosen !== null) run('.\Illuminate\Support\Js::from($action).', chosen)'
-        : 'const chosen = chosenReason(); if (chosen !== null) { $dispatch(\'confirmed\', { name, reason: chosen }); close(true) }';
+    $run = 'confirmReason('.\TallUiKit\Support\Alpine::literal($action).')';
 @endphp
 
 <x-ui.dialog.base
@@ -57,7 +55,7 @@
                 maxlength="500"
                 aria-required="true"
                 x-bind:aria-invalid="reasonError && reason === 'other' ? 'true' : null"
-                x-bind:aria-describedby="reasonError && reason === 'other' ? @js($errorId.'-other') : null"
+                x-bind:aria-describedby="reasonError && reason === 'other' ? @uiJs($errorId.'-other') : null"
                 data-ui="textarea"
                 data-reason-other
                 class="w-full rounded-md border border-control bg-surface px-3 py-2 type-body text-ink focus-visible:border-focus focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 aria-invalid:border-danger"

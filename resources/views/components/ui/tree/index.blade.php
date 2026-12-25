@@ -81,7 +81,7 @@
 @endphp
 
 <div
-    x-data="uiTree(@js(['mode' => $mode, 'lazy' => $lazy, 'id' => $id]))"
+    x-data="uiTree(@uiJs(['mode' => $mode, 'lazy' => $lazy, 'id' => $id]))"
     data-value="{{ json_encode($mode === 'check' ? $checked->keys()->all() : $selected) }}"
     x-modelable="value"
     {{ $attributes->whereStartsWith(['wire:model', 'x-model']) }}

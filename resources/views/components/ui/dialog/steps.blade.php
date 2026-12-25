@@ -13,7 +13,7 @@
         <p class="type-caption mt-1" aria-live="polite" data-dialog-progress>Step <span x-text="step">1</span> of {{ $steps }}</p>
     </x-slot:header>
 
-    <div x-effect="$el.querySelectorAll('[data-dialog-step]').forEach((el) => el.hidden = Number(el.dataset.dialogStep) !== step)">
+    <div x-effect="showStep($el, step)">
         {{ $slot }}
     </div>
 
@@ -22,7 +22,7 @@
         <x-ui.button variant="outline" size="sm" x-on:click="close()" data-dialog-cancel>Cancel</x-ui.button>
         <x-ui.button size="sm" x-show="step < steps" x-on:click="next()" data-dialog-continue>Continue</x-ui.button>
         <span x-show="step === steps" x-cloak class="contents">
-            <x-ui.dialog.action x-on:click="{{ $action ? 'run('.\Illuminate\Support\Js::from($action).')' : '$dispatch(\'dialog-submitted\', name); close(true)' }}">{{ $submitLabel }}</x-ui.dialog.action>
+            <x-ui.dialog.action x-on:click="{{ $action ? 'run('.\TallUiKit\Support\Alpine::literal($action).')' : 'submitted()' }}">{{ $submitLabel }}</x-ui.dialog.action>
         </span>
     </x-slot:footer>
 

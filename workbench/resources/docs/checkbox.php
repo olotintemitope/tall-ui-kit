@@ -8,7 +8,7 @@ return [
     'a11y' => [
         'A native `<input type="checkbox">` named by its label; the description is linked with `aria-describedby`, so it is read once, after the name.',
         'The whole row is the click target, not just the 16px box.',
-        '`indeterminate` sets the native mixed state, announced as "mixed"; bind `x-effect="$el.indeterminate = ..."` for a live value.',
+        '`indeterminate` sets the native mixed state, announced as "mixed"; bind `x-effect="$uiIndeterminate($el, ...)"` for a live value.',
         'Disabled boxes keep a dashed border and `ink-muted` text, never faded. In forced colours the native control shows.',
         'Errors are found by `name` or `wire:model` and linked with `aria-invalid` and `aria-describedby`.',
     ],

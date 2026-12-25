@@ -113,6 +113,62 @@ document.addEventListener('alpine:init', () => {
             return target === this.name || this.aliases.includes(target);
         },
 
+        /* Window events and buttons, as calls Alpine's CSP-safe build can read (see csp.js). */
+        openFor(detail) {
+            if (this.matches(detail)) this.show();
+        },
+
+        closeFor(detail) {
+            if (this.matches(detail)) this.close(true);
+        },
+
+        guardBusy(event) {
+            if (! this.busy) return;
+            event.preventDefault();
+            event.stopImmediatePropagation();
+        },
+
+        /* x-ui.confirm with an action: run it only when the confirm is allowed (typed text matches, for one). */
+        runIf(allowed, ...args) {
+            if (allowed) this.run(...args);
+        },
+
+        /* x-ui.confirm without an action: tell the page, then close (only when the confirm is allowed). */
+        confirm(allowed = true) {
+            if (! allowed) return;
+            this.$dispatch('confirmed', this.name);
+            this.close(true);
+        },
+
+        /* x-ui.confirm.reason: the reason chosen (or typed), sent to the action or with the confirmed event. */
+        confirmReason(action = null) {
+            const chosen = this.chosenReason();
+            if (chosen === null) return;
+            if (action) {
+                this.run(action, chosen);
+                return;
+            }
+            this.$dispatch('confirmed', { name: this.name, reason: chosen });
+            this.close(true);
+        },
+
+        /* x-ui.dialog.form and .steps without an action: tell the page, then close. */
+        submitted() {
+            this.$dispatch('dialog-submitted', this.name);
+            this.dirty = false;
+            this.close(true);
+        },
+
+        acknowledge() {
+            this.$dispatch('acknowledged', this.name);
+            this.close(true);
+        },
+
+        /* x-ui.dialog.steps: only the current step's panel is shown. */
+        showStep(container, step) {
+            container.querySelectorAll('[data-dialog-step]').forEach((panel) => { panel.hidden = Number(panel.dataset.dialogStep) !== step; });
+        },
+
         show() {
             const dialog = el();
             if (this.open && dialog.open) {

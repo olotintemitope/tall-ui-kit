@@ -40,6 +40,9 @@ class TallUiKitServiceProvider extends ServiceProvider
         Blade::anonymousComponentPath($views.'/components');
         $this->loadViewsFrom($views, 'tall-ui-kit');
 
+        // A value inside an Alpine attribute, as a literal the CSP-safe build reads (never JSON.parse), escaped for HTML.
+        Blade::directive('uiJs', fn (string $expression): string => "<?php echo e(\\TallUiKit\\Support\\Alpine::literal({$expression})); ?>");
+
         if (config('tall-ui-kit.pagination', true)) {
             // Plain paginators and Livewire's WithPagination both render x-ui.pagination.
             Paginator::defaultView('tall-ui-kit::components.ui.pagination');

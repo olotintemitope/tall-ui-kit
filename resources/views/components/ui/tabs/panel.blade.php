@@ -18,8 +18,8 @@
     data-tab-panel="{{ $name }}"
     @if ($focusable) tabindex="0" @endif
     @if ($hidden) style="display: none" @endif
-    x-show="tab === @js((string) $name)"
-    x-bind:id="$id('tabs', @js((string) $name) + '-panel')"
-    x-bind:aria-labelledby="$id('tabs', @js((string) $name))"
+    x-show="tab === @uiJs((string) $name)"
+    x-bind:id="$id('tabs', @uiJs((string) $name) + '-panel')"
+    x-bind:aria-labelledby="$id('tabs', @uiJs((string) $name))"
     {{ $attributes->class(['pt-5 rounded-sm focus-ring']) }}
 >{{ $slot }}</div>

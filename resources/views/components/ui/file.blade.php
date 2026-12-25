@@ -65,28 +65,7 @@
 @endif
 
 <div
-    x-data="{
-        dragging: false,
-        progress: null,
-        files: [],
-        read(input) {
-            this.files.forEach((file) => file.url && URL.revokeObjectURL(file.url));
-            this.files = Array.from(input.files || []).map((file, index) => ({ key: file.name + ':' + file.size + ':' + index, name: file.name, size: file.size, url: file.type.startsWith('image/') ? URL.createObjectURL(file) : null }));
-        },
-        remove(index) {
-            const input = this.$refs.input;
-            const transfer = new DataTransfer();
-            Array.from(input.files).forEach((file, i) => { if (i !== index) transfer.items.add(file) });
-            input.files = transfer.files;
-            input.dispatchEvent(new Event('change', { bubbles: true }));
-            this.$nextTick(() => {
-                const buttons = this.$root.querySelectorAll('[data-file-remove]');
-                (buttons[Math.min(index, buttons.length - 1)] ?? input).focus();
-            });
-        },
-        destroy() { this.files.forEach((file) => file.url && URL.revokeObjectURL(file.url)) },
-        size(bytes) { return bytes < 1024 ? bytes + ' B' : bytes < 1048576 ? (bytes / 1024).toFixed(0) + ' KB' : (bytes / 1048576).toFixed(1) + ' MB' },
-    }"
+    x-data="uiFileBasic"
     x-on:livewire-upload-start="progress = 0"
     x-on:livewire-upload-progress="progress = $event.detail.progress"
     x-on:livewire-upload-finish="progress = null"
@@ -126,7 +105,7 @@
         </p>
         <p id="{{ $areaHintId }}" class="type-caption pointer-events-none">{{ $hint ?? ($multiple ? 'Any number of files.' : 'One file.') }}</p>
         <div x-show="progress !== null" x-cloak class="mt-2 h-1 w-full overflow-hidden rounded-full bg-surface-muted" role="progressbar" aria-label="Upload progress" x-bind:aria-valuenow="progress" aria-valuemin="0" aria-valuemax="100">
-            <div class="h-full origin-left bg-secondary transition-transform duration-150 motion-reduce:transition-none" x-bind:style="`transform: scaleX(${progress / 100})`"></div>
+            <div class="h-full origin-left bg-secondary transition-transform duration-150 motion-reduce:transition-none" x-bind:style="$uiScaleX(progress)"></div>
         </div>
     </div>
 

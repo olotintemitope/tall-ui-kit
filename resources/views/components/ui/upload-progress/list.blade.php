@@ -20,7 +20,7 @@
 @props(['for', 'multiple' => false, 'removeAction' => null, 'label' => 'Uploads'])
 
 <div
-    x-data="uiUploadProgress(@js(['model' => $for, 'multiple' => (bool) $multiple, 'removeAction' => $removeAction]))"
+    x-data="uiUploadProgress(@uiJs(['model' => $for, 'multiple' => (bool) $multiple, 'removeAction' => $removeAction]))"
     {{ $attributes->class(['min-w-0']) }}
     data-upload-list="{{ $for }}"
 >

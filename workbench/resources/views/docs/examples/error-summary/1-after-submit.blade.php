@@ -8,7 +8,7 @@
         'summaryEmail' => 'Enter an email like name@company.ng.',
     ]));
 @endphp
-<x-ui.form x-on:submit.prevent class="flex max-w-md flex-col gap-4">
+<x-ui.form x-on:submit.prevent="null" class="flex max-w-md flex-col gap-4">
     <x-ui.error-summary :fields="['summaryName' => 'Account name', 'summaryBank' => 'Bank', 'summaryAccount' => 'Account number', 'summaryEmail' => 'Remittance email']" />
     <x-ui.field label="Account name" name="summaryName"><x-ui.input width="full" /></x-ui.field>
     <x-ui.field label="Bank" name="summaryBank">
