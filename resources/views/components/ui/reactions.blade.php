@@ -17,7 +17,8 @@
     failed request puts the row back and shows a toast. Without `action` it dispatches a
     bubbling `ui-react` event, detail { subject, reaction, on }.
 
-    Props: reactions (list of [key, count, mine]; keys from `options`), options (key =>
+    Props: reactions (list of [key, count, mine]; keys from `options`, or the symbol itself,
+    such as '❤️', which shows with the matching option's label), options (key =>
     [symbol, label]; Like, Love, Funny, Wow, Sad, Celebrate by default), action, subject
     (the thing reacted to, passed first to `action`), picker (true), size (sm 32px |
     md 36px), label ("Reactions": the group's name), id.
@@ -37,7 +38,26 @@
         'celebrate' => ['🎉', 'Celebrate'],
     ];
     $id ??= 'reactions-'.substr(md5($label.$subject.json_encode($reactions)), 0, 8);
-    $shown = collect($reactions)->filter(fn ($r) => (int) ($r['count'] ?? 0) > 0 && isset($options[$r['key'] ?? '']))->values();
+    // A reaction stored as its symbol ('❤️', what most chat APIs keep) shows too: it takes
+    // the label of the option with that symbol, or "Reaction", and keeps its own key, so
+    // toggling it sends back what the server stored. Plain unknown words stay hidden.
+    $bare = fn (string $symbol): string => str_replace("\u{FE0F}", '', $symbol);
+    $labelsBySymbol = collect($options)->mapWithKeys(fn ($o) => [$bare((string) $o[0]) => (string) $o[1]]);
+    $shown = collect($reactions)
+        ->filter(fn ($r) => (int) ($r['count'] ?? 0) > 0 && (string) ($r['key'] ?? '') !== '')
+        ->map(function ($r) use ($options, $labelsBySymbol, $bare) {
+            $key = (string) $r['key'];
+            if (isset($options[$key])) {
+                return $r + ['symbol' => $options[$key][0], 'name' => $options[$key][1]];
+            }
+            if (preg_match('/^[\x20-\x7E]*$/', $key) || mb_strlen($key) > 8) {
+                return null;
+            }
+
+            return $r + ['symbol' => $key, 'name' => $labelsBySymbol[$bare($key)] ?? 'Reaction'];
+        })
+        ->filter()
+        ->values();
 @endphp
 
 <div
@@ -49,4 +69,4 @@
     @if ($size === 'sm') data-size="sm" @endif
     @if ($action) data-action="{{ $action }}" @endif
     @if ($subject !== null) data-subject="{{ $subject }}" @endif
->@foreach ($shown as $r)<button type="button" class="ui-reaction" aria-pressed="{{ ! empty($r['mine']) ? 'true' : 'false' }}" data-reaction="{{ $r['key'] }}" data-count="{{ (int) $r['count'] }}" wire:key="{{ $id }}-{{ $r['key'] }}"><span class="text-[15px] leading-none" aria-hidden="true">{{ $options[$r['key']][0] }}</span><span class="sr-only">{{ $options[$r['key']][1] }}</span><span class="type-numeric text-ink" data-reaction-count>{{ \TallUiKit\Support\Format::compact((int) $r['count']) }}</span></button>@endforeach @if ($picker)<button type="button" class="ui-reaction-add" popovertarget="{{ $id }}-picker" aria-haspopup="true" aria-expanded="false" aria-label="Add reaction" data-reaction-trigger><x-ui.icon name="smile-plus" class="size-4" /></button><div id="{{ $id }}-picker" popover class="ui-reaction-picker m-0 rounded-lg border border-panel-border bg-popover p-1.5 shadow-popover" role="group" aria-label="Choose a reaction" data-reaction-picker><div class="grid grid-cols-3 gap-1 sm:grid-cols-6">@foreach ($options as $key => [$symbol, $name])<button type="button" class="ui-reaction-option" tabindex="{{ $loop->first ? 0 : -1 }}" data-reaction-pick="{{ $key }}"><span class="text-[18px] leading-6" aria-hidden="true">{{ $symbol }}</span><span class="type-caption text-ink-body">{{ $name }}</span></button>@endforeach</div></div>@endif</div>
+>@foreach ($shown as $r)<button type="button" class="ui-reaction" aria-pressed="{{ ! empty($r['mine']) ? 'true' : 'false' }}" data-reaction="{{ $r['key'] }}" data-count="{{ (int) $r['count'] }}" wire:key="{{ $id }}-{{ $r['key'] }}"><span class="text-[15px] leading-none" aria-hidden="true">{{ $r['symbol'] }}</span><span class="sr-only">{{ $r['name'] }}</span><span class="type-numeric text-ink" data-reaction-count>{{ \TallUiKit\Support\Format::compact((int) $r['count']) }}</span></button>@endforeach @if ($picker)<button type="button" class="ui-reaction-add" popovertarget="{{ $id }}-picker" aria-haspopup="true" aria-expanded="false" aria-label="Add reaction" data-reaction-trigger><x-ui.icon name="smile-plus" class="size-4" /></button><div id="{{ $id }}-picker" popover class="ui-reaction-picker m-0 rounded-lg border border-panel-border bg-popover p-1.5 shadow-popover" role="group" aria-label="Choose a reaction" data-reaction-picker><div class="grid grid-cols-3 gap-1 sm:grid-cols-6">@foreach ($options as $key => [$symbol, $name])<button type="button" class="ui-reaction-option" tabindex="{{ $loop->first ? 0 : -1 }}" data-reaction-pick="{{ $key }}"><span class="text-[18px] leading-6" aria-hidden="true">{{ $symbol }}</span><span class="type-caption text-ink-body">{{ $name }}</span></button>@endforeach</div></div>@endif</div>
