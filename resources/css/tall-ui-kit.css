@@ -2153,7 +2153,10 @@ html[data-motion-preview='reduced']::view-transition-new(*) {
  * text; tables keep their rules and repeat their header row.
  */
 @media print {
-    [data-sidebar],
+    /* body-scoped: <html> carries data-sidebar too (the stored collapsed or
+       expanded state), and a bare [data-sidebar] hid the whole document, so
+       every page printed blank. */
+    body [data-sidebar],
     [data-sidebar-root],
     header.sticky,
     [data-progress-bar],

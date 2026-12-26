@@ -104,3 +104,23 @@ it('styles the native states and print in app.css', function () {
         ->toContain('--picker-icon-calendar')->toContain('@media print')->toContain("content: ' (' attr(href) ')'")
         ->toContain('.ui-range::-webkit-slider-thumb')->toContain('width: 24px')->toContain('.ui-meter::-webkit-meter-optimum-value');
 });
+
+it('never hides the root element when printing', function () {
+    // <html> carries data-sidebar (the stored collapsed or expanded state). A
+    // bare [data-sidebar] in the print block hid the whole document, so every
+    // kit page printed as a blank sheet.
+    $css = file_get_contents(kit_path('resources/css/tall-ui-kit.css'));
+    preg_match_all('/@media print\s*\{(.*?)\n\}/s', $css, $blocks);
+
+    expect($blocks[1])->not->toBeEmpty();
+
+    foreach ($blocks[1] as $block) {
+        preg_match_all('/([^{}]+)\{[^{}]*display:\s*none/', $block, $rules);
+        foreach ($rules[1] as $selectorList) {
+            foreach (array_map('trim', explode(',', $selectorList)) as $selector) {
+                $selector = trim(preg_replace('#/\*.*?\*/#s', '', $selector));
+                expect($selector)->not->toMatch('/^(\[data-sidebar(=[^\]]*)?\]|html\b|:root\b)/');
+            }
+        }
+    }
+});
