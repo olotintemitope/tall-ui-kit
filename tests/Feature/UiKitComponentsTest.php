@@ -535,3 +535,12 @@ it('shows an unset number as empty while focused, not "undefined"', function () 
 
     expect($js)->toContain("this.value === null || this.value === undefined ? '' : String(this.value)");
 });
+
+it('stands an icon that opens a notice level with the first line of its message', function (): void {
+    $html = html_entity_decode(Blade::render('<x-ui.alert tone="info"><x-ui.icon name="school" />Current school: North</x-ui.alert>'));
+
+    // a baseline-aligned icon rests its foot on the text's baseline and sits high; one line tall from the top is level
+    expect($html)->toContain('[&>svg]:h-lh', '[&>svg]:self-start', '[&>svg:not([class*=size-],[class*=w-])]:w-5')
+        // the message wraps beside the icon, not under it
+        ->toContain('[&:has(>svg:first-child)]:flex-nowrap');
+});
