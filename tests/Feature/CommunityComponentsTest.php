@@ -232,6 +232,20 @@ describe('chat', function () {
         expect(cm('<x-ui.chat id="r2" :messages="[[\'key\' => \'a\', \'body\' => \'Hi\']]" />'))->not->toContain('data-chat-reply');
     });
 
+    it('offers a reaction picker on each message when asked, with the caller\'s options', function () {
+        $messages = [['key' => 'a', 'author' => 'Ada', 'body' => 'Hi']];
+
+        $html = cm('<x-ui.chat id="rp1" react-action="react" reaction-picker :reaction-options="$options" :messages="$messages" />', [
+            'messages' => $messages,
+            'options' => ['👍' => ['👍', 'Like'], '🙏' => ['🙏', 'Thanks']],
+        ]);
+        expect($html)->toContain('data-reaction-trigger')->toContain('data-reaction-pick="🙏"')->toContain('>Thanks<');
+
+        // Off by default, and never without an action to call.
+        expect(cm('<x-ui.chat id="rp2" react-action="react" :messages="$messages" />', compact('messages')))->not->toContain('data-reaction-trigger');
+        expect(cm('<x-ui.chat id="rp3" reaction-picker :messages="$messages" />', compact('messages')))->not->toContain('data-reaction-trigger');
+    });
+
     it('keeps a row per file for one-at-a-time uploads with a removeAction', function () {
         $one = cm('<x-ui.chat.composer id="c12" attach="upload" :multiple="false" remove-action="dropFile" />');
 
