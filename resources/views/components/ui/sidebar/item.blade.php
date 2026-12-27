@@ -26,7 +26,7 @@
     use TallUiKit\Support\SidebarTones;
 
     $tone = SidebarTones::tones($variant);
-    $text = $label ?? trim(strip_tags((string) $slot));
+    $text = $label ?? html_entity_decode(trim(strip_tags((string) $slot)), ENT_QUOTES | ENT_HTML5);
     $matched = $active === null && ! $disabled && ! $external && $href !== '#';
     $navigates = $navigate && ! $reload && ! $disabled && ! $external && $href !== '#';
     $active ??= ! $disabled && ! $external && $href !== '#' && SidebarTones::isActive($href);

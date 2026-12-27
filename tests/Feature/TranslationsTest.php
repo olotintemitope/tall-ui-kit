@@ -153,3 +153,8 @@ it('writes the same date in the page and in the scripts', function (string $loca
 })->with(['en', 'es', 'fr', 'ha', 'ig', 'pcm', 'yo']);
 
 afterEach(fn () => Carbon::setLocale('en'));
+
+it('shows an apostrophe in a menu item as an apostrophe', function () {
+    expect(Blade::render('<x-ui.sidebar.item href="/a">{{ $text }}</x-ui.sidebar.item>', ['text' => "Centres d'examen"]))
+        ->toContain('Centres d&#039;examen')->not->toContain('&amp;#039;');
+});
