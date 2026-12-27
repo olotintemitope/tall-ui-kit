@@ -92,6 +92,13 @@ The overview uses the same chart: `x-admin.chart` is a thin wrapper (plot only, 
 
 Month navigation, filters and a legend belong to the page around it (for example `x-ui.month` and `x-ui.filter-token`).
 
+## Fitting the space
+
+- **Card header:** `actions` sit beside the title while there is room and drop below it when there is not. They never cover it.
+- **`x-ui.stat-strip`** counts its cells. Fewer cells than `columns` share the whole width, and a short last row is evened out (6 cells in rows of 4 become 3 and 3), so no row ends in a blank box. On a phone an odd last cell takes the whole row.
+- **`x-ui.table.td`:** names break between words, never inside one; a table that is still too wide scrolls in its own box.
+- **`x-ui.empty-state compact`** drops the space above and below, for the inside of a card.
+
 # Data tables
 
 A server-driven data table for Livewire pages: search, sort, filters, pagination, column

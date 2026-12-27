@@ -1,11 +1,12 @@
 {{--
     Plain, left-aligned empty state: a short statement of fact and an optional
     next step. No icon tile, no centred hero; it reads like a row in the page.
-    Props: title, description, actionLabel + actionHref, or an `action` slot.
+    Props: title, description, actionLabel + actionHref, or an `action` slot,
+    compact (no space above and below: for the inside of a card, which has its own padding).
 --}}
-@props(['title', 'description' => null, 'actionLabel' => null, 'actionHref' => null])
+@props(['title', 'description' => null, 'actionLabel' => null, 'actionHref' => null, 'compact' => false])
 
-<div {{ $attributes->class(['py-8']) }}>
+<div {{ $attributes->class(['py-8' => ! $compact]) }}>
     <p class="type-body-strong">{{ $title }}</p>
 
     @if ($description)

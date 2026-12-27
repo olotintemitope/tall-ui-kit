@@ -343,10 +343,10 @@ it('renders the page header, section label and arrow link', function () {
 
 describe('metrics and lists', function () {
     it('renders a stat strip with figure values, money through privacy mode and an empty dash', function () {
-        $this->blade('<x-ui.stat-strip :columns="3"><x-ui.stat label="Users" sub="Registered" :value="1200" /><x-ui.stat label="Revenue" :value="5000" money /><x-ui.stat label="Unknown" /><x-ui.stat label="New" :value="3" /></x-ui.stat-strip>')
-            ->assertSee('xl:grid-cols-3', false)
+        $this->blade('<x-ui.stat-strip :columns="4"><x-ui.stat label="Users" sub="Registered" :value="1200" /><x-ui.stat label="Revenue" :value="5000" money /><x-ui.stat label="Unknown" /><x-ui.stat label="New" :value="3" /></x-ui.stat-strip>')
+            ->assertSee('@2xl:grid-cols-4', false)
             ->assertSee('border-y border-l border-r border-line', false)
-            ->assertSee('data-columns="3"', false)
+            ->assertSee('data-columns="4"', false)
             ->assertSee('ui-stat-strip-grid', false)
             ->assertSee('type-label', false)
             ->assertSee('type-figure', false)
@@ -357,18 +357,43 @@ describe('metrics and lists', function () {
             ->assertSee('₦5,000')
             ->assertSee('&ndash;', false);
 
-        $styles = file_get_contents(dirname(__DIR__, 2).'/resources/css/tall-ui-kit.css');
-
-        expect($styles)->toContain('[data-stat-strip] > .ui-stat-strip-grid > :nth-child(2n)')
-            ->toContain('[data-stat-strip][data-columns=\'3\']');
-
         $this->blade('<x-ui.stat label="Custom"><span>slot value</span></x-ui.stat>')->assertSee('<span>slot value</span>', false);
+    });
+
+    it('leaves no blank box beside one number, or under an odd one on a phone', function () {
+        $one = (string) $this->blade('<x-ui.stat-strip :columns="1"><x-ui.stat label="Waiting" :value="4" /></x-ui.stat-strip>');
+        $three = (string) $this->blade('<x-ui.stat-strip :columns="3"><x-ui.stat label="A" :value="1" /><x-ui.stat label="B" :value="2" /><x-ui.stat label="C" :value="3" /></x-ui.stat-strip>');
+
+        expect($one)->toContain('data-columns="1"')->toContain('grid-cols-1')->not->toContain('grid-cols-2')
+            ->and($three)->toContain('last-child:nth-child(odd)]:col-span-2')->toContain('-mr-px');
+    });
+
+    it('counts its cells, so no row ends in a blank box', function (int $cells, int $asked, int $drawn) {
+        $html = (string) $this->blade('<x-ui.stat-strip :columns="$asked">'.str_repeat('<x-ui.stat label="A" :value="1" />', $cells).'</x-ui.stat-strip>', ['asked' => $asked]);
+
+        expect($html)->toContain('data-columns="'.$drawn.'"');
+    })->with([[1, 4, 1], [2, 4, 2], [3, 4, 3], [4, 4, 4], [5, 4, 5], [6, 4, 3], [6, 6, 6], [8, 4, 4], [8, 3, 4], [9, 4, 3], [7, 4, 4]]);
+
+    it('drops card actions below the title when there is no room, and never over it', function () {
+        $html = (string) $this->blade('<x-ui.card title="Application review queue"><x-slot:actions><button>Open</button></x-slot:actions>x</x-ui.card>');
+
+        expect($html)->toMatch('/class="flex flex-wrap[^"]*" data-card-header/')->toContain('basis-40')
+            ->and($html)->not->toContain('shrink-0');
+    });
+
+    it('breaks a name in a table cell between words, not inside one', function () {
+        $this->blade('<x-ui.table.td><x-ui.text as="span">LearnKasts College</x-ui.text></x-ui.table.td>')->assertSee('[&amp;_.wrap-anywhere]:wrap-break-word', false);
+    });
+
+    it('has a compact empty state for the inside of a card', function () {
+        $this->blade('<x-ui.empty-state title="Nothing yet" compact />')->assertDontSee('py-8', false);
+        $this->blade('<x-ui.empty-state title="Nothing yet" />')->assertSee('py-8', false);
     });
 
     it('builds the stats skeleton from the same strip and cells', function () {
         $html = (string) $this->blade('<x-ui.skeleton.stats :count="3" />');
 
-        expect($html)->toContain('data-stat-strip')->toContain('xl:grid-cols-3')
+        expect($html)->toContain('data-stat-strip')->toContain('@md:grid-cols-3')
             ->and(substr_count($html, 'animate-pulse'))->toBe(9);
     });
 

@@ -7,8 +7,8 @@
 --}}
 @props(['label', 'sub' => null, 'value' => null, 'money' => false, 'currency' => 'NGN'])
 
-<div {{ $attributes->class(['min-w-0 border-r border-b border-line px-4 py-3']) }}>
-    <dt class="type-label wrap-anywhere">{{ $label }}</dt>
+<div {{ $attributes->class(['min-w-0 border-r border-b border-line px-4 py-3']) }} data-stat-cell>
+    <dt class="type-label wrap-break-word">{{ $label }}</dt>
     <dd class="type-figure mt-1">
         @if ($slot->hasActualContent())
             {{ $slot }}

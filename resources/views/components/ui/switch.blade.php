@@ -40,6 +40,9 @@
                     'relative inline-flex shrink-0 items-center rounded-full border transition-colors duration-150 focus-ring',
                     'disabled:cursor-not-allowed disabled:border-dashed disabled:border-control! disabled:bg-surface-subtle!',
                     $small ? 'h-4 w-7' : 'h-5 w-9',
+                    // The control is 16 or 20px tall; a finger gets at least 36px.
+                    'after:absolute after:-inset-x-1 after:content-[\'\']',
+                    $small ? 'after:-inset-y-2.5' : 'after:-inset-y-2',
                 ]) }}
                 x-bind:class="on ? 'bg-secondary border-secondary' : 'bg-surface-muted {{ $isInvalid ? 'border-danger' : 'border-control group-hover:not-disabled:border-control-hover' }}'"
             >
