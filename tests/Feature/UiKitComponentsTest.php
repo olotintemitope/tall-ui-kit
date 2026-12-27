@@ -344,7 +344,7 @@ it('renders the page header, section label and arrow link', function () {
 describe('metrics and lists', function () {
     it('renders a stat strip with figure values, money through privacy mode and an empty dash', function () {
         $this->blade('<x-ui.stat-strip :columns="4"><x-ui.stat label="Users" sub="Registered" :value="1200" /><x-ui.stat label="Revenue" :value="5000" money /><x-ui.stat label="Unknown" /><x-ui.stat label="New" :value="3" /></x-ui.stat-strip>')
-            ->assertSee('xl:grid-cols-4', false)
+            ->assertSee('@2xl:grid-cols-4', false)
             ->assertSee('border-y border-l border-r border-line', false)
             ->assertSee('data-columns="4"', false)
             ->assertSee('ui-stat-strip-grid', false)
@@ -393,7 +393,7 @@ describe('metrics and lists', function () {
     it('builds the stats skeleton from the same strip and cells', function () {
         $html = (string) $this->blade('<x-ui.skeleton.stats :count="3" />');
 
-        expect($html)->toContain('data-stat-strip')->toContain('xl:grid-cols-3')
+        expect($html)->toContain('data-stat-strip')->toContain('@md:grid-cols-3')
             ->and(substr_count($html, 'animate-pulse'))->toBe(9);
     });
 
