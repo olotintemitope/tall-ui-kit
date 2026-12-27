@@ -2,13 +2,23 @@
     One strip of metrics divided by 1px `line` rules, no cards. Two cells per row on
     phones (an odd last one takes the whole row), two or three from sm, and all on one
     row from xl. One number alone takes the whole width: it never sits beside a blank box.
-    Props: columns (cells per row at xl, 1 to 6; use the number of cells). Slot: x-ui.stat
-    or x-ui.skeleton.stat cells.
+    Props: columns (cells per row at xl, 1 to 6). The strip counts its cells: fewer cells than
+    columns share the whole width, and a last row that would be short is evened out (6 cells
+    in rows of 4 become 3 and 3). Slot: x-ui.stat or x-ui.skeleton.stat cells.
 --}}
 @props(['columns' => 4])
 
 @php
     $columnCount = in_array($columns, [1, 2, 3, 4, 5, 6], true) ? $columns : 4;
+    $cellCount = substr_count((string) $slot, 'data-stat-cell');
+    if ($cellCount > 0 && $cellCount % $columnCount !== 0) {
+        $columnCount = match (true) {
+            $cellCount < $columnCount, $cellCount === 5 => $cellCount,
+            $cellCount % 3 === 0 => 3,
+            $cellCount % 4 === 0 => 4,
+            default => $columnCount,
+        };
+    }
     $cells = [
         1 => 'grid-cols-1',
         2 => 'grid-cols-2',

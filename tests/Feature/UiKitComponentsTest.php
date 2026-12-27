@@ -343,10 +343,10 @@ it('renders the page header, section label and arrow link', function () {
 
 describe('metrics and lists', function () {
     it('renders a stat strip with figure values, money through privacy mode and an empty dash', function () {
-        $this->blade('<x-ui.stat-strip :columns="3"><x-ui.stat label="Users" sub="Registered" :value="1200" /><x-ui.stat label="Revenue" :value="5000" money /><x-ui.stat label="Unknown" /><x-ui.stat label="New" :value="3" /></x-ui.stat-strip>')
-            ->assertSee('xl:grid-cols-3', false)
+        $this->blade('<x-ui.stat-strip :columns="4"><x-ui.stat label="Users" sub="Registered" :value="1200" /><x-ui.stat label="Revenue" :value="5000" money /><x-ui.stat label="Unknown" /><x-ui.stat label="New" :value="3" /></x-ui.stat-strip>')
+            ->assertSee('xl:grid-cols-4', false)
             ->assertSee('border-y border-l border-r border-line', false)
-            ->assertSee('data-columns="3"', false)
+            ->assertSee('data-columns="4"', false)
             ->assertSee('ui-stat-strip-grid', false)
             ->assertSee('type-label', false)
             ->assertSee('type-figure', false)
@@ -367,6 +367,12 @@ describe('metrics and lists', function () {
         expect($one)->toContain('data-columns="1"')->toContain('grid-cols-1')->not->toContain('grid-cols-2')
             ->and($three)->toContain('last-child:nth-child(odd)]:col-span-2')->toContain('-mr-px');
     });
+
+    it('counts its cells, so no row ends in a blank box', function (int $cells, int $asked, int $drawn) {
+        $html = (string) $this->blade('<x-ui.stat-strip :columns="$asked">'.str_repeat('<x-ui.stat label="A" :value="1" />', $cells).'</x-ui.stat-strip>', ['asked' => $asked]);
+
+        expect($html)->toContain('data-columns="'.$drawn.'"');
+    })->with([[1, 4, 1], [2, 4, 2], [3, 4, 3], [4, 4, 4], [5, 4, 5], [6, 4, 3], [6, 6, 6], [8, 4, 4], [8, 3, 4], [9, 4, 3], [7, 4, 4]]);
 
     it('drops card actions below the title when there is no room, and never over it', function () {
         $html = (string) $this->blade('<x-ui.card title="Application review queue"><x-slot:actions><button>Open</button></x-slot:actions>x</x-ui.card>');
