@@ -19,11 +19,11 @@
 @props([
     'rows' => [],
     'labels' => [],
-    'label' => 'Heatmap',
-    'rowHeader' => 'Name',
+    'label' => __('Heatmap'),
+    'rowHeader' => __('Name'),
     'format' => 'number',
     'scale' => 'all',
-    'empty' => 'Nothing to show.',
+    'empty' => __('Nothing to show.'),
 ])
 
 @php
@@ -31,7 +31,7 @@
 
     $labels = array_values($labels);
     $grid = collect($rows)->values()->map(fn (array $r, int $i): array => [
-        'label' => (string) ($r['label'] ?? $r['name'] ?? 'Row '.($i + 1)),
+        'label' => (string) ($r['label'] ?? $r['name'] ?? __('Row :number', ['number' => $i + 1])),
         'values' => array_map(fn ($v) => is_numeric($v) ? $v + 0 : null, array_values($r['values'] ?? $r['points'] ?? [])),
     ]);
     $all = $grid->flatMap(fn (array $r): array => array_filter($r['values'], fn ($v) => $v !== null));
@@ -92,13 +92,13 @@
             </table>
         </div>
         <div class="mt-2 flex items-center gap-2" aria-hidden="true" data-chart-scale>
-            <span class="type-caption">{{ $scale === 'row' ? 'Lowest in row' : $print($globalMin) }}</span>
+            <span class="type-caption">{{ $scale === 'row' ? __('Lowest in row') : $print($globalMin) }}</span>
             <span class="flex gap-px forced-color-adjust-none">
                 @foreach ([4, 25, 50, 75, 100] as $step)
                     <span class="h-2 w-4" style="background-color: color-mix(in oklab, var(--color-chart-1) {{ $step }}%, var(--color-surface))"></span>
                 @endforeach
             </span>
-            <span class="type-caption">{{ $scale === 'row' ? 'Highest in row' : $print($globalMax) }}</span>
+            <span class="type-caption">{{ $scale === 'row' ? __('Highest in row') : $print($globalMax) }}</span>
         </div>
     @endif
 </div>

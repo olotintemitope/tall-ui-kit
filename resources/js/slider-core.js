@@ -4,6 +4,7 @@
  * is written directly (thumb positions, fill, aria-value*, the output), so there is
  * no Alpine binding per thumb.
  */
+import { t } from './text.js';
 import { formatNumber } from './forms';
 
 const KEYS = ['ArrowRight', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End'];
@@ -60,7 +61,7 @@ export function mount(component, o) {
         });
         fill.style.left = o.dual ? `${pct(values[0])}%` : '0%';
         fill.style.right = `${100 - pct(o.dual ? values[1] : values[0])}%`;
-        if (output) output.textContent = o.dual ? `${text(values[0])} to ${text(values[1])}` : text(values[0]);
+        if (output) output.textContent = o.dual ? t(':from to :to', { from: text(values[0]), to: text(values[1]) }) : text(values[0]);
         root.querySelectorAll('[data-slider-input]').forEach((input) => {
             input.value = String(values[Number(input.dataset.sliderInput)]);
         });

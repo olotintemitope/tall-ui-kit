@@ -7,6 +7,7 @@
  * first chat starts (until then the server-rendered list shows as usual). The composer,
  * the thread and the inbox keys are small and stay here.
  */
+import { t } from './text.js';
 import { mentionAt, matchPeople, insertMention } from './mention-core';
 
 let core = null;
@@ -411,7 +412,7 @@ document.addEventListener('alpine:init', () => {
                 el.setAttribute('aria-describedby', el.getAttribute('aria-describedby').trim().split(/\s+/).map((id) => id + suffix).join(' '));
             });
             const label = box.querySelector('label');
-            if (label) label.textContent = `Reply to ${slot.dataset.replyName || 'comment'}`;
+            if (label) label.textContent = slot.dataset.replyName ? t('Reply to :name', { name: slot.dataset.replyName }) : t('Reply');
             slot.appendChild(box);
         },
 

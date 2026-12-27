@@ -34,7 +34,7 @@
 @props([
     'tone' => 'info', 'title' => null, 'actionLabel' => null, 'actionHref' => null, 'dismissible' => false,
     'name' => null, 'persist' => null, 'dismissed' => null, 'variant' => 'page', 'label' => null,
-    'dismissLabel' => 'Dismiss announcement', 'id' => null,
+    'dismissLabel' => __('Dismiss announcement'), 'id' => null,
 ])
 
 @php

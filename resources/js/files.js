@@ -5,6 +5,7 @@
  * chunked uploads) in file-core.js, each fetched with import() the first time a page has
  * one. Until then the server-rendered markup shows as usual.
  */
+import { t } from './text.js';
 import { storageKey } from './storage';
 
 let managerCore = null;
@@ -78,7 +79,7 @@ document.addEventListener('alpine:init', () => {
      */
     Alpine.data('uiFilePreview', (o = {}) => ({
         zoomLabel() {
-            return this.level === 0 ? 'Fitted' : Math.round(this.steps[this.level] * 100) + '%';
+            return this.level === 0 ? t('Fitted') : Math.round(this.steps[this.level] * 100) + '%';
         },
         level: 0,
         steps: [0, 1, 1.5, 2, 3],

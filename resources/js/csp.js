@@ -9,6 +9,9 @@
  * `scripts/csp-check.mjs` and CspSafeAlpineTest hold the views to it.
  */
 
+import { dayMonth } from './date-core.js';
+import { t } from './text.js';
+
 document.addEventListener('alpine:init', () => {
     const Alpine = window.Alpine;
 
@@ -370,6 +373,8 @@ document.addEventListener('alpine:init', () => {
 
 
     /* $uiGuard($event): a capture-phase click guard; an aria-disabled or busy control does nothing and keeps focus. */
+    // The kit's sentences in the reader's language, for a binding: $uiText(':count selected', { count: n }).
+    Alpine.magic('uiText', () => t);
     Alpine.magic('uiGuard', (el) => (event) => {
         if (el.getAttribute('aria-disabled') === 'true' || el.getAttribute('aria-busy') === 'true') {
             event.preventDefault();
@@ -607,7 +612,7 @@ document.addEventListener('alpine:init', () => {
             const [column] = next.splice(from, 1);
             next.splice(to, 0, column);
             this.columns = next;
-            this.announcement = column.heading + ' moved to position ' + (to + 1) + ' of ' + next.length + '.';
+            this.announcement = t(':name moved to position :position of :total.', { name: column.heading, position: to + 1, total: next.length });
             this.$nextTick(() => this.$root.querySelector('[data-column-handle=' + JSON.stringify(key) + ']')?.focus());
         },
         /* The arrow buttons keep focus on the pressed button; at an end it hands focus to the other arrow. */
@@ -647,7 +652,7 @@ document.addEventListener('alpine:init', () => {
             this.columns = [...this.columns]
                 .sort((a, b) => a.position - b.position)
                 .map((c) => ({ ...c, checked: c.default || c.required }));
-            this.announcement = 'Columns reset to the default selection and order.';
+            this.announcement = t('Columns reset to the default selection and order.');
         },
         restore() {
             this.columns = this.committed.map((c) => ({ ...c }));
@@ -693,9 +698,9 @@ document.addEventListener('alpine:init', () => {
             return this.selection ? (this.$wire[this.selection] ?? []).length : 0;
         },
         get rangeLabel() {
-            if (this.preset !== 'custom') return this.presets[this.preset] ?? 'All dates';
-            const fmt = (d) => new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
-            return fmt(this.from) + ' to ' + fmt(this.to);
+            if (this.preset !== 'custom') return this.presets[this.preset] ?? t('All dates');
+            const fmt = (d) => dayMonth(d);
+            return t(':from to :to', { from: fmt(this.from), to: fmt(this.to) });
         },
         rangePayload() {
             if (this.preset === 'all') return null;
@@ -714,11 +719,11 @@ document.addEventListener('alpine:init', () => {
         },
         applyCustom() {
             if (! this.draftFrom || ! this.draftTo) {
-                this.rangeError = 'Enter a start and an end date.';
+                this.rangeError = t('Enter a start and an end date.');
                 return;
             }
             if (this.draftFrom > this.draftTo) {
-                this.rangeError = 'The start date must be on or before the end date.';
+                this.rangeError = t('The start date must be on or before the end date.');
                 return;
             }
             this.from = this.draftFrom;

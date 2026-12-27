@@ -283,7 +283,7 @@ final class ChartPlot
     /** ISO days read as "14 Nov"; any other label is shown as given. */
     public static function shortLabel(string|int|float|null $label): string
     {
-        return preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $label) ? Carbon::parse((string) $label)->format('j M') : (string) $label;
+        return preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $label) ? Carbon::parse((string) $label)->translatedFormat('j M') : (string) $label;
     }
 
     /** A value in the tooltip: money as x-ui.money prints it, else the y format. */

@@ -10,6 +10,7 @@
     'server', localStorage <prefix>color_scheme, then the configured default. Values
     outside config('tall-ui-kit.color_scheme.schemes') are ignored. A server value is
     copied to localStorage, so later pages and other tabs agree.
+    In a language other than English it also prints the kit's sentences that scripts show (ScriptText).
     Props: area (null), privacyKey (null: <prefix>privacy_mode; an app keeping an
     older key passes it here), scheme (null).
 --}}
@@ -23,6 +24,9 @@
 @endphp
 
 <script>
+    @if ($words = \TallUiKit\Support\ScriptText::forPage())
+        window.uiKitText = @js($words);
+    @endif
     (function (root) {
         root.dataset.uiStoragePrefix = @js($prefix);
         root.dataset.uiPrivacyKey = @js($privacyKey);

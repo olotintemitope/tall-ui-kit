@@ -7,7 +7,7 @@
     Props: items (list of ['label', 'href']; the last is current), label ("Breadcrumb";
     name it differently when a page has two), collapse (true).
 --}}
-@props(['items' => [], 'label' => 'Breadcrumb', 'collapse' => true])
+@props(['items' => [], 'label' => __('Breadcrumb'), 'collapse' => true])
 
 @php
     $items = array_values($items);

@@ -11,7 +11,7 @@
 <x-ui.card {{ $attributes->class(['p-4']) }} data-card-summary>
     @if ($loading)
         <div role="status">
-            <span class="sr-only">Loading {{ $label }}</span>
+            <span class="sr-only">{{ __('Loading :what', ['what' => $label]) }}</span>
             <x-ui.skeleton.line role="label" width="w-20" />
             <x-ui.skeleton.line role="figure" width="w-28" class="mt-1" />
             <x-ui.skeleton.line role="meta" width="w-24" class="mt-1" />

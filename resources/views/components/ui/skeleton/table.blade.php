@@ -3,7 +3,7 @@
     table's border and radius. Props: rows (5), columns (4), label, flush (no outer
     border, for a table inside a card or section).
 --}}
-@props(['rows' => 5, 'columns' => 4, 'label' => 'Loading', 'flush' => false])
+@props(['rows' => 5, 'columns' => 4, 'label' => __('Loading'), 'flush' => false])
 
 <div {{ $attributes->class(['overflow-hidden bg-surface', 'rounded-lg border border-line' => ! $flush]) }} role="status" data-skeleton="table">
     <span class="sr-only">{{ $label }}</span>

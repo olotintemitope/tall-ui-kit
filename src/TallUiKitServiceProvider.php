@@ -40,6 +40,9 @@ class TallUiKitServiceProvider extends ServiceProvider
         Blade::anonymousComponentPath($views.'/components');
         $this->loadViewsFrom($views, 'tall-ui-kit');
 
+        // The kit's own words: English sentences as keys. The app's lang/{locale}.json wins over the kit's.
+        $this->loadJsonTranslationsFrom(__DIR__.'/../lang');
+
         // A value inside an Alpine attribute, as a literal the CSP-safe build reads (never JSON.parse), escaped for HTML.
         Blade::directive('uiJs', fn (string $expression): string => "<?php echo e(\\TallUiKit\\Support\\Alpine::literal({$expression})); ?>");
 

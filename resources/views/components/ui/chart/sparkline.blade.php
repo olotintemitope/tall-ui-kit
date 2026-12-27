@@ -6,7 +6,7 @@
     Props: points (list of numbers), label (accessible name, e.g. "Revenue, last 14 days"),
     width (px, default 80). The accessible name adds the first and last values.
 --}}
-@props(['points' => [], 'label' => 'Trend', 'width' => 80])
+@props(['points' => [], 'label' => __('Trend'), 'width' => 80])
 
 @php
     $values = array_values(array_map(fn ($v): float => is_numeric($v) ? (float) $v : 0.0, $points));
@@ -30,8 +30,8 @@
     $path = $coords->map(fn (array $c): string => $c[0].','.$c[1])->implode(' ');
     $last = $coords->last();
     $summary = $count
-        ? $label.', from '.\TallUiKit\Support\Format::number($values[0]).' to '.\TallUiKit\Support\Format::number($values[$count - 1])
-        : $label.', no data';
+        ? __(':label, from :first to :last', ['label' => $label, 'first' => \TallUiKit\Support\Format::number($values[0]), 'last' => \TallUiKit\Support\Format::number($values[$count - 1])])
+        : __(':label, no data', ['label' => $label]);
 @endphp
 
 <svg

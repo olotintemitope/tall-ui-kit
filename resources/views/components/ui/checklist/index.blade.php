@@ -54,7 +54,7 @@
     'persist' => null,
     'loading' => false,
     'completeText' => "You're all set.",
-    'dismissLabel' => 'Dismiss',
+    'dismissLabel' => __('Dismiss'),
     'headingLevel' => 2,
     'completed' => null,
     'total' => null,
@@ -97,13 +97,13 @@
     $collapsed = $collapsible && (bool) ($collapsed ?? $store?->collapsed($name) ?? false);
     $dismissed = $dismissible && $complete && (bool) ($dismissed ?? $store?->dismissed($name) ?? false);
 
-    $progressText = $completed.' of '.$total.' done';
+    $progressText = __(':done of :total done', ['done' => $completed, 'total' => $total]);
     $tag = 'h'.max(2, min(6, (int) $headingLevel));
 @endphp
 
 @if ($loading)
     <div {{ $attributes->class(['min-w-0 rounded-lg border border-line bg-card']) }} role="status" data-checklist-loading>
-        <span class="sr-only">Loading {{ $title }}</span>
+        <span class="sr-only">{{ __('Loading :what', ['what' => $title]) }}</span>
         <div aria-hidden="true">
             <div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 border-b border-line px-4 py-3">
                 <div class="min-w-0 flex-1">
@@ -145,13 +145,13 @@
             <div class="flex w-full items-center gap-3 sm:w-auto">
                 <p id="{{ $id }}-progress" class="type-meta whitespace-nowrap">{{ $progressText }}</p>
                 @if ($total > 0)
-                    <x-ui.progress :label="$title.' progress'" :value="$completed" :max="$total" :value-text="$progressText" hide-label :id="$id.'-bar'" class="min-w-24 flex-1 sm:w-32 sm:flex-none" />
+                    <x-ui.progress :label="__(':title progress', ['title' => $title])" :value="$completed" :max="$total" :value-text="$progressText" hide-label :id="$id.'-bar'" class="min-w-24 flex-1 sm:w-32 sm:flex-none" />
                 @endif
                 @if ($collapsible)
                     <x-ui.button
                         variant="ghost"
                         size="icon-sm"
-                        aria-label="Show steps"
+                        :aria-label="__('Show steps')"
                         aria-controls="{{ $id }}-steps"
                         aria-expanded="{{ $collapsed ? 'false' : 'true' }}"
                         x-bind:aria-expanded="collapsed ? 'false' : 'true'"

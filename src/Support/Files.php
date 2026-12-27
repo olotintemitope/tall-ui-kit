@@ -2,6 +2,8 @@
 
 namespace TallUiKit\Support;
 
+use Illuminate\Support\Str;
+
 /**
  * Shared helpers for the file components (x-ui.file, x-ui.file-card, x-ui.attachment-list,
  * x-ui.file-manager, x-ui.file-preview, x-ui.upload-progress): the short type label
@@ -146,15 +148,15 @@ final class Files
             return null;
         }
         $words = $parts->map(fn (string $p) => match (true) {
-            $p === 'image/*' => 'images',
-            $p === 'audio/*' => 'audio',
-            $p === 'video/*' => 'video',
-            $p === 'text/*' => 'text files',
+            $p === 'image/*' => __('images'),
+            $p === 'audio/*' => __('audio'),
+            $p === 'video/*' => __('video'),
+            $p === 'text/*' => __('text files'),
             str_starts_with($p, '.') => strtoupper(substr($p, 1)) === 'JPEG' ? 'JPG' : strtoupper(substr($p, 1)),
             default => self::typeLabel(null, $p),
         })->unique()->values();
 
-        return $words->count() === 1 ? $words[0] : $words->slice(0, -1)->implode(', ').' or '.$words->last();
+        return $words->count() === 1 ? $words[0] : __(':names or :last', ['names' => $words->slice(0, -1)->implode(', '), 'last' => $words->last()]);
     }
 
     /**
@@ -164,22 +166,22 @@ final class Files
     public static function hint(?string $accept, ?int $maxSize, ?int $maxFiles, ?int $maxTotal, bool $multiple): ?string
     {
         $types = self::acceptWords($accept);
-        $first = $types ?? ($multiple ? 'Any files' : 'Any file');
+        $first = $types ?? ($multiple ? __('Any files') : __('Any file'));
         if ($maxSize) {
-            $first .= ', up to '.self::limit($maxSize).($multiple ? ' each' : '');
+            $first .= ', '.__($multiple ? 'up to :size each' : 'up to :size', ['size' => self::limit($maxSize)]);
         }
         $second = [];
         if ($multiple && $maxFiles) {
-            $second[] = 'At most '.$maxFiles.' '.($maxFiles === 1 ? 'file' : 'files');
+            $second[] = trans_choice('{1} at most :count file|[2,*] at most :count files', $maxFiles, ['count' => $maxFiles]);
         }
         if ($multiple && $maxTotal) {
-            $second[] = ($second ? '' : 'Up to ').self::limit($maxTotal).' in total';
+            $second[] = __($second ? ':size in total' : 'up to :size in total', ['size' => self::limit($maxTotal)]);
         }
 
         if (! $types && ! $maxSize && ! $second) {
             return null;
         }
 
-        return $first.'.'.($second ? ' '.ucfirst(implode(', ', $second)).'.' : '');
+        return $first.'.'.($second ? ' '.Str::ucfirst(implode(', ', $second)).'.' : '');
     }
 }

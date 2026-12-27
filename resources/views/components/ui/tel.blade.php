@@ -11,7 +11,7 @@
     <x-ui.input type="tel" :size="$size" :width="$width" :invalid="$invalid" autocomplete="tel-national" :aria-describedby="$countryId" {{ $attributes }}>
         <x-slot:prefix><span class="type-numeric text-ink-body">{{ $country }}</span></x-slot:prefix>
     </x-ui.input>
-    <span id="{{ $countryId }}" class="sr-only">Country code {{ $country }}</span>
+    <span id="{{ $countryId }}" class="sr-only">{{ __('Country code :code', ['code' => $country]) }}</span>
 @else
     <x-ui.input type="tel" :size="$size" :width="$width" :invalid="$invalid" {{ $attributes }} />
 @endif

@@ -42,7 +42,7 @@
     (Livewire method), value (initial id, or ids with checkable), expanded (ids open on
     load), id.
 --}}
-@props(['nodes' => [], 'label' => 'Tree', 'selectable' => false, 'checkable' => false, 'lazy' => null, 'value' => null, 'expanded' => [], 'id' => null])
+@props(['nodes' => [], 'label' => __('Tree'), 'selectable' => false, 'checkable' => false, 'lazy' => null, 'value' => null, 'expanded' => [], 'id' => null])
 
 @php
     $id ??= 'tree-'.substr(md5($label.json_encode($nodes)), 0, 6);

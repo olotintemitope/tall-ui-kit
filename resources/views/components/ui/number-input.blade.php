@@ -30,7 +30,6 @@
     $large = FormControl::size($size) === 'lg';
     $options = ['min' => $min, 'max' => $max, 'step' => $step, 'format' => $format, 'currency' => $currency, 'decimals' => $decimals, 'value' => $value];
     $button = ['flex shrink-0 items-center justify-center border-l border-control text-ink-muted transition-colors duration-100 focus-ring-inset state-hover:bg-surface-subtle state-hover:text-ink state-active:bg-surface-muted aria-disabled:cursor-not-allowed aria-disabled:text-ink-muted aria-disabled:bg-surface-subtle', $small ? 'w-7' : ($large ? 'w-9' : 'w-8')];
-    $suffix = $noun ? ' '.$noun : '';
 @endphp
 
 <div
@@ -75,10 +74,10 @@
             'disabled:cursor-not-allowed disabled:text-ink-muted',
         ])
     />
-    <button type="button" tabindex="-1" @class($button) x-on:click="atMin || stepBy(-1)" x-on:mousedown.prevent x-bind:aria-disabled="atMin ? 'true' : null" aria-label="Decrease{{ $suffix }}" aria-controls="{{ $controlId }}" data-step="down">
+    <button type="button" tabindex="-1" @class($button) x-on:click="atMin || stepBy(-1)" x-on:mousedown.prevent x-bind:aria-disabled="atMin ? 'true' : null" aria-label="{{ $noun ? __('Decrease :what', ['what' => $noun]) : __('Decrease') }}" aria-controls="{{ $controlId }}" data-step="down">
         <x-ui.icon name="minus" class="size-4" />
     </button>
-    <button type="button" tabindex="-1" @class($button) x-on:click="atMax || stepBy(1)" x-on:mousedown.prevent x-bind:aria-disabled="atMax ? 'true' : null" aria-label="Increase{{ $suffix }}" aria-controls="{{ $controlId }}" data-step="up">
+    <button type="button" tabindex="-1" @class($button) x-on:click="atMax || stepBy(1)" x-on:mousedown.prevent x-bind:aria-disabled="atMax ? 'true' : null" aria-label="{{ $noun ? __('Increase :what', ['what' => $noun]) : __('Increase') }}" aria-controls="{{ $controlId }}" data-step="up">
         <x-ui.icon name="plus" class="size-4" />
     </button>
 </div>

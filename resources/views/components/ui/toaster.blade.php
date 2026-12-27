@@ -29,7 +29,7 @@
     data-toast-region
     data-toaster="{{ $position }}"
     role="region"
-    aria-label="Messages"
+    aria-label="{{ __('Messages') }}"
     {{ $attributes->class(['fixed bottom-4 left-1/2 z-[100] flex w-[calc(100%-2rem)] max-w-[380px] -translate-x-1/2 flex-col gap-2 pointer-events-none', $placement]) }}
 >
     <button
@@ -40,7 +40,7 @@
         x-bind:aria-expanded="$store.toasts.expanded ? 'true' : 'false'"
         aria-expanded="false"
         class="pointer-events-auto self-end rounded-md border border-line bg-popover px-2.5 py-1 font-body text-meta text-ink shadow-popover hover:bg-surface-subtle focus-ring"
-        x-text="$store.toasts.hiddenCount + ' more'"
+        x-text="$uiText(':count more', { count: $store.toasts.hiddenCount })"
         data-toast-more
     ></button>
 

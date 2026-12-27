@@ -7,10 +7,10 @@
     Props: shown, total, action (the Livewire method, default "loadMore"), label, auto,
     noun (for the count line, e.g. "transactions").
 --}}
-@props(['shown', 'total', 'action' => 'loadMore', 'label' => 'Load more', 'auto' => false, 'noun' => null])
+@props(['shown', 'total', 'action' => 'loadMore', 'label' => __('Load more'), 'auto' => false, 'noun' => null])
 
 @php
-    $count = 'Showing '.number_format($shown).' of '.number_format($total).($noun ? ' '.$noun : '');
+    $count = __('Showing :range of :total', ['range' => number_format($shown), 'total' => number_format($total)]).($noun ? ' '.$noun : '');
 @endphp
 
 <div {{ $attributes->class(['flex flex-wrap items-center justify-between gap-3 py-3']) }} data-load-more>

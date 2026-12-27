@@ -15,7 +15,7 @@
     <span class="wrap-anywhere">{{ $label }}</span>
     <button
         type="button"
-        aria-label="{{ $removeLabel ?? 'Remove filter: '.$label }}"
+        aria-label="{{ $removeLabel ?? __('Remove filter: :label', ['label' => $label]) }}"
         class="inline-flex size-6 shrink-0 items-center justify-center rounded-sm text-ink-muted transition-colors duration-100 hover:bg-surface-subtle hover:text-ink focus-ring"
         {{ $handlers }}
     ><x-ui.icon name="x" class="size-3.5" /></button>

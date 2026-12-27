@@ -30,7 +30,7 @@
     <x-slot:trigger>
         <button
             type="button"
-            aria-label="Account menu for {{ $name }}"
+            aria-label="{{ __('Account menu for :name', ['name' => $name]) }}"
             data-account-block
             @class([
                 'flex w-full items-center gap-2.5 rounded-md p-1.5 text-left transition-colors duration-100 focus-ring rail:justify-center',
@@ -54,7 +54,7 @@
 
     @if (count($areas) > 1)
         <x-ui.dropdown.separator />
-        <x-ui.dropdown.label>Switch area</x-ui.dropdown.label>
+        <x-ui.dropdown.label>{{ __('Switch area') }}</x-ui.dropdown.label>
         @foreach ($areas as $option)
             <x-ui.dropdown.item :href="$option['href']" :aria-current="$option['key'] === $current ? 'page' : null" data-area-option="{{ $option['key'] }}">
                 <x-ui.icon :name="$option['key'] === $current ? 'check' : 'arrow-left-right'" />
@@ -69,7 +69,7 @@
     @if ($settingsHref)
         <x-ui.dropdown.item :href="$settingsHref" :wire:navigate="$navigate">
             <x-ui.icon name="settings" />
-            Settings
+            {{ __('Settings') }}
         </x-ui.dropdown.item>
     @endif
     @if ($logoutAction)
@@ -77,7 +77,7 @@
             @csrf
             <x-ui.dropdown.item type="submit">
                 <x-ui.icon name="log-out" />
-                Log out
+                {{ __('Log out') }}
             </x-ui.dropdown.item>
         </form>
     @endif

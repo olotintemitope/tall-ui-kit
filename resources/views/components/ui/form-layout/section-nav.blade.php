@@ -7,7 +7,7 @@
     an h2 (x-ui.form-section does both with `id`).
     Props: sections (id => label), label ("Sections"). Slot: the sections.
 --}}
-@props(['sections' => [], 'label' => 'Sections'])
+@props(['sections' => [], 'label' => __('Sections')])
 
 <div {{ $attributes->class(['grid grid-cols-1 items-start gap-6 lg:grid-cols-[200px_minmax(0,1fr)]']) }} data-form-layout="section-nav">
     <nav aria-label="{{ $label }}" x-data="uiSectionNav" class="min-w-0 lg:sticky lg:top-20" data-section-nav>

@@ -6,6 +6,8 @@
  * -cancel. One Alpine component per list; the rows are an x-for.
  */
 
+import { t } from './text.js';
+
 export function formatBytes(n) {
     if (!Number.isFinite(n)) return '';
     const units = ['B', 'KB', 'MB', 'GB', 'TB'];
@@ -55,7 +57,7 @@ document.addEventListener('alpine:init', () => {
             on('livewire-upload-start', () => {
                 const batch = this.pending.map((file) => ({ id: ++seq, name: file.name, size: file.size, progress: 0, status: 'uploading', file }));
                 this.files = multiple ? [...this.files.filter((f) => f.status === 'done'), ...batch] : batch;
-                this.say(`Uploading ${batch.length === 1 ? batch[0].name : `${batch.length} files`}.`);
+                this.say((batch.length === 1 ? t('Uploading :name.', { name: batch[0].name }) : t('Uploading :count files.', { count: batch.length })));
             });
             on('livewire-upload-progress', (event) => {
                 const p = Math.max(0, Math.min(100, Number(event.detail?.progress ?? 0)));
@@ -63,11 +65,11 @@ document.addEventListener('alpine:init', () => {
                     if (f.status === 'uploading') f.progress = p;
                 });
             });
-            on('livewire-upload-finish', () => this.settle('done', (names) => `${names} uploaded.`));
-            on('livewire-upload-error', () => this.settle('failed', (names) => `Upload failed: ${names}.`));
+            on('livewire-upload-finish', () => this.settle('done', (names) => t(':name uploaded.', { name: names })));
+            on('livewire-upload-error', () => this.settle('failed', (names) => t('Upload failed: :reason', { reason: names })));
             on('livewire-upload-cancel', () => {
                 this.files = this.files.filter((f) => f.status !== 'uploading');
-                this.say('Upload cancelled.');
+                this.say(t('Upload cancelled.'));
             });
         },
 
@@ -101,11 +103,11 @@ document.addEventListener('alpine:init', () => {
             const n = this.files.length;
             const busy = this.files.some((f) => f.status === 'uploading');
 
-            return busy ? `Uploading ${n} files, ${this.overall}%` : `${this.files.filter((f) => f.status === 'done').length} of ${n} files uploaded`;
+            return busy ? t('Uploading :count files, :percent%', { count: n, percent: this.overall }) : t(':count of :total files uploaded', { count: this.files.filter((f) => f.status === 'done').length, total: n });
         },
 
         word(file) {
-            return { uploading: `Uploading, ${file.progress}%`, done: 'Uploaded', failed: 'Failed' }[file.status] ?? '';
+            return { uploading: t('Uploading, :percent%', { percent: file.progress }), done: t('Uploaded'), failed: t('Failed') }[file.status] ?? '';
         },
 
         type(file) {
@@ -144,10 +146,10 @@ document.addEventListener('alpine:init', () => {
                 f.progress = 0;
             });
             this.retrying = true;
-            this.say(`Uploading ${failed.map((f) => f.name).join(', ')} again.`);
+            this.say(t('Uploading :name again.', { name: failed.map((f) => f.name).join(', ') }));
             // $wire.upload reports through callbacks, not the input's events.
-            const finish = () => this.settle('done', (names) => `${names} uploaded.`);
-            const error = () => this.settle('failed', (names) => `Upload failed: ${names}.`);
+            const finish = () => this.settle('done', (names) => t(':name uploaded.', { name: names }));
+            const error = () => this.settle('failed', (names) => t('Upload failed: :reason', { reason: names }));
             const progress = (event) => failed.forEach((f) => {
                 f.progress = Math.max(0, Math.min(100, Number(event?.detail?.progress ?? 0)));
             });
@@ -167,7 +169,7 @@ document.addEventListener('alpine:init', () => {
                 if (!multiple) this.$wire.set(model, null);
                 else if (removeAction) this.$wire.call(removeAction, index);
             }
-            this.say(`${file.name} removed.`);
+            this.say(t(':name removed.', { name: file.name }));
             // Focus: the next row's first action, else the previous, else the file input.
             this.$nextTick(() => {
                 const target = next?.isConnected ? next.querySelector('button:not([style*="display: none"])') : document.querySelector(`[wire\\:model="${model}"], [wire\\:model\\.live="${model}"]`);

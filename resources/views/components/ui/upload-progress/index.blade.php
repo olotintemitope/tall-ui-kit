@@ -39,13 +39,13 @@
 
         return ($i === 0 ? number_format($n) : rtrim(rtrim(number_format($n, 1), '0'), '.')).' '.$units[$i];
     };
-    $word = ['queued' => 'Waiting', 'uploading' => 'Uploading, '.$progress.'%', 'done' => 'Uploaded', 'failed' => 'Failed'][$status];
+    $word = ['queued' => __('Waiting'), 'uploading' => __('Uploading, :percent%', ['percent' => $progress]), 'done' => __('Uploaded'), 'failed' => __('Failed')][$status];
     $tag = $as === 'li' ? 'li' : 'div';
     $event = fn (string $action): string => "\$dispatch('ui-upload', { action: '{$action}', name: ".\TallUiKit\Support\Alpine::literal($name).' })';
     $buttons = array_filter([
-        in_array($status, ['queued', 'uploading'], true) ? ['cancel', 'Cancel', 'Cancel upload of '.$name, $cancelAction] : null,
-        $status === 'failed' ? ['retry', 'Retry', 'Retry upload of '.$name, $retryAction] : null,
-        in_array($status, ['done', 'failed'], true) ? ['remove', 'Remove', 'Remove '.$name, $removeAction] : null,
+        in_array($status, ['queued', 'uploading'], true) ? ['cancel', __('Cancel'), __('Cancel upload of :name', ['name' => $name]), $cancelAction] : null,
+        $status === 'failed' ? ['retry', __('Retry'), __('Retry upload of :name', ['name' => $name]), $retryAction] : null,
+        in_array($status, ['done', 'failed'], true) ? ['remove', __('Remove'), __('Remove :name', ['name' => $name]), $removeAction] : null,
     ]);
 @endphp
 
@@ -57,7 +57,7 @@
             <p @class(['type-meta', 'text-danger-text!' => $status === 'failed'])>@if ($bytes($size)){{ $bytes($size) }} · @endif{{ $word }}</p>
         </div>
         @if ($status !== 'done')
-            <x-ui.progress :label="'Upload of '.$name" :value="$status === 'queued' ? 0 : $progress" label-position="hidden" :tone="$status === 'failed' ? 'danger' : 'default'" :value-text="$word" />
+            <x-ui.progress :label="__('Upload of :name', ['name' => $name])" :value="$status === 'queued' ? 0 : $progress" label-position="hidden" :tone="$status === 'failed' ? 'danger' : 'default'" :value-text="$word" />
         @endif
         @if ($status === 'failed' && $error)
             <p class="type-caption text-danger-text! wrap-anywhere">{{ $error }}</p>

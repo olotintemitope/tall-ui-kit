@@ -43,8 +43,8 @@
         return ($i === 0 ? number_format($n) : rtrim(rtrim(number_format($n, 1), '0'), '.')).' '.$units[$i];
     };
     $text = $valueText ?? ($determinate ? match ($format) {
-        'count' => number_format((float) $value).' of '.number_format((float) $max),
-        'bytes' => $bytes((float) $value).' of '.$bytes((float) $max),
+        'count' => __(':count of :total', ['count' => number_format((float) $value), 'total' => number_format((float) $max)]),
+        'bytes' => __(':count of :total', ['count' => $bytes((float) $value), 'total' => $bytes((float) $max)]),
         default => $percent.'%',
     } : null);
     $ariaText = $valueText ?? ($determinate && $format !== 'percent' ? $text : null);
@@ -69,7 +69,7 @@
                 max="{{ $max }}"
                 @if ($determinate) value="{{ $value }}" @endif
                 @if ($ariaText) aria-valuetext="{{ $ariaText }}" @endif
-            >{{ $text ?? 'Working' }}</progress>
+            >{{ $text ?? __('Working') }}</progress>
             @if ($determinate)
                 @if ($bufferRatio !== null)
                     <span class="ui-progress-buffer" style="transform: scaleX({{ round($bufferRatio, 4) }})" aria-hidden="true" data-progress-buffer></span>

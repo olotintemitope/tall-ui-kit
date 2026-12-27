@@ -1,3 +1,4 @@
+import { t } from './text.js';
 import { storageKey } from './storage';
 
 /*
@@ -66,7 +67,7 @@ window.uiColorScheme = { get, set, resolved, allowed };
 const NAMES = { light: 'Light', dark: 'Dark', system: 'System' };
 
 document.addEventListener('alpine:init', () => {
-    window.Alpine.data('uiThemeToggle', ({ persist = 'local', announceLabel = 'Colour scheme' } = {}) => ({
+    window.Alpine.data('uiThemeToggle', ({ persist = 'local', announceLabel = t('Colour scheme') } = {}) => ({
         value: get(),
 
         init() {

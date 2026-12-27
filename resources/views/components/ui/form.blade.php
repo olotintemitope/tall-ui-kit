@@ -31,9 +31,9 @@
     @once
         <x-ui.confirm
             name="unsaved-changes"
-            title="Leave without saving?"
-            description="Your changes on this page will be lost."
-            confirm-label="Leave page"
+            :title="__('Leave without saving?')"
+            :description="__('Your changes on this page will be lost.')"
+            :confirm-label="__('Leave page')"
             variant="destructive"
         />
     @endonce

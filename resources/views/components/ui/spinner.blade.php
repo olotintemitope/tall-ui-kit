@@ -9,7 +9,7 @@
     aria-busy, x-ui.loading-inline's text) pass :announce="false" so it is not read twice.
     Props: size, label, tone (default | inverse), announce.
 --}}
-@props(['size' => 'default', 'label' => 'Loading', 'tone' => 'default', 'announce' => true])
+@props(['size' => 'default', 'label' => __('Loading'), 'tone' => 'default', 'announce' => true])
 
 @php
     $px = ['xs' => 12, 'sm' => 14, 'default' => 16, 'lg' => 20][$size] ?? 16;

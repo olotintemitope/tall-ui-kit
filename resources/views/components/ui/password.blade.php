@@ -35,7 +35,7 @@
                 x-on:click="shown = ! shown"
                 x-bind:aria-pressed="shown ? 'true' : 'false'"
                 aria-pressed="false"
-                aria-label="Show password"
+                aria-label="{{ __('Show password') }}"
                 data-password-toggle
             >
                 <x-ui.icon name="eye" class="size-4" x-show="! shown" />

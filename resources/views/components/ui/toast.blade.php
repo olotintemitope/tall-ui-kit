@@ -47,7 +47,7 @@
                 <button type="button" x-on:click="$store.toasts.run({{ $b }})" class="-ml-1 mt-1 inline-flex min-h-6 items-center rounded-sm px-1 font-body text-body-strong text-current underline underline-offset-3 hover:no-underline focus-ring" x-text="{{ $b }}.action.label" data-toast-action></button>
             </template>
         </div>
-        <button type="button" x-show="{{ $b }}.dismissible" x-on:click="$store.toasts.dismiss({{ $b }}.id)" x-bind:aria-label="'Dismiss: ' + {{ $b }}.title" class="flex size-6 shrink-0 items-center justify-center rounded-sm text-current hover:bg-ink/[0.06] focus-ring">
+        <button type="button" x-show="{{ $b }}.dismissible" x-on:click="$store.toasts.dismiss({{ $b }}.id)" x-bind:aria-label="$uiText('Dismiss: :title', { title: {{ $b }}.title })" class="flex size-6 shrink-0 items-center justify-center rounded-sm text-current hover:bg-ink/[0.06] focus-ring">
             <x-ui.icon name="x" class="size-3.5" />
         </button>
     </div>
@@ -70,7 +70,7 @@
             @endif
         </div>
         @if ($dismissible && $variant !== 'loading')
-            <button type="button" aria-label="Dismiss: {{ $title }}" class="flex size-6 shrink-0 items-center justify-center rounded-sm text-current hover:bg-ink/[0.06] focus-ring" x-data x-on:click="$uiRemoveClosest($el, '[data-toast]')">
+            <button type="button" aria-label="{{ __('Dismiss: :title', ['title' => $title]) }}" class="flex size-6 shrink-0 items-center justify-center rounded-sm text-current hover:bg-ink/[0.06] focus-ring" x-data x-on:click="$uiRemoveClosest($el, '[data-toast]')">
                 <x-ui.icon name="x" class="size-3.5" />
             </button>
         @endif

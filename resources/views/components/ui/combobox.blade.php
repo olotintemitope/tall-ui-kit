@@ -20,7 +20,7 @@
 --}}
 @props([
     'options' => [], 'value' => null, 'placeholder' => null, 'size' => 'default', 'width' => null, 'invalid' => null,
-    'label' => null, 'allowCustom' => false, 'empty' => 'No matches', 'native' => false,
+    'label' => null, 'allowCustom' => false, 'empty' => __('No matches'), 'native' => false,
 ])
 @aware(['name' => null, 'id' => null, 'hint' => null, 'error' => null, 'required' => false, 'width' => null])
 

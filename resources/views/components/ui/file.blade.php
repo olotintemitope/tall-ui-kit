@@ -54,7 +54,7 @@
         $hint = \TallUiKit\Support\Files::hint($attributes->get('accept') ?? ($variant === 'images' ? 'image/*' : null), $maxBytes, $maxFiles ? (int) $maxFiles : null, $totalBytes, (bool) $multiple);
     }
     if ($paste && $hint !== null) {
-        $hint = rtrim($hint).' You can also paste '.($multiple ? 'files' : 'a file').'.';
+        $hint = rtrim($hint).' '.__($multiple ? 'You can also paste files.' : 'You can also paste a file.');
     }
     $captureValue = $capture === true ? 'environment' : (in_array($capture, ['user', 'environment'], true) ? $capture : null);
 @endphp
@@ -101,10 +101,10 @@
             {{ $attributes->except(['class', 'id'])->class(['absolute inset-0 size-full cursor-pointer opacity-0 disabled:cursor-not-allowed']) }}
         />
         <p class="type-body text-ink! pointer-events-none">
-            <span class="font-medium underline underline-offset-2 decoration-line-strong">Choose {{ $multiple ? 'files' : 'a file' }}</span> or drag {{ $multiple ? 'them' : 'it' }} here
+            <span class="font-medium underline underline-offset-2 decoration-line-strong">{{ __($multiple ? 'Choose files' : 'Choose a file') }}</span> {{ __($multiple ? 'or drag them here' : 'or drag it here') }}
         </p>
-        <p id="{{ $areaHintId }}" class="type-caption pointer-events-none">{{ $hint ?? ($multiple ? 'Any number of files.' : 'One file.') }}</p>
-        <div x-show="progress !== null" x-cloak class="mt-2 h-1 w-full overflow-hidden rounded-full bg-surface-muted" role="progressbar" aria-label="Upload progress" x-bind:aria-valuenow="progress" aria-valuemin="0" aria-valuemax="100">
+        <p id="{{ $areaHintId }}" class="type-caption pointer-events-none">{{ $hint ?? ($multiple ? __('Any number of files.') : __('One file.')) }}</p>
+        <div x-show="progress !== null" x-cloak class="mt-2 h-1 w-full overflow-hidden rounded-full bg-surface-muted" role="progressbar" aria-label="{{ __('Upload progress') }}" x-bind:aria-valuenow="progress" aria-valuemin="0" aria-valuemax="100">
             <div class="h-full origin-left bg-secondary transition-transform duration-150 motion-reduce:transition-none" x-bind:style="$uiScaleX(progress)"></div>
         </div>
     </div>
@@ -112,13 +112,13 @@
     @isset($files)
         {{ $files }}
     @elseif ($variant === 'images')
-        <ul x-show="files.length" x-cloak class="mt-3 grid grid-cols-3 gap-3 sm:grid-cols-4" aria-label="Chosen images" data-file-previews>
+        <ul x-show="files.length" x-cloak class="mt-3 grid grid-cols-3 gap-3 sm:grid-cols-4" aria-label="{{ __('Chosen images') }}" data-file-previews>
             <template x-for="(file, index) in files" :key="file.key">
                 <li class="flex min-w-0 flex-col gap-1">
                     <div class="relative aspect-square overflow-hidden rounded-lg border border-line bg-surface-subtle">
                         <img x-show="file.url" x-bind:src="file.url" x-bind:alt="file.name" class="size-full object-cover" decoding="async" />
                         <x-ui.icon name="file" class="absolute inset-0 m-auto size-6 text-ink-muted" x-show="! file.url" />
-                        <button type="button" class="absolute right-1 top-1 flex size-6 items-center justify-center rounded-md border border-control bg-surface text-ink focus-ring hover:bg-surface-subtle" x-on:click="remove(index)" x-bind:aria-label="'Remove ' + file.name" data-file-remove>
+                        <button type="button" class="absolute right-1 top-1 flex size-6 items-center justify-center rounded-md border border-control bg-surface text-ink focus-ring hover:bg-surface-subtle" x-on:click="remove(index)" x-bind:aria-label="$uiText('Remove :name', { name: file.name })" data-file-remove>
                             <x-ui.icon name="x" class="size-3.5" />
                         </button>
                     </div>
@@ -127,7 +127,7 @@
             </template>
         </ul>
     @else
-        <ul x-show="files.length" x-cloak class="mt-2 divide-y divide-line rounded-md border border-line" aria-label="Chosen files">
+        <ul x-show="files.length" x-cloak class="mt-2 divide-y divide-line rounded-md border border-line" aria-label="{{ __('Chosen files') }}">
             <template x-for="file in files" :key="file.name">
                 <li class="flex items-center gap-2 px-3 min-h-9 py-1.5">
                     <x-ui.icon name="file" class="size-4 text-ink-muted" />

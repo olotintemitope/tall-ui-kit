@@ -24,14 +24,18 @@
  * (date-core.js), Down or Alt+Down opens the popup.
  */
 
-import * as D from './date-core';
+import { t } from './text.js';
+import * as D from './date-core.js';
 
 const live = new Set();
 const svg = (path) => `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${path}</svg>`;
 const ICONS = { prev: svg('<path d="m15 18-6-6 6-6"/>'), next: svg('<path d="m9 18 6-6-6-6"/>'), down: svg('<path d="m6 9 6 6 6-6"/>') };
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const NOUN = { date: 'date', datetime: 'date and time', time: 'time', month: 'month', week: 'week', range: 'dates' };
-const EXAMPLE = { date: '15 Nov 2026', datetime: '15 Nov 2026, 18:00', time: '18:00', month: 'Nov 2026', week: '2026-W47', range: '1 Nov 2026 – 15 Nov 2026' };
+const EXAMPLE = {
+    date: () => D.formatDate('2026-11-15'), datetime: () => D.formatDateTime('2026-11-15T18:00'), time: () => '18:00', month: () => `${D.shortMonth(10)} 2026`, week: () => '2026-W47',
+    range: () => `${D.formatDate('2026-11-01')} – ${D.formatDate('2026-11-15')}`,
+};
 let uid = 0;
 
 function weekStartFor(config) {
@@ -235,12 +239,12 @@ document.addEventListener('alpine:init', () => {
             }
             const parsed = D.parse(this.mode, raw, D.today(), { defaultTime: config.defaultTime || '09:00' });
             if (!parsed) {
-                this.setInvalid(true, `Enter a ${NOUN[this.mode]} like ${EXAMPLE[this.mode]}.`);
+                this.setInvalid(true, t('Enter a :what like :example.', { what: t(NOUN[this.mode]), example: EXAMPLE[this.mode]() }));
 
                 return false;
             }
             if (!this.allowed(parsed)) {
-                this.setInvalid(true, this.inBounds(parsed) ? `That ${NOUN[this.mode]} cannot be chosen.` : this.boundsMessage());
+                this.setInvalid(true, this.inBounds(parsed) ? t('That :what cannot be chosen.', { what: t(NOUN[this.mode]) }) : this.boundsMessage());
 
                 return false;
             }
@@ -260,11 +264,11 @@ document.addEventListener('alpine:init', () => {
         boundsMessage() {
             const min = D.format(this.mode === 'range' ? 'date' : this.mode, this.mode === 'datetime' ? config.min : this.dayOr(config.min), { hours: config.hours });
             const max = D.format(this.mode === 'range' ? 'date' : this.mode, this.mode === 'datetime' ? config.max : this.dayOr(config.max), { hours: config.hours });
-            if (min && max) return `Choose a ${NOUN[this.mode]} from ${min} to ${max}.`;
-            if (min) return `Choose a ${NOUN[this.mode]} on or after ${min}.`;
-            if (max) return `Choose a ${NOUN[this.mode]} on or before ${max}.`;
+            if (min && max) return t('Choose a :what from :min to :max.', { what: t(NOUN[this.mode]), min, max });
+            if (min) return t('Choose a :what on or after :min.', { what: t(NOUN[this.mode]), min });
+            if (max) return t('Choose a :what on or before :max.', { what: t(NOUN[this.mode]), max });
 
-            return `That ${NOUN[this.mode]} cannot be chosen.`;
+            return t('That :what cannot be chosen.', { what: t(NOUN[this.mode]) });
         },
 
         dayOr(value) {
@@ -452,17 +456,17 @@ document.addEventListener('alpine:init', () => {
             const popup = this.$refs.popup;
             const parts = [];
             if (mode === 'range' && config.presets?.length) {
-                parts.push(`<div class="ui-cal-presets" role="group" aria-label="Presets">${config.presets.map((p, i) => `<button type="button" class="ui-cal-preset focus-ring" data-preset="${i}" aria-pressed="false">${esc(p.label)}</button>`).join('')}</div>`);
+                parts.push(`<div class="ui-cal-presets" role="group" aria-label="${esc(t('Presets'))}">${config.presets.map((p, i) => `<button type="button" class="ui-cal-preset focus-ring" data-preset="${i}" aria-pressed="false">${esc(p.label)}</button>`).join('')}</div>`);
             }
             if (mode !== 'time') {
                 const unit = mode === 'month' ? 'year' : 'month';
                 parts.push(`<div class="ui-cal-days"><div class="ui-cal-head">
-                    <button type="button" class="ui-cal-icon focus-ring" data-nav="-1" aria-label="Previous ${unit}">${ICONS.prev}</button>
+                    <button type="button" class="ui-cal-icon focus-ring" data-nav="-1" aria-label="${esc(t(unit === 'year' ? 'Previous year' : 'Previous month'))}">${ICONS.prev}</button>
                     <div class="ui-cal-jumps">
-                        ${mode === 'month' ? '' : `<button type="button" class="ui-cal-jump focus-ring" data-jump="month" aria-haspopup="listbox" aria-expanded="false" aria-controls="${this.id('list')}"><span data-label></span><span class="sr-only">, month</span>${ICONS.down}</button>`}
-                        <button type="button" class="ui-cal-jump focus-ring" data-jump="year" aria-haspopup="listbox" aria-expanded="false" aria-controls="${this.id('list')}"><span data-label></span><span class="sr-only">, year</span>${ICONS.down}</button>
+                        ${mode === 'month' ? '' : `<button type="button" class="ui-cal-jump focus-ring" data-jump="month" aria-haspopup="listbox" aria-expanded="false" aria-controls="${this.id('list')}"><span data-label></span><span class="sr-only">, ${esc(t('Month'))}</span>${ICONS.down}</button>`}
+                        <button type="button" class="ui-cal-jump focus-ring" data-jump="year" aria-haspopup="listbox" aria-expanded="false" aria-controls="${this.id('list')}"><span data-label></span><span class="sr-only">, ${esc(t('Year'))}</span>${ICONS.down}</button>
                     </div>
-                    <button type="button" class="ui-cal-icon focus-ring" data-nav="1" aria-label="Next ${unit}">${ICONS.next}</button>
+                    <button type="button" class="ui-cal-icon focus-ring" data-nav="1" aria-label="${esc(t(unit === 'year' ? 'Next year' : 'Next month'))}">${ICONS.next}</button>
                 </div>
                 <h2 id="${this.id('heading')}" class="sr-only" aria-live="polite" data-heading></h2>
                 <table role="grid" class="ui-cal-grid" aria-labelledby="${this.id('heading')}" data-mode="${mode}" data-grid></table>
@@ -471,13 +475,13 @@ document.addEventListener('alpine:init', () => {
             if (mode === 'time' || mode === 'datetime') {
                 const twelve = +config.hours === 12;
                 parts.push(`<div class="ui-time" data-time>
-                    <div role="listbox" tabindex="0" aria-label="Hour" class="ui-time-col focus-ring" data-col="hour"></div>
-                    <div role="listbox" tabindex="0" aria-label="Minute" class="ui-time-col focus-ring" data-col="minute"></div>
-                    ${twelve ? '<div role="listbox" tabindex="0" aria-label="am or pm" class="ui-time-col focus-ring" data-col="meridiem"></div>' : ''}
+                    <div role="listbox" tabindex="0" aria-label="${esc(t('Hour'))}" class="ui-time-col focus-ring" data-col="hour"></div>
+                    <div role="listbox" tabindex="0" aria-label="${esc(t('Minute'))}" class="ui-time-col focus-ring" data-col="minute"></div>
+                    ${twelve ? `<div role="listbox" tabindex="0" aria-label="${esc(t('am or pm'))}" class="ui-time-col focus-ring" data-col="meridiem"></div>` : ''}
                 </div>`);
             }
-            const today = mode === 'time' ? 'Now' : ({ month: 'This month', week: 'This week' }[mode] ?? 'Today');
-            const done = mode === 'datetime' || mode === 'time' ? '<button type="button" class="ui-cal-link focus-ring" data-done>Done</button>' : '';
+            const today = esc(mode === 'time' ? t('Now') : ({ month: t('This month'), week: t('This week') }[mode] ?? t('Today')));
+            const done = mode === 'datetime' || mode === 'time' ? `<button type="button" class="ui-cal-link focus-ring" data-done>${esc(t('Done'))}</button>` : '';
             parts.push(`<div class="ui-cal-foot"><button type="button" class="ui-cal-link focus-ring" data-today>${today}</button>${done}</div>`);
             popup.innerHTML = `<div class="ui-cal-body${mode === 'datetime' ? ' ui-cal-split' : ''}${mode === 'time' ? ' ui-cal-time' : ''}">${parts.join('')}</div>`;
         },
@@ -500,10 +504,10 @@ document.addEventListener('alpine:init', () => {
             const y = this.view.getUTCFullYear();
             const m = this.view.getUTCMonth();
             const month = popup.querySelector('[data-jump="month"] [data-label]');
-            if (month) month.textContent = D.MONTHS[m];
+            if (month) month.textContent = t(D.MONTHS[m]);
             popup.querySelector('[data-jump="year"] [data-label]').textContent = String(y);
             const heading = popup.querySelector('[data-heading]');
-            const text = this.mode === 'month' ? String(y) : `${D.MONTHS[m]} ${y}`;
+            const text = this.mode === 'month' ? String(y) : `${t(D.MONTHS[m])} ${y}`;
             if (heading.textContent !== text) heading.textContent = text;
             // Previous and next stay focusable at the limits (focus never drops to the page): aria-disabled only.
             const step = this.mode === 'month' ? 12 : 1;
@@ -532,10 +536,11 @@ document.addEventListener('alpine:init', () => {
 
         weekdayHead(withWeek) {
             const cells = [];
-            if (withWeek) cells.push('<th scope="col" abbr="Week" class="ui-cal-wk">Wk</th>');
+            if (withWeek) cells.push(`<th scope="col" abbr="${esc(t('Week'))}" class="ui-cal-wk">${esc(t('Wk'))}</th>`);
             for (let i = 0; i < 7; i++) {
-                const name = D.DAYS[(this.weekStart + i) % 7];
-                cells.push(`<th scope="col" abbr="${name}">${name.slice(0, 2)}</th>`);
+                const day = (this.weekStart + i) % 7;
+                const name = esc(t(D.DAYS[day]));
+                cells.push(`<th scope="col" abbr="${name}">${esc(D.shortDay(day))}</th>`);
             }
 
             return `<thead><tr>${cells.join('')}</tr></thead>`;
@@ -576,7 +581,7 @@ document.addEventListener('alpine:init', () => {
                         continue;
                     }
                     const id = D.iso(day);
-                    const label = `${D.DAYS[day.getUTCDay()]} ${day.getUTCDate()} ${D.MONTHS[month]} ${day.getUTCFullYear()}`;
+                    const label = esc(`${t(D.DAYS[day.getUTCDay()])} ${day.getUTCDate()} ${t(D.MONTHS[month])} ${day.getUTCFullYear()}`);
                     body += `<td data-iso="${id}" tabindex="${id === focusIso ? 0 : -1}" aria-selected="${id === selectedDay}"${this.dayAllowed(id) ? '' : ' aria-disabled="true"'}${id === todayIso ? ' aria-current="date"' : ''} aria-label="${label}">${day.getUTCDate()}</td>`;
                 }
                 body += '</tr>';
@@ -750,7 +755,7 @@ document.addEventListener('alpine:init', () => {
                     this.hover = day;
                     this.focus = D.fromIso(day);
                     this.markRange();
-                    this.say(`Start ${D.formatDate(day)}. Choose the end date.`);
+                    this.say(t('Start :date. Choose the end date.', { date: D.formatDate(day) }));
 
                     return;
                 }
@@ -1023,7 +1028,7 @@ document.addEventListener('alpine:init', () => {
                 D.MONTHS.forEach((name, m) => {
                     const key = `${D.pad(y, 4)}-${D.pad(m + 1)}`;
                     const off = (lo && key < lo) || (hi && key > hi);
-                    html += `<div role="option" id="${this.id(`m${m}`)}" data-value="${m}" aria-selected="${m === this.view.getUTCMonth()}"${off ? ' aria-disabled="true"' : ''}>${name}</div>`;
+                    html += `<div role="option" id="${this.id(`m${m}`)}" data-value="${m}" aria-selected="${m === this.view.getUTCMonth()}"${off ? ' aria-disabled="true"' : ''}>${esc(t(name))}</div>`;
                 });
             } else {
                 const lo = +(String(config.min ?? '').slice(0, 4)) || Math.min(y, nowYear - 100);
@@ -1031,7 +1036,7 @@ document.addEventListener('alpine:init', () => {
                 for (let year = lo; year <= hi; year++) html += `<div role="option" id="${this.id(`y${year}`)}" data-value="${year}" aria-selected="${year === y}">${year}</div>`;
             }
             list.innerHTML = html;
-            list.setAttribute('aria-label', kind === 'month' ? 'Month' : 'Year');
+            list.setAttribute('aria-label', kind === 'month' ? t('Month') : t('Year'));
             list.hidden = false;
             list.style.left = `${button.offsetLeft}px`;
             list.style.top = `${button.offsetTop + button.offsetHeight + 4}px`;

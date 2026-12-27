@@ -19,16 +19,16 @@
 @endphp
 
 <div {{ $attributes->whereDoesntStartWith('data-')->class(['inline-block']) }} data-lightbox>
-    <button type="button" {{ $attributes->whereStartsWith('data-') }} class="block overflow-hidden rounded-lg border border-line bg-surface-muted hover:border-control-hover focus-ring" style="width: {{ (int) $size }}px; height: {{ (int) $size }}px" x-on:click="$dispatch('open-dialog', @uiJs($name))" aria-label="View {{ $alt }}" data-lightbox-thumb>
+    <button type="button" {{ $attributes->whereStartsWith('data-') }} class="block overflow-hidden rounded-lg border border-line bg-surface-muted hover:border-control-hover focus-ring" style="width: {{ (int) $size }}px; height: {{ (int) $size }}px" x-on:click="$dispatch('open-dialog', @uiJs($name))" aria-label="{{ __('View :name', ['name' => $alt]) }}" data-lightbox-thumb>
         <img src="{{ $thumb ?? $src }}" alt="" width="{{ (int) $size }}" height="{{ (int) $size }}" loading="lazy" decoding="async" class="size-full object-cover">
     </button>
     <x-ui.dialog :name="$name" :title="$title ?? $alt" :description="$description" size="xl" data-image-lightbox>
         <x-ui.figure :src="$src" :alt="$alt" :aspect="$aspect" fit="contain" :width="$width" :height="$height" class="mx-auto w-full" :style="'max-width: min(100%, calc(55vh * '.round($ratio, 4).'))'" />
         <x-slot:footer>
             @if ($full)
-                <x-ui.button variant="outline" size="sm" :href="$full" target="_blank" rel="noopener">Open full size<span class="sr-only"> (opens in new tab)</span></x-ui.button>
+                <x-ui.button variant="outline" size="sm" :href="$full" target="_blank" rel="noopener">{{ __('Open full size') }}<span class="sr-only"> (opens in new tab)</span></x-ui.button>
             @endif
-            <x-ui.button size="sm" x-on:click="close()" autofocus>Close</x-ui.button>
+            <x-ui.button size="sm" x-on:click="close()" autofocus>{{ __('Close') }}</x-ui.button>
         </x-slot:footer>
     </x-ui.dialog>
 </div>

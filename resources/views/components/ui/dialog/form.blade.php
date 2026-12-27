@@ -9,7 +9,7 @@
     cancelLabel (Cancel), submitVariant (default). Slot: the fields. Bind fields with
     wire:model; reset them on `dialog-discarded` if needed.
 --}}
-@props(['name', 'title', 'description' => null, 'size' => 'md', 'action' => null, 'submitLabel' => 'Save changes', 'cancelLabel' => 'Cancel', 'submitVariant' => 'default'])
+@props(['name', 'title', 'description' => null, 'size' => 'md', 'action' => null, 'submitLabel' => __('Save changes'), 'cancelLabel' => __('Cancel'), 'submitVariant' => 'default'])
 
 @php $formId = 'dialog-'.$name.'-form'; @endphp
 
@@ -26,12 +26,12 @@
     <x-slot:after>
         <dialog x-ref="discard" wire:ignore.self role="alertdialog" aria-labelledby="dialog-{{ $name }}-discard-title" aria-describedby="dialog-{{ $name }}-discard-description" x-on:cancel.prevent="keepEditing()" class="ui-dialog mx-auto mt-[16vh] h-fit w-[calc(100%-2rem)] max-w-[400px] rounded-lg border border-panel-border bg-popover p-0 shadow-dialog" data-dialog-discard>
             <div class="px-5 pt-5 pb-4">
-                <h2 id="dialog-{{ $name }}-discard-title" class="type-heading">Discard changes?</h2>
-                <p id="dialog-{{ $name }}-discard-description" class="type-body mt-1.5">Your edits in "{{ $title }}" will be lost.</p>
+                <h2 id="dialog-{{ $name }}-discard-title" class="type-heading">{{ __('Discard changes?') }}</h2>
+                <p id="dialog-{{ $name }}-discard-description" class="type-body mt-1.5">{{ __('Your edits in ":title" will be lost.', ['title' => $title]) }}</p>
             </div>
             <div class="flex justify-end gap-2 border-t border-line px-5 py-3" data-dialog-footer>
-                <x-ui.button variant="outline" size="sm" x-on:click="keepEditing()" data-dialog-cancel>Keep editing</x-ui.button>
-                <x-ui.button variant="destructive" size="sm" x-on:click="discard()">Discard</x-ui.button>
+                <x-ui.button variant="outline" size="sm" x-on:click="keepEditing()" data-dialog-cancel>{{ __('Keep editing') }}</x-ui.button>
+                <x-ui.button variant="destructive" size="sm" x-on:click="discard()">{{ __('Discard') }}</x-ui.button>
             </div>
         </dialog>
     </x-slot:after>

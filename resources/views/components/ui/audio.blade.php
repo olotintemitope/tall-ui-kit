@@ -35,7 +35,7 @@
     <button
         type="button"
         class="relative flex size-8 shrink-0 items-center justify-center rounded-md border border-control bg-surface text-ink transition-colors duration-100 focus-ring state-hover:bg-surface-subtle state-active:bg-surface-muted aria-pressed:bg-surface-muted aria-disabled:cursor-not-allowed aria-disabled:border-dashed aria-disabled:bg-surface-subtle aria-disabled:text-ink-muted"
-        aria-label="Play {{ $title }}"
+        aria-label="{{ __('Play :name', ['name' => $title]) }}"
         aria-pressed="false"
         x-bind:aria-pressed="playing ? 'true' : 'false'"
         x-bind:aria-busy="loading ? 'true' : null"
@@ -60,7 +60,7 @@
             </p>
             <p class="type-numeric shrink-0 text-ink-muted" aria-hidden="true"><span x-text="elapsed">0:00</span> / <span x-text="total">{{ $total }}</span></p>
         </div>
-        <p x-show="failed" x-cloak class="type-caption text-danger-text!" role="status">Preview unavailable.</p>
+        <p x-show="failed" x-cloak class="type-caption text-danger-text!" role="status">{{ __('Preview unavailable.') }}</p>
         <div x-show="! failed" class="relative -my-1 h-6" data-audio-seek-track>
             <div class="pointer-events-none absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 rounded-sm bg-control" aria-hidden="true"></div>
             <div class="pointer-events-none absolute left-0 top-1/2 h-1 -translate-y-1/2 rounded-sm bg-secondary" aria-hidden="true" x-bind:style="playedWidth()" style="width: 0"></div>
@@ -77,7 +77,7 @@
                 x-on:keydown.right.prevent="nudge(5)"
                 x-on:keydown.left.prevent="nudge(-5)"
                 x-on:keydown.space.prevent="toggle()"
-                aria-label="Seek {{ $title }}"
+                aria-label="{{ __('Seek :name', ['name' => $title]) }}"
                 x-bind:aria-valuetext="seekText"
                 aria-valuetext="0:00 of {{ $total }}"
                 data-ui="range"
@@ -89,7 +89,7 @@
     <button
         type="button"
         class="flex size-8 shrink-0 items-center justify-center rounded-md text-ink-muted transition-colors duration-100 focus-ring state-hover:bg-surface-subtle state-hover:text-ink aria-pressed:bg-surface-muted aria-pressed:text-ink"
-        aria-label="Mute {{ $title }}"
+        aria-label="{{ __('Mute :name', ['name' => $title]) }}"
         aria-pressed="false"
         x-bind:aria-pressed="muted ? 'true' : 'false'"
         x-on:click="mute()"

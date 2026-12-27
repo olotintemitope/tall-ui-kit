@@ -34,14 +34,14 @@
         $html .= match (true) {
             $p === '...' => '<span class="'.$cell.' text-ink-muted" aria-hidden="true">&hellip;</span>',
             $p == $current => '<span class="'.$cell.' bg-surface-muted font-medium text-ink" aria-current="page">'.$p.'</span>',
-            default => '<button type="button" wire:click="gotoPage('.$p.')" data-page="'.$p.'" class="'.$cell.' '.$on.'" aria-label="Page '.$p.'" data-fk="page-'.$p.'">'.$p.'</button>',
+            default => '<button type="button" wire:click="gotoPage('.$p.')" data-page="'.$p.'" class="'.$cell.' '.$on.'" aria-label="'.e(__('Page :number', ['number' => $p])).'" data-fk="page-'.$p.'">'.$p.'</button>',
         };
     }
 @endphp
 @if ($hasPrev || $hasNext)
-<nav aria-label="Pagination" class="flex min-w-0 flex-wrap items-center gap-0.5" data-dt-pager>
-<button type="button" @if ($hasPrev) wire:click="gotoPage({{ $current - 1 }})" data-page="{{ $current - 1 }}" @else aria-disabled="true" @endif class="{{ $nav }} {{ $hasPrev ? $on : $off }}" aria-label="Previous page" data-fk="page-prev" wire:key="{{ $name }}-page-prev"><svg class="size-4" aria-hidden="true"><use href="#dt-i-left"/></svg><span class="hidden sm:inline">Previous</span></button>
+<nav aria-label="{{ __('Pagination') }}" class="flex min-w-0 flex-wrap items-center gap-0.5" data-dt-pager>
+<button type="button" @if ($hasPrev) wire:click="gotoPage({{ $current - 1 }})" data-page="{{ $current - 1 }}" @else aria-disabled="true" @endif class="{{ $nav }} {{ $hasPrev ? $on : $off }}" aria-label="{{ __('Previous page') }}" data-fk="page-prev" wire:key="{{ $name }}-page-prev"><svg class="size-4" aria-hidden="true"><use href="#dt-i-left"/></svg><span class="hidden sm:inline">{{ __('Previous') }}</span></button>
 @if ($pages !== [])<span class="hidden flex-wrap items-center gap-0.5 sm:flex">{!! $html !!}</span>@endif
-<button type="button" @if ($hasNext) wire:click="gotoPage({{ $current + 1 }})" data-page="{{ $current + 1 }}" @else aria-disabled="true" @endif class="{{ $nav }} {{ $hasNext ? $on : $off }}" aria-label="Next page" data-fk="page-next" wire:key="{{ $name }}-page-next"><span class="hidden sm:inline">Next</span><svg class="size-4" aria-hidden="true"><use href="#dt-i-right"/></svg></button>
+<button type="button" @if ($hasNext) wire:click="gotoPage({{ $current + 1 }})" data-page="{{ $current + 1 }}" @else aria-disabled="true" @endif class="{{ $nav }} {{ $hasNext ? $on : $off }}" aria-label="{{ __('Next page') }}" data-fk="page-next" wire:key="{{ $name }}-page-next"><span class="hidden sm:inline">{{ __('Next') }}</span><svg class="size-4" aria-hidden="true"><use href="#dt-i-right"/></svg></button>
 </nav>
 @endif

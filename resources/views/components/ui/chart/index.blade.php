@@ -60,7 +60,7 @@
     'currency' => 'NGN',
     'stacked' => false,
     'yFormat' => 'number',
-    'empty' => 'No data in this period.',
+    'empty' => __('No data in this period.'),
     'title' => null,
     'period' => null,
     'label' => null,
@@ -81,9 +81,9 @@
     'high' => null,
     'optimum' => null,
     'target' => null,
-    'targetLabel' => 'Target',
+    'targetLabel' => __('Target'),
     'rows' => [],
-    'rowHeader' => 'Name',
+    'rowHeader' => __('Name'),
     'scale' => 'all',
 ])
 
@@ -111,7 +111,7 @@
         $points = array_values(array_map(fn ($v): int|float => is_numeric($v) ? $v + 0 : 0, $s['points'] ?? $s['data'] ?? []));
 
         return [
-            'label' => (string) ($s['name'] ?? $s['label'] ?? 'Series '.($i + 1)),
+            'label' => (string) ($s['name'] ?? $s['label'] ?? __('Series :number', ['number' => $i + 1])),
             'data' => $points,
             'color' => $tokenOf($s['token'] ?? $s['color'] ?? null),
             'dashed' => $type === 'line' && $i === 2,
@@ -141,25 +141,25 @@
     $deltaText = null;
     if ($total !== null && $previous !== null) {
         if ((float) $previous === 0.0) {
-            $deltaText = $total > 0 ? 'new vs prior period' : 'no change vs prior period';
+            $deltaText = $total > 0 ? __('new vs prior period') : __('no change vs prior period');
         } else {
             $pct = ($total - $previous) / abs($previous) * 100;
             $abs = abs($pct);
-            $deltaText = round($pct, 1) == 0 ? 'no change vs prior period' : ($pct > 0 ? 'up ' : 'down ').number_format($abs, $abs < 10 ? 1 : 0).'% vs prior period';
+            $deltaText = round($pct, 1) == 0 ? __('no change vs prior period') : __($pct > 0 ? 'up :percent% vs prior period' : 'down :percent% vs prior period', ['percent' => number_format($abs, $abs < 10 ? 1 : 0)]);
         }
     }
 
     $summaryParts = fn (string $amount): string => collect([
-        $label ?? $title ?? 'Chart',
+        $label ?? $title ?? __('Chart'),
         $period ? \Illuminate\Support\Str::lcfirst($period) : null,
-        $total !== null ? ($amount === '' ? 'total hidden' : $amount.' total') : null,
+        $total !== null ? ($amount === '' ? __('total hidden') : __(':amount total', ['amount' => $amount])) : null,
         $deltaText,
     ])->filter()->implode(', ').($isEmpty ? '. '.$empty : '');
     $ariaLabel = $summaryParts($total !== null ? $fmt($total) : 'x');
     $maskedLabel = $money ? $summaryParts('') : null;
 
     $swatch = fn (string $token): string => 'var(--color-'.$token.')';
-    $isoDay = fn ($l): string => preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $l) ? \Illuminate\Support\Carbon::parse($l)->format('j M Y') : (string) $l;
+    $isoDay = fn ($l): string => preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $l) ? \Illuminate\Support\Carbon::parse($l)->translatedFormat('j M Y') : (string) $l;
     $plotted = in_array($type, ['line', 'bar', 'stacked-bar'], true);
     $showLegend = $legend && $normalised->count() > 1 && $plotted;
     $hasHeader = $title !== null || isset($actions) || $toggle;
@@ -169,7 +169,7 @@
 @endphp
 
 @if ($type === 'sparkline')
-    <x-ui.chart.sparkline :points="$normalised->first()['data'] ?? []" :label="$label ?? $title ?? 'Trend'" {{ $attributes }} />
+    <x-ui.chart.sparkline :points="$normalised->first()['data'] ?? []" :label="$label ?? $title ?? __('Trend')" {{ $attributes }} />
 @else
 <div
     @if ($plotted && ! $loading && ! $error) x-data="{{ $alpine }}" @else x-data="{ view: 'chart' }" @endif
@@ -190,9 +190,9 @@
                 <div class="flex shrink-0 items-center gap-2">
                     {{ $actions ?? '' }}
                     @if ($toggle && ! $loading && ! $error)
-                        <x-ui.segmented size="sm" :label="($title ?? 'Chart').' view'" x-model="view" :options="[
-                            'chart' => ['label' => 'Chart', 'icon' => 'chart-line', 'iconOnly' => true],
-                            'table' => ['label' => 'Table', 'icon' => 'table', 'iconOnly' => true],
+                        <x-ui.segmented size="sm" :label="__(':title view', ['title' => $title ?? __('Chart')])" x-model="view" :options="[
+                            'chart' => ['label' => __('Chart'), 'icon' => 'chart-line', 'iconOnly' => true],
+                            'table' => ['label' => __('Table'), 'icon' => 'table', 'iconOnly' => true],
                         ]" data-chart-toggle />
                     @endif
                 </div>
@@ -204,7 +204,7 @@
         <x-ui.alert tone="danger" @class(['mt-2' => $hasHeader])>{{ $error }}</x-ui.alert>
     @elseif ($loading)
         <div role="status" @class(['mt-1' => $hasHeader])>
-            <span class="sr-only">Loading {{ $title ?? 'chart' }}</span>
+            <span class="sr-only">{{ __('Loading :what', ['what' => $title ?? __('chart')]) }}</span>
             @if ($hasSummary)
                 <x-ui.skeleton.line role="figure" width="w-28" />
             @endif
@@ -338,11 +338,11 @@
                 @if ($type === 'donut' || $type === 'pie')
                     <x-ui.chart.donut :segments="$parts" :variant="$type" :label="$ariaLabel" :centre="$centre" :caption="$caption" :empty="$empty" :format="$yFormat === 'percent' ? 'percent' : 'number'" />
                 @elseif ($type === 'gauge')
-                    <x-ui.chart.gauge :value="$values[0] ?? 0" :max="$max" :low="$low" :high="$high" :optimum="$optimum" :target="$target" :target-label="$targetLabel" :label="$label ?? $title ?? 'Gauge'" :caption="$caption" />
+                    <x-ui.chart.gauge :value="$values[0] ?? 0" :max="$max" :low="$low" :high="$high" :optimum="$optimum" :target="$target" :target-label="$targetLabel" :label="$label ?? $title ?? __('Gauge')" :caption="$caption" />
                 @elseif ($type === 'heatmap')
-                    <x-ui.chart.heatmap :rows="$rows" :labels="$labels" :label="$label ?? $title ?? 'Heatmap'" :row-header="$rowHeader" :scale="$scale" :format="$yFormat" :empty="$empty" />
+                    <x-ui.chart.heatmap :rows="$rows" :labels="$labels" :label="$label ?? $title ?? __('Heatmap')" :row-header="$rowHeader" :scale="$scale" :format="$yFormat" :empty="$empty" />
                 @else
-                    <x-ui.chart.funnel :steps="$parts" :label="$label ?? $title ?? 'Funnel'" :format="$yFormat === 'compact' ? 'compact' : 'number'" :empty="$empty" />
+                    <x-ui.chart.funnel :steps="$parts" :label="$label ?? $title ?? __('Funnel')" :format="$yFormat === 'compact' ? 'compact' : 'number'" :empty="$empty" />
                 @endif
             </div>
         @else
@@ -392,12 +392,12 @@
             data-chart-table
         >
             <table class="w-full border-collapse text-left">
-                <caption class="sr-only">{{ ($title ?? $label ?? 'Chart').' data' }}</caption>
+                <caption class="sr-only">{{ __(':title data', ['title' => $title ?? $label ?? __('Chart')]) }}</caption>
                 <thead>
                     <tr class="border-b border-line bg-panel-footer">
-                        <x-ui.table.th>{{ $type === 'bar-horizontal' || $shaped ? 'Name' : 'Date' }}</x-ui.table.th>
+                        <x-ui.table.th>{{ $type === 'bar-horizontal' || $shaped ? __('Name') : __('Date') }}</x-ui.table.th>
                         @foreach ($normalised as $s)
-                            <x-ui.table.th numeric>{{ ($type === 'bar-horizontal' || $shaped) && $normalised->count() === 1 ? 'Value' : $s['label'] }}</x-ui.table.th>
+                            <x-ui.table.th numeric>{{ ($type === 'bar-horizontal' || $shaped) && $normalised->count() === 1 ? __('Value') : $s['label'] }}</x-ui.table.th>
                         @endforeach
                     </tr>
                 </thead>

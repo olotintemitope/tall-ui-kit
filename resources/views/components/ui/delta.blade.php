@@ -12,13 +12,13 @@
     $percent = null;
     if ((float) $previous === 0.0) {
         $direction = $current > 0 ? 1 : 0;
-        $text = $current > 0 ? 'New' : 'No change';
+        $text = $current > 0 ? __('New') : __('No change');
     } else {
         $pct = ($current - $previous) / abs($previous) * 100;
         $direction = $pct <=> 0;
         $abs = abs($pct);
         $percent = $direction === 0 ? null : ($direction > 0 ? '+' : "\u{2212}").number_format($abs, $abs < 10 ? 1 : 0).'%';
-        $text = $percent ?? 'No change';
+        $text = $percent ?? __('No change');
     }
     $tone = match (true) {
         $direction === 0 => 'text-ink-muted',

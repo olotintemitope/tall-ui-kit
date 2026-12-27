@@ -15,13 +15,13 @@
     Props: label (Colour scheme), size (default | sm), iconOnly (false: icon and word;
     true: icons with the word as each segment's accessible name, for tight headers).
 --}}
-@props(['label' => 'Colour scheme', 'size' => 'default', 'iconOnly' => false])
+@props(['label' => __('Colour scheme'), 'size' => 'default', 'iconOnly' => false])
 
 @php
     $all = [
-        'light' => ['label' => 'Light', 'icon' => 'sun'],
-        'dark' => ['label' => 'Dark', 'icon' => 'moon'],
-        'system' => ['label' => 'System', 'icon' => 'monitor'],
+        'light' => ['label' => __('Light'), 'icon' => 'sun'],
+        'dark' => ['label' => __('Dark'), 'icon' => 'moon'],
+        'system' => ['label' => __('System'), 'icon' => 'monitor'],
     ];
     $schemes = \TallUiKit\Support\ColorScheme\ColorScheme::schemes();
     $initial = \TallUiKit\Support\ColorScheme\ColorScheme::default();

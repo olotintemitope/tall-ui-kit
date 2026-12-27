@@ -4,7 +4,7 @@
     blocks for its `loading` state. Props: height (default 160 | sm 120), title (true
     keeps the header and summary rows), label.
 --}}
-@props(['height' => 'default', 'title' => true, 'label' => 'Loading chart'])
+@props(['height' => 'default', 'title' => true, 'label' => __('Loading chart')])
 
 <div {{ $attributes }} role="status" data-skeleton="chart">
     <span class="sr-only">{{ $label }}</span>

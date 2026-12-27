@@ -88,7 +88,7 @@
     }
     $chosenLabels = $flat->filter(fn ($o) => in_array($o['value'], $chosen, true))->pluck('label');
     $label = $multiple
-        ? ($chosenLabels->implode(', ') ?: ($placeholder ?? 'None selected'))
+        ? ($chosenLabels->implode(', ') ?: ($placeholder ?? __('None selected')))
         : ($chosenLabels->first() ?? $placeholder ?? '');
 
     $auto = ! $multiple && $width === 'auto';
@@ -136,7 +136,7 @@
         'border-danger focus:ring-2 focus:ring-danger/20' => $isInvalid,
         'border-control enabled:hover:border-control-hover focus:border-focus focus:ring-2 focus:ring-primary/20 aria-expanded:border-focus' => ! $isInvalid,
     ]) }} x-ref="trigger" x-bind:aria-expanded="open ? 'true' : 'false'" x-bind:aria-activedescendant="activeId" x-on:click="toggle()" x-on:keydown="key($event)" x-on:keyup.space.prevent x-on:blur="blurred($event)">
-        <span class="min-w-0 flex-1 wrap-anywhere" data-select-label @if ($multiple) data-none="{{ $placeholder ?? 'None selected' }}" @endif x-text="text">{{ $label }}</span>
+        <span class="min-w-0 flex-1 wrap-anywhere" data-select-label @if ($multiple) data-none="{{ $placeholder ?? __('None selected') }}" @endif x-text="text">{{ $label }}</span>
         <x-ui.icon name="chevron-down" class="pointer-events-none absolute right-2.5 top-1/2 size-4 -translate-y-1/2 text-ink-muted group-data-[loading]/select:hidden" />
         {{-- Loading (Livewire marks the component data-loading while its request runs): a 12px ring replaces the chevron. --}}
         <span class="pointer-events-none absolute right-3 top-[calc(50%-6px)] hidden size-3 animate-spin rounded-full border border-ink-muted/30 border-t-ink motion-reduce:animate-pulse group-data-[loading]/select:block" aria-hidden="true"></span>

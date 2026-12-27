@@ -20,6 +20,7 @@
  * While a modal dialog is open the toaster moves into it (resources/js/toaster-layer.js).
  */
 
+import { t } from './text.js';
 import './toaster-layer';
 
 const DEFAULT_DURATION = 4000;
@@ -177,7 +178,7 @@ function createStore() {
         },
 
         /* A loading toast that resolves to success or error with the promise. */
-        promise(promise, { loading = 'Working', success = 'Done.', error = 'Something went wrong.' } = {}) {
+        promise(promise, { loading = t('Working'), success = t('Done.'), error = t('Something went wrong.') } = {}) {
             const id = this.push({ variant: 'loading', title: loading });
             Promise.resolve(promise).then(
                 (value) => this.push({ id, variant: 'success', ...(typeof success === 'function' ? success(value) : { title: success }) }),

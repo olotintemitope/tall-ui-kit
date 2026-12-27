@@ -11,7 +11,7 @@
     (first | cancel), unavailableReason (the id of the text that says why the confirm
     button is unavailable, linked with aria-describedby while it is). Slot: extra body content (x-ui.confirm.destructive and .reason use it).
 --}}
-@props(['name', 'title', 'description' => null, 'confirmLabel' => 'Confirm', 'action' => null, 'params' => [], 'variant' => 'default', 'initialFocus' => null, 'canConfirm' => 'true', 'unavailableReason' => null])
+@props(['name', 'title', 'description' => null, 'confirmLabel' => __('Confirm'), 'action' => null, 'params' => [], 'variant' => 'default', 'initialFocus' => null, 'canConfirm' => 'true', 'unavailableReason' => null])
 
 @php
     $run = $action
@@ -38,7 +38,7 @@
     @endif
 
     <x-slot:footer>
-        <x-ui.button variant="outline" size="sm" x-on:click="close()" x-bind:aria-disabled="busy ? 'true' : null" data-dialog-cancel>Cancel</x-ui.button>
+        <x-ui.button variant="outline" size="sm" x-on:click="close()" x-bind:aria-disabled="busy ? 'true' : null" data-dialog-cancel>{{ __('Cancel') }}</x-ui.button>
         <x-ui.dialog.action :variant="$destructive ? 'destructive' : 'default'" x-bind:aria-disabled="busy || ! ({{ $canConfirm }}) ? 'true' : null" :x-bind:aria-describedby="$unavailableReason ? '! ('.$canConfirm.') ? '.\TallUiKit\Support\Alpine::literal($unavailableReason).' : null' : null" x-on:click="{{ $run }}" data-confirm-action>{{ $confirmLabel }}</x-ui.dialog.action>
     </x-slot:footer>
 </x-ui.dialog.base>

@@ -13,9 +13,9 @@
 --}}
 @props([
     'steps' => [],
-    'label' => 'Funnel',
+    'label' => __('Funnel'),
     'format' => 'number',
-    'empty' => 'Nothing to show.',
+    'empty' => __('Nothing to show.'),
     'highlight' => true,
 ])
 
@@ -23,7 +23,7 @@
     use TallUiKit\Support\Format;
 
     $rows = collect($steps)->values()->map(fn (array $s, int $i): array => [
-        'label' => (string) ($s['label'] ?? $s['name'] ?? 'Step '.($i + 1)),
+        'label' => (string) ($s['label'] ?? $s['name'] ?? __('Step :number', ['number' => $i + 1])),
         'value' => max(0, is_numeric($s['value'] ?? null) ? $s['value'] + 0 : 0),
     ]);
     $first = (float) ($rows->first()['value'] ?? 0);

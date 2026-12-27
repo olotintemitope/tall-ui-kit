@@ -3,7 +3,7 @@
     of 20px, a meta line of 18px, a value) on 1px `line` rules, 59px per row.
     Props: rows (5), label, flush (no outer border, for rows inside a card or section).
 --}}
-@props(['rows' => 5, 'label' => 'Loading', 'flush' => false])
+@props(['rows' => 5, 'label' => __('Loading'), 'flush' => false])
 
 <div {{ $attributes->class(['rounded-lg border border-line px-4' => ! $flush]) }} role="status" data-skeleton="list">
     <span class="sr-only">{{ $label }}</span>

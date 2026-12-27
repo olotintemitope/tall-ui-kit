@@ -4,6 +4,8 @@
  * x-modelable value, so wire:model / x-model on the component bind the array.
  */
 
+import { t } from './text.js';
+
 const norm = (text, caseSensitive) => (caseSensitive ? text : text.toLocaleLowerCase());
 
 document.addEventListener('alpine:init', () => {
@@ -74,11 +76,11 @@ document.addEventListener('alpine:init', () => {
         reason(text, pending = []) {
             const all = [...this.tags, ...pending];
             if (text === '') return 'empty';
-            if (o.max !== null && all.length >= o.max) return `You can add up to ${o.max} tags.`;
-            if (o.maxLength && [...text].length > o.maxLength) return `Tags can be up to ${o.maxLength} characters.`;
-            if (this.regex && !this.regex.test(text)) return o.patternMessage ?? `"${text}" is not in the expected format.`;
-            if (all.some((t) => norm(t, o.caseSensitive) === norm(text, o.caseSensitive))) return `"${text}" is already added.`;
-            if (!o.allowCustom && !(o.suggestions ?? []).some((s) => norm(s.value, o.caseSensitive) === norm(text, o.caseSensitive))) return `Choose "${text}" from the list.`;
+            if (o.max !== null && all.length >= o.max) return t('You can add up to :count tags.', { count: o.max });
+            if (o.maxLength && [...text].length > o.maxLength) return t('Tags can be up to :count characters.', { count: o.maxLength });
+            if (this.regex && !this.regex.test(text)) return o.patternMessage ?? t('":text" is not in the expected format.', { text });
+            if (all.some((t) => norm(t, o.caseSensitive) === norm(text, o.caseSensitive))) return t('":text" is already added.', { text });
+            if (!o.allowCustom && !(o.suggestions ?? []).some((s) => norm(s.value, o.caseSensitive) === norm(text, o.caseSensitive))) return t('Choose ":text" from the list.', { text });
 
             return null;
         },
@@ -95,7 +97,7 @@ document.addEventListener('alpine:init', () => {
             this.tags = [...this.tags, text];
             this.query = '';
             this.active = -1;
-            this.say(`Added ${text}.`);
+            this.say(t('Added :name.', { name: text }));
             this.changed();
 
             return true;
@@ -115,8 +117,8 @@ document.addEventListener('alpine:init', () => {
                 this.changed();
             }
             const words = [];
-            if (added.length) words.push(`Added ${added.length} ${added.length === 1 ? 'tag' : 'tags'}.`);
-            if (skipped.length) words.push(`${skipped.length} skipped: ${skipped[0]}`);
+            if (added.length) words.push((added.length === 1 ? t('Added 1 tag.') : t('Added :count tags.', { count: added.length })));
+            if (skipped.length) words.push(t(':count skipped: :reason', { count: skipped.length, reason: skipped[0] }));
             this.say(words.join(' '), skipped.length > 0);
         },
 
@@ -124,7 +126,7 @@ document.addEventListener('alpine:init', () => {
             const tag = this.tags[index];
             if (tag === undefined) return;
             this.tags = this.tags.filter((_, i) => i !== index);
-            this.say(`Removed ${tag}.`);
+            this.say(t('Removed :name.', { name: tag }));
             this.changed();
             if (!fromButton) return;
             // Focus: the previous tag, else the next, else the input. Never <body>.

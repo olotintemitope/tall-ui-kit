@@ -8,7 +8,12 @@
  * and every bound (min, max) compares as a string, as ISO strings sort.
  */
 
+import { t } from './text.js';
+
 export const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+/* May is written the same whole and short, so the short names have keys of their own. */
+export const shortMonth = (i) => t(`short:${MONTHS[i]}`, {}).replace(/^short:(\w{3}).*$/, '$1');
+export const shortDay = (i) => t(`short:${DAYS[i]}`, {}).replace(/^short:(\w{2}).*$/, '$1');
 export const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const DAY = 86400000;
 
@@ -120,10 +125,17 @@ export function localeWeekStart(locale) {
 
 /* ---------- Display ---------- */
 
+/* 15 Nov, from an ISO day. */
+export const dayMonth = (value) => {
+    const date = fromIso(value);
+
+    return date ? `${date.getUTCDate()} ${shortMonth(date.getUTCMonth())}` : '';
+};
+
 export const formatDate = (value) => {
     const date = fromIso(value);
 
-    return date ? `${date.getUTCDate()} ${MONTHS[date.getUTCMonth()].slice(0, 3)} ${date.getUTCFullYear()}` : '';
+    return date ? `${date.getUTCDate()} ${shortMonth(date.getUTCMonth())} ${date.getUTCFullYear()}` : '';
 };
 
 export function formatTime(value, hours = 24) {
@@ -138,13 +150,13 @@ export function formatTime(value, hours = 24) {
 export function formatMonth(value) {
     const m = /^(\d{4})-(\d{2})$/.exec(String(value ?? ''));
 
-    return m && +m[2] >= 1 && +m[2] <= 12 ? `${MONTHS[+m[2] - 1]} ${+m[1]}` : '';
+    return m && +m[2] >= 1 && +m[2] <= 12 ? `${t(MONTHS[+m[2] - 1])} ${+m[1]}` : '';
 }
 
 export function formatWeek(value) {
     const week = fromWeek(value);
 
-    return week ? `Week ${week.week}, ${week.year}` : '';
+    return week ? t('Week :week, :year', { week: week.week, year: week.year }) : '';
 }
 
 export function formatDateTime(value, hours = 24) {
@@ -189,7 +201,10 @@ export function monthIndex(word) {
     if (w.length < 3) return -1;
     if (w === 'sept') return 8;
 
-    return MONTHS.findIndex((name) => name.toLowerCase().startsWith(w));
+    const english = MONTHS.findIndex((name) => name.toLowerCase().startsWith(w));
+
+    // the month as the page writes it, whole or short, or in English
+    return english > -1 ? english : MONTHS.findIndex((name, i) => t(name).toLowerCase().startsWith(w) || shortMonth(i).toLowerCase().replace(/\.$/, '') === w);
 }
 
 /*
@@ -215,12 +230,12 @@ export function parseDate(text, ref = today()) {
     if ((m = /^(\d{1,2})[-/. ](\d{1,2})$/.exec(s))) return out(make(ref.getUTCFullYear(), +m[2] - 1, +m[1]));
     if ((m = /^(\d{4})(\d{2})(\d{2})$/.exec(s)) && make(+m[1], +m[2] - 1, +m[3])) return out(make(+m[1], +m[2] - 1, +m[3]));
     if ((m = /^(\d{2})(\d{2})(\d{4})$/.exec(s))) return out(make(+m[3], +m[2] - 1, +m[1]));
-    if ((m = /^(\d{1,2})[-/. ]([a-z]+\.?)(?:[-/. ](\d{2}|\d{4}))?$/.exec(s))) {
+    if ((m = /^(\d{1,2})[-/. ](\p{L}[\p{L}\p{M}'’]*\.?)(?:[-/. ](\d{2}|\d{4}))?$/u.exec(s))) {
         const month = monthIndex(m[2]);
 
         return month < 0 ? null : out(make(fullYear(m[3], ref), month, +m[1]));
     }
-    if ((m = /^([a-z]+\.?) (\d{1,2})(?: (\d{2}|\d{4}))?$/.exec(s))) {
+    if ((m = /^(\p{L}[\p{L}\p{M}'’]*\.?) (\d{1,2})(?: (\d{2}|\d{4}))?$/u.exec(s))) {
         const month = monthIndex(m[1]);
 
         return month < 0 ? null : out(make(fullYear(m[3], ref), month, +m[2]));
@@ -253,7 +268,7 @@ export function parseMonth(text, ref = today()) {
     let m;
     if ((m = /^(\d{4})[-/. ](\d{1,2})$/.exec(s))) return +m[2] >= 1 && +m[2] <= 12 ? `${m[1]}-${pad(+m[2])}` : null;
     if ((m = /^(\d{1,2})[-/. ](\d{4})$/.exec(s))) return +m[1] >= 1 && +m[1] <= 12 ? `${m[2]}-${pad(+m[1])}` : null;
-    if ((m = /^([a-z]+\.?)(?:[-/. ](\d{2}|\d{4}))?$/.exec(s))) {
+    if ((m = /^(\p{L}[\p{L}\p{M}'’]*\.?)(?:[-/. ](\d{2}|\d{4}))?$/u.exec(s))) {
         const month = monthIndex(m[1]);
 
         return month < 0 ? null : `${pad(fullYear(m[2], ref), 4)}-${pad(month + 1)}`;

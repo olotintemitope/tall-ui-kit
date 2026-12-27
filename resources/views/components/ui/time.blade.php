@@ -18,12 +18,12 @@
     <span {{ $attributes->class(['text-ink-muted']) }}>&ndash;</span>
 @else
     @php
-        $full = $at->format('j M Y, H:i');
+        $full = $at->translatedFormat('j M Y, H:i');
         $label = match (true) {
             $format !== null => $at->format($format),
             $mode === 'relative' => \TallUiKit\Support\Format::relative($at, $now ? \Illuminate\Support\Carbon::parse($now)->setTimezone($tz) : null),
             $withTime => $full,
-            default => $at->format('j M Y'),
+            default => $at->translatedFormat('j M Y'),
         };
     @endphp
     <time datetime="{{ $at->toIso8601String() }}" @if ($mode === 'relative' || $format !== null) title="{{ $full }}" @endif {{ $attributes }}>{{ $label }}</time>

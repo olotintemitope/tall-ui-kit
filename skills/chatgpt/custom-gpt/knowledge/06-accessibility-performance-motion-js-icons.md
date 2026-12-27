@@ -170,6 +170,15 @@ So in the kit's views every Alpine expression is one call or one simple expressi
 - DOM changes go through a magic: `$uiIndeterminate($el, on)`, `$uiDescribedBy($el, id)`, `$uiRemoveClosest($el, 'li')`.
 
 `composer csp` (`node scripts/csp-check.mjs`) checks every expression in the views with the parser copied out of Livewire's `livewire.csp.js`; `CspSafeAlpineTest` also renders every docs example and checks the HTML. Apps can run the script on their own rendered pages: `node vendor/olotintemitope/tall-ui-kit/scripts/csp-check.mjs page.html` (set `LIVEWIRE_CSP` to the app's `vendor/livewire/livewire/dist/livewire.csp.js`).
+
+## Languages
+
+The kit's own words ("Search", "Rows per page", "Choose a file") are English sentences used as translation keys, so an English page shows them as they are. The kit ships `lang/{es,fr,ha,ig,pcm,yo}.json`; the page follows `app()->getLocale()` with nothing to publish. To change a word, or add a language, put the English sentence in the app's own `lang/{locale}.json`: the app's line wins.
+
+- In views and classes: `__('Remove :name', ['name' => $name])`. Whole sentences with slots, never pieces joined together, because word order differs. A count uses `trans_choice('{1} :count file|[2,*] :count files', $n, ['count' => $n])`.
+- In scripts: `import { t } from './text.js'` and `t('Remove :name', { name })`. In an Alpine attribute: `$uiText('Remove :name', { name: name })`. `x-ui.head` prints the translations scripts need (`window.uiKitText`) when the page is not in English. Which sentences: `resources/lang-scripts.json`.
+- Months and days come from Carbon in the page's language. A date field shows the same date from PHP and from the script, and reads a month typed in the page's language or in English. Numbers and exported files keep one format in every language.
+- After adding or changing a sentence, run `KIT_WRITE_SENTENCES=/tmp/sentences.json vendor/bin/pest --filter="scripts show"` to refresh the script list, then add the sentence to every file in `lang/`. `TranslationsTest` fails while one is missing, a slot is lost, or English is written straight into a view.
 # UI kit: icons and copy to clipboard
 
 Companion to [the components index](components.md). Gallery: the workbench gallery, section "Copy to clipboard"

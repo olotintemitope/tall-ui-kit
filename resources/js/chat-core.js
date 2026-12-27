@@ -10,6 +10,8 @@
  *   and your own sends are never announced.
  * - Images open the chat's one image dialog.
  */
+import { t } from './text.js';
+
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
     || document.documentElement.dataset.motionPreview === 'reduced';
 
@@ -58,10 +60,10 @@ export function mountChat(component, options) {
 
     const announce = (incoming) => {
         const latest = incoming[incoming.length - 1];
-        const who = latest.dataset.author || 'Someone';
+        const who = latest.dataset.author || t('Someone');
         const text = incoming.length === 1
             ? `${who}: ${preview(latest)}`
-            : `${incoming.length} new messages. Latest from ${who}: ${preview(latest)}`;
+            : t(':count new messages. Latest from :name: :text', { count: incoming.length, name: who, text: preview(latest) });
         component.announcement = '';
         requestAnimationFrame(() => { component.announcement = text; });
     };
@@ -110,7 +112,7 @@ export function mountChat(component, options) {
         }
         const image = event.target.closest?.('[data-chat-image]');
         if (!image || !root.contains(image)) return;
-        component.viewer = { src: image.dataset.src, alt: image.dataset.alt || 'Image' };
+        component.viewer = { src: image.dataset.src, alt: image.dataset.alt || t('Image') };
         image.dispatchEvent(new CustomEvent('open-dialog', { detail: options.image, bubbles: true }));
     };
 

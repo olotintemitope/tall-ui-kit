@@ -18,7 +18,7 @@
             <p class="flex flex-wrap items-center gap-x-2 gap-y-1">
                 <span class="type-body-strong wrap-anywhere">{{ $name }}</span>
                 @if ($verified)
-                    <x-ui.badge variant="info" size="sm">Verified</x-ui.badge>
+                    <x-ui.badge variant="info" size="sm">{{ __('Verified') }}</x-ui.badge>
                 @endif
             </p>
             @if ($meta)

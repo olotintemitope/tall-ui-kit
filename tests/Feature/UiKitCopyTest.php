@@ -37,7 +37,7 @@ it('renders a copy button with both icons stacked, every label reserved and a po
         ->toContain('data-copy-hint')
         ->toContain('x-show="failed"')
         ->toContain('x-anchor.bottom-start.offset.6.fixed')
-        ->toContain('Press <span x-text="shortcut">Ctrl+C</span> to copy')
+        ->toContain('x-text="$uiText(\'Press :shortcut to copy\', { shortcut: shortcut })">Press Ctrl+C to copy</span>')
         ->toContain("\$uiDescribedBy(\$el.previousElementSibling, failed ? \$id('copy-hint') : null)")
         // Status and the copied colour.
         ->toMatch('/<span class="sr-only" aria-live="polite" x-text="message" data-copy-status><\/span>/')
@@ -66,7 +66,7 @@ it('names an icon-only button and keeps its tooltip in step with the state', fun
     expect($html)->toContain('aria-label="Copy reference"')
         ->toContain('size-8')
         ->toContain('role="tooltip"')
-        ->toContain("x-text=\"copied ? &#039;Copied&#039; : (failed ? 'Press ' + shortcut + ' to copy' : &#039;Copy reference&#039;)\"")
+        ->toContain("x-text=\"copied ? &#039;Copied&#039; : (failed ? \$uiText('Press :shortcut to copy', { shortcut: shortcut }) : &#039;Copy reference&#039;)\"")
         ->not->toContain('data-copy-labels');
 });
 

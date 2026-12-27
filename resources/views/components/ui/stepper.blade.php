@@ -37,13 +37,13 @@
     'orientation' => 'horizontal',
     'clickable' => false,
     'action' => null,
-    'label' => 'Progress',
+    'label' => __('Progress'),
     'id' => null,
 ])
 
 @php
     $states = ['complete', 'current', 'upcoming', 'error'];
-    $words = ['complete' => 'Completed', 'current' => 'Current', 'upcoming' => 'Upcoming', 'error' => 'Error'];
+    $words = ['complete' => __('Completed'), 'current' => __('Current'), 'upcoming' => __('Upcoming'), 'error' => __('Error')];
     $current = $current === null ? null : (int) $current;
 
     $list = collect($steps)->values()->map(function ($step, int $i) use ($current, $states): array {
@@ -86,7 +86,7 @@
     @if ($needsEvent) x-data @endif
 >
 @if ($variant === 'inline')
-    <p class="type-meta sm:hidden" data-stepper-compact>Step {{ $at }} of {{ $total }}</p>
+    <p class="type-meta sm:hidden" data-stepper-compact>{{ __('Step :step of :total', ['step' => $at, 'total' => $total]) }}</p>
     <ol class="hidden flex-wrap items-center gap-x-2 gap-y-1 sm:flex" data-stepper-list>
         @foreach ($list as $s)
             <li class="flex items-center gap-2" data-step-state="{{ $s['state'] }}" @if ($s['state'] === 'current') aria-current="step" @endif>
@@ -94,7 +94,7 @@
                     <span class="text-ink-muted" aria-hidden="true">·</span>
                 @endif
                 @php
-                    $inner = '<span class="type-numeric">'.$s['n'].'</span> '.e($s['label']).($s['state'] === 'complete' ? ' <span class="text-success-text">Done</span>' : '').($s['state'] === 'error' ? ' <span class="text-danger-text">Error</span>' : '');
+                    $inner = '<span class="type-numeric">'.$s['n'].'</span> '.e($s['label']).($s['state'] === 'complete' ? ' <span class="text-success-text">'.e(__('Done')).'</span>' : '').($s['state'] === 'error' ? ' <span class="text-danger-text">'.e(__('Error')).'</span>' : '');
                 @endphp
                 @if ($canClick($s) && $s['href'])
                     <a href="{{ $s['href'] }}" class="rounded-sm type-meta text-ink-body hover:text-ink focus-ring">{!! $inner !!}</a>

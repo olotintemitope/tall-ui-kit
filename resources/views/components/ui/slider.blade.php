@@ -33,7 +33,7 @@
 @props([
     'label', 'min' => 0, 'max' => 100, 'step' => 1, 'pageStep' => null, 'dual' => false, 'value' => null,
     'format' => 'number', 'currency' => 'NGN', 'decimals' => null, 'unit' => null, 'bounds' => false,
-    'disabled' => false, 'hideLabel' => false, 'name' => null, 'minLabel' => 'Minimum', 'maxLabel' => 'Maximum', 'id' => null,
+    'disabled' => false, 'hideLabel' => false, 'name' => null, 'minLabel' => __('Minimum'), 'maxLabel' => __('Maximum'), 'id' => null,
 ])
 
 @php
@@ -64,7 +64,7 @@
     $id ??= 'slider-'.\Illuminate\Support\Str::slug($label).'-'.substr(md5(json_encode([$min, $max, $step, $dual])), 0, 4);
     $lower = $minLabel.' '.\Illuminate\Support\Str::lower($label);
     $upper = $maxLabel.' '.\Illuminate\Support\Str::lower($label);
-    $text = $dual ? $fmt($values[0]).' to '.$fmt($values[1]) : $fmt($values[0]);
+    $text = $dual ? __(':from to :to', ['from' => $fmt($values[0]), 'to' => $fmt($values[1])]) : $fmt($values[0]);
     $options = ['min' => $min, 'max' => $max, 'step' => $step, 'pageStep' => $pageStep, 'dual' => (bool) $dual, 'format' => $format, 'currency' => $currency, 'decimals' => $decimals, 'unit' => $unit];
 @endphp
 

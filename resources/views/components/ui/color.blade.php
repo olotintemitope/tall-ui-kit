@@ -7,7 +7,7 @@
     Props: value (#212322), size, width (sm), label (accessible name of the hex field
     outside x-ui.field), swatchLabel ("Pick a colour").
 --}}
-@props(['value' => '#212322', 'size' => 'default', 'width' => null, 'label' => null, 'swatchLabel' => 'Pick a colour', 'invalid' => null])
+@props(['value' => '#212322', 'size' => 'default', 'width' => null, 'label' => null, 'swatchLabel' => __('Pick a colour'), 'invalid' => null])
 @aware(['name' => null, 'id' => null, 'hint' => null, 'error' => null, 'width' => null])
 
 @php
@@ -52,5 +52,5 @@
         data-ui="input"
         class="min-w-0 flex-1 bg-transparent pr-3 font-mono text-meta text-ink uppercase outline-none disabled:cursor-not-allowed disabled:text-ink-muted"
     />
-    <span class="sr-only" aria-live="polite" x-text="invalid ? 'Not a colour: use # and six hex digits.' : ''"></span>
+    <span class="sr-only" aria-live="polite" x-text="invalid ? @uiJs(__('Not a colour: use # and six hex digits.')) : ''"></span>
 </div>

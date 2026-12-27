@@ -79,7 +79,7 @@
                     {{ $header ?? '' }}
                 </div>
                 @if ($closeButton)
-                    <button type="button" x-on:click="close()" x-bind:aria-disabled="busy ? 'true' : null" data-dialog-close class="-mr-2 -mt-1 flex size-8 shrink-0 items-center justify-center rounded-md text-ink-muted hover:bg-surface-subtle hover:text-ink aria-disabled:cursor-not-allowed focus-ring" aria-label="Close">
+                    <button type="button" x-on:click="close()" x-bind:aria-disabled="busy ? 'true' : null" data-dialog-close class="-mr-2 -mt-1 flex size-8 shrink-0 items-center justify-center rounded-md text-ink-muted hover:bg-surface-subtle hover:text-ink aria-disabled:cursor-not-allowed focus-ring" aria-label="{{ __('Close') }}">
                         <x-ui.icon name="x" class="size-4" />
                     </button>
                 @endif

@@ -1,3 +1,4 @@
+import { t } from './text.js';
 import { storageKey } from './storage';
 /*
  * Behaviour for the HTML5 form, interactive and media components and the form layouts
@@ -60,7 +61,7 @@ export function passwordStrength(value) {
 
     return {
         score,
-        label: ['Too short: use at least 8 characters.', 'Weak: add length or mix letters, numbers and symbols.', 'Fair: a few more characters make it strong.', 'Strong password.'][score],
+        label: [t('Too short: use at least 8 characters.'), t('Weak: add length or mix letters, numbers and symbols.'), t('Fair: a few more characters make it strong.'), t('Strong password.')][score],
     };
 }
 
@@ -283,7 +284,7 @@ document.addEventListener('alpine:init', () => {
         text(position) {
             const value = this.at(position);
             if (value === undefined || value === null) return '';
-            if (this.format === 'money' && Number(value) === 0) return 'Free';
+            if (this.format === 'money' && Number(value) === 0) return t('Free');
             let out = formatNumber(value, this);
             if (this.openEnded && position === this.lastIndex && this.format === 'number') out += '+';
 
@@ -303,7 +304,7 @@ document.addEventListener('alpine:init', () => {
         },
 
         get output() {
-            return this.dual ? `${this.text(this.lo)} to ${this.text(this.hi)}` : this.text(this.hi);
+            return this.dual ? t(':from to :to', { from: this.text(this.lo), to: this.text(this.hi) }) : this.text(this.hi);
         },
     }));
 
@@ -400,7 +401,7 @@ document.addEventListener('alpine:init', () => {
             const n = this.results.length;
             this.status = '';
             setTimeout(() => {
-                this.status = n === 0 ? 'No matches' : `${n} ${n === 1 ? 'option' : 'options'} available`;
+                this.status = n === 0 ? t('No matches') : (n === 1 ? t('1 option available') : t(':count options available', { count: n }));
             }, 120);
         },
 
@@ -697,7 +698,7 @@ document.addEventListener('alpine:init', () => {
         },
 
         get seekText() {
-            return `${this.elapsed} of ${this.total}`;
+            return t(':count of :total', { count: this.elapsed, total: this.total });
         },
     }));
 
@@ -786,7 +787,7 @@ document.addEventListener('alpine:init', () => {
         },
 
         init() {
-            this.message = `Step ${this.step} of ${this.total}: ${this.label}`;
+            this.message = t('Step :step of :total: :label', { step: this.step, total: this.total, label: this.label });
             if (flow && this.$wire) {
                 try {
                     const saved = window.sessionStorage.getItem(storageKey(`draft_${flow}`));
@@ -818,7 +819,7 @@ document.addEventListener('alpine:init', () => {
             if (!moved) return;
             this.message = '';
             setTimeout(() => {
-                this.message = `Step ${step} of ${total}: ${label}`;
+                this.message = t('Step :step of :total: :label', { step, total, label });
             }, 60);
         },
     }));
@@ -881,7 +882,7 @@ document.addEventListener('livewire:navigate', (event) => {
     pendingNavigation = event.detail?.url?.toString?.() ?? String(event.detail?.url ?? '');
     if (document.querySelector('[data-dialog-host="unsaved-changes"]')) {
         window.dispatchEvent(new CustomEvent('open-dialog', { detail: 'unsaved-changes' }));
-    } else if (window.confirm('Leave this page? Your changes are not saved.')) {
+    } else if (window.confirm(t('Leave this page? Your changes are not saved.'))) {
         leaveAnyway();
     } else {
         pendingNavigation = null;
@@ -914,7 +915,7 @@ function fitPlaceholder(input) {
     const style = getComputedStyle(input);
     placeholderCanvas.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
     const room = input.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - 2;
-    const choice = [input.dataset.placeholderFull, input.dataset.placeholderShort, 'Search'].find((text) => text && placeholderCanvas.measureText(text).width <= room) ?? 'Search';
+    const choice = [input.dataset.placeholderFull, input.dataset.placeholderShort, t('Search')].find((text) => text && placeholderCanvas.measureText(text).width <= room) ?? t('Search');
     if (input.placeholder !== choice) input.placeholder = choice;
 }
 

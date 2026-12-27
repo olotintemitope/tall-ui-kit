@@ -5,11 +5,11 @@
 --}}
 @props([
     'type' => 'line', 'series' => [], 'labels' => [], 'height' => 'default', 'money' => false, 'currency' => 'NGN',
-    'stacked' => false, 'yFormat' => 'number', 'empty' => 'No data in this period.', 'title' => null, 'period' => null,
+    'stacked' => false, 'yFormat' => 'number', 'empty' => __('No data in this period.'), 'title' => null, 'period' => null,
     'label' => null, 'total' => null, 'previous' => null, 'deltaPeriod' => null, 'upIsGood' => true, 'legend' => true,
     'toggle' => false, 'loading' => false, 'error' => null,
     'centre' => null, 'caption' => null, 'max' => 100, 'low' => null, 'high' => null, 'optimum' => null,
-    'target' => null, 'targetLabel' => 'Target', 'rows' => [], 'rowHeader' => 'Name', 'scale' => 'all',
+    'target' => null, 'targetLabel' => __('Target'), 'rows' => [], 'rowHeader' => __('Name'), 'scale' => 'all',
 ])
 
 <x-ui.card {{ $attributes->class(['p-4']) }} data-card-chart>

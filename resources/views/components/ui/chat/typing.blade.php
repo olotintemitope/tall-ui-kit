@@ -12,9 +12,9 @@
     $names = collect($names)->filter()->values();
     $label ??= match (true) {
         $names->isEmpty() => '',
-        $names->count() === 1 => $names[0].' is typing',
-        $names->count() === 2 => $names[0].' and '.$names[1].' are typing',
-        default => 'Several people are typing',
+        $names->count() === 1 => __(':name is typing', ['name' => $names[0]]),
+        $names->count() === 2 => __(':name and :other are typing', ['name' => $names[0], 'other' => $names[1]]),
+        default => __('Several people are typing'),
     };
 @endphp
 

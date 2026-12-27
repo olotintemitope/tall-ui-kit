@@ -285,21 +285,21 @@ final class Filter
      */
     public function tokens(mixed $value): array
     {
-        $date = fn (string $day): string => Carbon::parse($day)->format('j M Y');
+        $date = fn (string $day): string => Carbon::parse($day)->translatedFormat('j M Y');
         $number = fn (int|float $n): string => number_format($n, is_float($n) && floor($n) !== $n ? 2 : 0);
 
         return match ($this->type) {
             'multi', 'status' => array_map(fn (string $v): array => ['label' => "{$this->label}: {$this->optionLabel($v)}", 'value' => $v], $value),
             'select', 'boolean' => [['label' => "{$this->label}: {$this->optionLabel($value)}", 'value' => null]],
             'date-range' => [['label' => $this->label.': '.match (true) {
-                isset($value['from'], $value['to']) => $date($value['from']).' to '.$date($value['to']),
-                isset($value['from']) => 'from '.$date($value['from']),
-                default => 'until '.$date($value['to']),
+                isset($value['from'], $value['to']) => __(':from to :to', ['from' => $date($value['from']), 'to' => $date($value['to'])]),
+                isset($value['from']) => __('from :value', ['value' => $date($value['from'])]),
+                default => __('until :value', ['value' => $date($value['to'])]),
             }, 'value' => null]],
             'number-range' => [['label' => $this->label.': '.match (true) {
-                isset($value['min'], $value['max']) => $number($value['min']).' to '.$number($value['max']),
-                isset($value['min']) => 'at least '.$number($value['min']),
-                default => 'at most '.$number($value['max']),
+                isset($value['min'], $value['max']) => __(':from to :to', ['from' => $number($value['min']), 'to' => $number($value['max'])]),
+                isset($value['min']) => __('at least :value', ['value' => $number($value['min'])]),
+                default => __('at most :value', ['value' => $number($value['max'])]),
             }, 'value' => null]],
         };
     }

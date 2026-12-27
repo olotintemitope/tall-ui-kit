@@ -19,7 +19,7 @@
 --}}
 @props([
     'month' => null, 'events' => [], 'weekStart' => 1, 'max' => 3, 'more' => '+:count more',
-    'empty' => 'Nothing scheduled this month.', 'label' => null, 'headingLevel' => 3,
+    'empty' => __('Nothing scheduled this month.'), 'label' => null, 'headingLevel' => 3,
     'tz' => 'Africa/Lagos', 'now' => null,
 ])
 

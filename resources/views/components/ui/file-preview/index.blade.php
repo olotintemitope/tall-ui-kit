@@ -28,7 +28,7 @@
 
 @php
     $variant = in_array($variant, ['panel', 'dialog', 'sheet'], true) ? $variant : 'panel';
-    $title = (string) ($file['name'] ?? 'File');
+    $title = (string) ($file['name'] ?? __('File'));
 @endphp
 
 @if ($variant === 'dialog')
@@ -40,7 +40,7 @@
         <x-ui.file-preview.body :file="$file" :files="$files" :navigate-action="$navigateAction" :max-text="$maxText" :tz="$tz" :now="$now" :heading="false" />
     </x-ui.sheet>
 @else
-    <section aria-label="Preview of {{ $title }}" {{ $attributes->class(['min-w-0 rounded-lg border border-line bg-surface p-4']) }} data-file-preview-panel>
+    <section aria-label="{{ __('Preview of :name', ['name' => $title]) }}" {{ $attributes->class(['min-w-0 rounded-lg border border-line bg-surface p-4']) }} data-file-preview-panel>
         <x-ui.file-preview.body :file="$file" :files="$files" :navigate-action="$navigateAction" :max-text="$maxText" :tz="$tz" :now="$now" />
     </section>
 @endif

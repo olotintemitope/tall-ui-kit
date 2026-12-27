@@ -34,7 +34,7 @@
             </tr>
         @endfor
         {{-- One real row while loading, so the table always has a row (explicit roles for the stacked layout). The announcement is the table's live region outside the <table>: a status role inside a row is invalid ARIA. --}}
-        <tr class="sr-only" role="row" data-dt-loading-row><td colspan="{{ $colspan }}" role="cell">Loading {{ $table->noun }}</td></tr>
+        <tr class="sr-only" role="row" data-dt-loading-row><td colspan="{{ $colspan }}" role="cell">{{ __('Loading :what', ['what' => $table->noun]) }}</td></tr>
         @break
 
     @case('empty')
@@ -56,13 +56,13 @@
         <div class="mt-3 border-t border-line py-8" data-dt-no-results>
             <p class="type-body-strong">
                 @if ($table->term !== '')
-                    No results for &lsquo;{{ $table->term }}&rsquo;@if ($table->tokens !== []) with these filters @endif
+                    {{ __($table->tokens !== [] ? 'No results for ‘:term’ with these filters' : 'No results for ‘:term’', ['term' => $table->term]) }}
                 @else
                     No results for these filters
                 @endif
             </p>
             <x-ui.button variant="outline" size="sm" class="mt-3" wire:click="clearSearchAndFilters" x-on:click="setIntent({ kind: 'key', key: 'search' })" data-fk="clear-all">
-                Clear search and filters
+                {{ __('Clear search and filters') }}
             </x-ui.button>
         </div>
         @break
@@ -70,7 +70,7 @@
     @case('error')
         <x-ui.alert tone="danger" class="mt-3" data-dt-error>
             <span>{{ $table->error }}</span>
-            <x-ui.button variant="link" size="sm" class="h-auto px-0" wire:click="retryTable" data-fk="retry">Retry</x-ui.button>
+            <x-ui.button variant="link" size="sm" class="h-auto px-0" wire:click="retryTable" data-fk="retry">{{ __('Retry') }}</x-ui.button>
         </x-ui.alert>
         @break
 @endswitch

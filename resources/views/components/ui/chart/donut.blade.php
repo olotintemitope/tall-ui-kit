@@ -24,11 +24,11 @@
 @props([
     'segments' => [],
     'variant' => 'donut',
-    'label' => 'Breakdown',
+    'label' => __('Breakdown'),
     'centre' => null,
     'caption' => null,
     'size' => 'default',
-    'empty' => 'Nothing to show.',
+    'empty' => __('Nothing to show.'),
     'legend' => true,
     'format' => 'number',
 ])
@@ -42,7 +42,7 @@
     }
 
     $parts = collect($segments)->take(count($palette))->values()->map(fn (array $s, int $i): array => [
-        'label' => (string) ($s['label'] ?? $s['name'] ?? 'Part '.($i + 1)),
+        'label' => (string) ($s['label'] ?? $s['name'] ?? __('Part :number', ['number' => $i + 1])),
         'value' => max(0, is_numeric($s['value'] ?? null) ? $s['value'] + 0 : 0),
         'color' => preg_match('/^chart-[a-z0-9-]+$/', (string) ($s['color'] ?? $s['token'] ?? '')) ? ($s['color'] ?? $s['token']) : $palette[$i],
     ]);

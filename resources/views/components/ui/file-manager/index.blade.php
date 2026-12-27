@@ -62,12 +62,12 @@
     empty, id, tz, now.
 --}}
 @props([
-    'items' => [], 'breadcrumbs' => [], 'folder' => null, 'folders' => [], 'label' => 'Files', 'view' => 'grid', 'persist' => 'file-manager-view',
+    'items' => [], 'breadcrumbs' => [], 'folder' => null, 'folders' => [], 'label' => __('Files'), 'view' => 'grid', 'persist' => 'file-manager-view',
     'sort' => 'name', 'direction' => 'asc', 'total' => null,
     'openAction' => null, 'renameAction' => null, 'moveAction' => null, 'deleteAction' => null, 'createFolderAction' => null,
     'downloadAction' => null, 'sortAction' => null, 'loadMoreAction' => null, 'retryAction' => null,
     'upload' => null, 'uploadTarget' => 'uploadFolder', 'accept' => null,
-    'loading' => false, 'error' => null, 'empty' => 'This folder is empty.', 'id' => null, 'tz' => 'Africa/Lagos', 'now' => null,
+    'loading' => false, 'error' => null, 'empty' => __('This folder is empty.'), 'id' => null, 'tz' => 'Africa/Lagos', 'now' => null,
 ])
 
 @php
@@ -80,9 +80,9 @@
     $shown = $items->count();
     $total ??= $shown;
     $sorts = [
-        'name:asc' => 'Name, A to Z', 'name:desc' => 'Name, Z to A',
-        'modified:desc' => 'Newest first', 'modified:asc' => 'Oldest first',
-        'size:desc' => 'Largest first', 'size:asc' => 'Smallest first',
+        'name:asc' => __('Name, A to Z'), 'name:desc' => __('Name, Z to A'),
+        'modified:desc' => __('Newest first'), 'modified:asc' => __('Oldest first'),
+        'size:desc' => __('Largest first'), 'size:asc' => __('Smallest first'),
     ];
     $sortKey = $sort.':'.($direction === 'desc' ? 'desc' : 'asc');
     $crumbs = collect($breadcrumbs)->values();
@@ -115,11 +115,11 @@
     $html = '';
     foreach ($items as $i => $item) {
         $itemId = (string) ($item['id'] ?? $i);
-        $name = (string) ($item['name'] ?? 'Untitled');
+        $name = (string) ($item['name'] ?? __('Untitled'));
         $isFolder = ! empty($item['folder']);
-        $typeLabel = $isFolder ? 'Folder' : Files::typeLabel($name, $item['type'] ?? null);
+        $typeLabel = $isFolder ? __('Folder') : Files::typeLabel($name, $item['type'] ?? null);
         $metaText = $isFolder
-            ? (isset($item['count']) ? number_format((int) $item['count']).' '.((int) $item['count'] === 1 ? 'item' : 'items') : '')
+            ? (isset($item['count']) ? trans_choice('{1} :count item|[0,*] :count items', (int) $item['count'], ['count' => number_format((int) $item['count'])]) : '')
             : (string) Files::bytes($item['size'] ?? null);
         $at = ! empty($item['modified']) ? Carbon::parse($item['modified'])->setTimezone($tz) : null;
         // Compact: no ids, classes or icons per item (the check and the folder are drawn in CSS).
@@ -137,7 +137,7 @@
             .'<span class="ui-fm-name">'.e($name).'</span>'
             .'<span class="ui-fm-meta"><span class="ui-fm-kind"><span class="sr-only">, </span>'.e($typeLabel).'</span>'
             .($metaText !== '' ? '<span class="ui-fm-size"><span class="sr-only">, </span>'.e($metaText).'</span>' : '')
-            .($at ? '<span class="ui-fm-date"><span class="sr-only">, modified </span><time datetime="'.$at->format('Y-m-d').'">'.e($at->format('j M Y')).'</time></span>' : '')
+            .($at ? '<span class="ui-fm-date"><span class="sr-only">, '.e(__('modified')).' </span><time datetime="'.$at->format('Y-m-d').'">'.e($at->translatedFormat('j M Y')).'</time></span>' : '')
             .'</span></li>';
     }
 @endphp
@@ -155,7 +155,7 @@
     data-file-manager
 >
     <div class="flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-3 pb-3">
-        <nav aria-label="Folder path in {{ $label }}" class="min-w-0 flex-1" data-fm-crumbs>
+        <nav aria-label="{{ __('Folder path in :name', ['name' => $label]) }}" class="min-w-0 flex-1" data-fm-crumbs>
             <ol class="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 type-body">
                 @foreach ($crumbs as $i => $crumb)
                     <li class="flex min-w-0 items-center gap-1.5">
@@ -177,16 +177,16 @@
         <div class="flex flex-wrap items-center gap-2" data-fm-toolbar wire:key="{{ $chromeKey }}-top" wire:ignore @if ($chrome) data-fm-chrome="{{ $chromeKey }}" @endif>
             @if ($chrome)
             @if ($createFolderAction)
-                <x-ui.button variant="outline" size="sm" x-on:click="$dispatch('open-dialog', {{ \TallUiKit\Support\Alpine::literal($id.'-new') }})" data-fm-new-folder><x-ui.icon name="folder-plus" />New folder</x-ui.button>
+                <x-ui.button variant="outline" size="sm" x-on:click="$dispatch('open-dialog', {{ \TallUiKit\Support\Alpine::literal($id.'-new') }})" data-fm-new-folder><x-ui.icon name="folder-plus" />{{ __('New folder') }}</x-ui.button>
             @endif
             @if ($upload)
                 <input type="file" multiple class="sr-only" tabindex="-1" aria-hidden="true" wire:model="{{ $upload }}" @if ($accept) accept="{{ $accept }}" @endif x-ref="upload" x-on:click="fmPrepareUpload(null)" data-fm-upload-input>
-                <x-ui.button variant="outline" size="sm" x-on:click="$refs.upload.click()" data-fm-upload><x-ui.icon name="upload" />Upload</x-ui.button>
+                <x-ui.button variant="outline" size="sm" x-on:click="$refs.upload.click()" data-fm-upload><x-ui.icon name="upload" />{{ __('Upload') }}</x-ui.button>
             @endif
             @if ($sortAction)
                 <x-ui.dropdown align="right" width="min-w-[12rem]">
                     <x-slot:trigger>
-                        <x-ui.button variant="outline" size="sm" data-fm-sort><x-ui.icon name="arrow-up-down" /><span>Sort<span class="sr-only" x-text="', now ' + $uiPick({{ \TallUiKit\Support\Alpine::literal($sorts) }}, sort, '')"></span></span></x-ui.button>
+                        <x-ui.button variant="outline" size="sm" data-fm-sort><x-ui.icon name="arrow-up-down" /><span>{{ __('Sort') }}<span class="sr-only" x-text="$uiText(', now :name', { name: $uiPick({{ \TallUiKit\Support\Alpine::literal($sorts) }}, sort, '') })"></span></span></x-ui.button>
                     </x-slot:trigger>
                     @foreach ($sorts as $value => $text)
                         @php([$field, $dir] = explode(':', $value))
@@ -196,7 +196,7 @@
                     @endforeach
                 </x-ui.dropdown>
             @endif
-            <x-ui.segmented size="sm" label="View" x-model="view" :value="$view" :options="['grid' => ['label' => 'Grid', 'icon' => 'layout-grid', 'iconOnly' => true], 'list' => ['label' => 'List', 'icon' => 'list', 'iconOnly' => true]]" data-fm-view />
+            <x-ui.segmented size="sm" :label="__('View')" x-model="view" :value="$view" :options="['grid' => ['label' => __('Grid'), 'icon' => 'layout-grid', 'iconOnly' => true], 'list' => ['label' => __('List'), 'icon' => 'list', 'iconOnly' => true]]" data-fm-view />
             @endif
         </div>
     </div>
@@ -207,12 +207,12 @@
         <x-ui.alert variant="danger" data-fm-error>
             <span class="wrap-anywhere">{{ $error }}</span>
             @if ($retryAction)
-                <x-ui.button variant="link" size="sm" wire:click="{{ $retryAction }}" :loading="$retryAction">Try again</x-ui.button>
+                <x-ui.button variant="link" size="sm" wire:click="{{ $retryAction }}" :loading="$retryAction">{{ __('Try again') }}</x-ui.button>
             @endif
         </x-ui.alert>
     @elseif ($loading)
         <div role="status" class="ui-fm-skeleton" data-fm-skeleton>
-            <span class="sr-only">Loading {{ $here }}</span>
+            <span class="sr-only">{{ __('Loading :what', ['what' => $here]) }}</span>
             <div class="ui-fm-list" aria-hidden="true">
                 @for ($i = 0; $i < 4; $i++)
                     <div class="ui-fm-item"><span class="ui-fm-visual"><x-ui.skeleton class="size-6" /></span><span class="ui-fm-name"><x-ui.skeleton.line role="body" width="w-3/4" /></span><span class="ui-fm-meta"><x-ui.skeleton.line role="meta" width="w-1/3" /></span></div>
@@ -220,71 +220,71 @@
             </div>
         </div>
     @else
-        <x-ui.loading-overlay :target="collect([$openAction, $sortAction])->filter()->implode(',') ?: null" :label="'Loading '.$here" class="min-w-0">
+        <x-ui.loading-overlay :target="collect([$openAction, $sortAction])->filter()->implode(',') ?: null" :label="__('Loading :what', ['what' => $here])" class="min-w-0">
             <div class="ui-fm-drop" data-fm-drop>
                 @if ($shown === 0)
                     <p class="type-meta py-6" data-fm-empty>{{ $empty }}@if ($upload) Drop files here or use Upload.@endif</p>
                 @else
-                    <div class="ui-fm-head" aria-hidden="true"><span></span><span></span><span>Name</span><span class="ui-fm-meta"><span class="ui-fm-kind">Type</span><span class="ui-fm-size">Size</span><span class="ui-fm-date">Modified</span></span></div>
+                    <div class="ui-fm-head" aria-hidden="true"><span></span><span></span><span>{{ __('Name') }}</span><span class="ui-fm-meta"><span class="ui-fm-kind">{{ __('Type') }}</span><span class="ui-fm-size">{{ __('Size') }}</span><span class="ui-fm-date">{{ __('Modified') }}</span></span></div>
                     <ul role="listbox" aria-multiselectable="true" aria-label="{{ $here }}" aria-describedby="{{ $id }}-help" class="ui-fm-list" data-fm-list>{!! $html !!}</ul>
                 @endif
-                <p class="ui-fm-drop-hint type-body-strong" aria-hidden="true" data-fm-drop-hint>Drop to upload to <span x-text="dropName">{{ $here }}</span></p>
+                <p class="ui-fm-drop-hint type-body-strong" aria-hidden="true" data-fm-drop-hint><span x-text="$uiText('Drop to upload to :folder', { folder: dropName })">{{ __('Drop to upload to :folder', ['folder' => $here]) }}</span></p>
             </div>
         </x-ui.loading-overlay>
-        <p id="{{ $id }}-help" class="sr-only">Space selects, Enter opens, F2 renames, Delete deletes, Control A selects all.</p>
+        <p id="{{ $id }}-help" class="sr-only">{{ __('Space selects, Enter opens, F2 renames, Delete deletes, Control A selects all.') }}</p>
         @if ($loadMoreAction && $total > $shown)
-            <x-ui.load-more :shown="$shown" :total="$total" :action="$loadMoreAction" noun="items" />
+            <x-ui.load-more :shown="$shown" :total="$total" :action="$loadMoreAction" :noun="__('items')" />
         @elseif ($shown > 0)
-            <p class="type-meta py-3" data-fm-count>{{ number_format($total) }} {{ $total === 1 ? 'item' : 'items' }}</p>
+            <p class="type-meta py-3" data-fm-count>{{ trans_choice('{1} :count item|[0,*] :count items', $total, ['count' => number_format($total)]) }}</p>
         @endif
     @endif
 
     <div class="min-w-0" wire:key="{{ $chromeKey }}-bottom" wire:ignore @if ($chrome) data-fm-chrome="{{ $chromeKey }}" @endif>
     @if ($chrome)
     @if ($upload)
-        <x-ui.upload-progress.list :for="$upload" multiple label="Uploads" class="mt-2" />
+        <x-ui.upload-progress.list :for="$upload" multiple :label="__('Uploads')" class="mt-2" />
     @endif
 
     <div x-show="count > 0" x-cloak class="sticky bottom-0 z-20 mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-line bg-surface py-2.5 shadow-bar" data-fm-bulk-bar>
         <p class="type-body flex flex-wrap items-center gap-x-2">
-            <span class="type-body-strong tabular-nums" x-text="count + ' selected'"></span>
+            <span class="type-body-strong tabular-nums" x-text="$uiText(':count selected', { count: count })"></span>
             <span class="text-ink-muted" aria-hidden="true">&middot;</span>
-            <x-ui.button variant="link" size="sm" class="h-6 px-0" x-show="count < loaded" x-on:click="fmSelectAll()" data-fm-select-all>Select all <span x-text="loaded"></span></x-ui.button>
+            <x-ui.button variant="link" size="sm" class="h-6 px-0" x-show="count < loaded" x-on:click="fmSelectAll()" data-fm-select-all><span x-text="$uiText('Select all :count', { count: loaded })"></span></x-ui.button>
             <span class="text-ink-muted" aria-hidden="true" x-show="count < loaded">&middot;</span>
-            <x-ui.button variant="link" size="sm" class="h-6 px-0" x-on:click="fmClear(true)" data-fm-clear>Clear</x-ui.button>
+            <x-ui.button variant="link" size="sm" class="h-6 px-0" x-on:click="fmClear(true)" data-fm-clear>{{ __('Clear') }}</x-ui.button>
         </p>
         <div class="flex flex-wrap items-center gap-2">
             @if ($openAction)
-                <x-ui.button variant="outline" size="sm" x-show="count === 1" x-on:click="fmOpenSelected()" data-fm-action="open">Open</x-ui.button>
+                <x-ui.button variant="outline" size="sm" x-show="count === 1" x-on:click="fmOpenSelected()" data-fm-action="open">{{ __('Open') }}</x-ui.button>
             @endif
             @if ($renameAction)
-                <x-ui.button variant="outline" size="sm" x-show="count === 1" x-on:click="fmRenameSelected()" data-fm-action="rename"><x-ui.icon name="pencil" />Rename</x-ui.button>
+                <x-ui.button variant="outline" size="sm" x-show="count === 1" x-on:click="fmRenameSelected()" data-fm-action="rename"><x-ui.icon name="pencil" />{{ __('Rename') }}</x-ui.button>
             @endif
-            <x-ui.button variant="outline" size="sm" x-show="canDownload" x-on:click="fmDownload()" data-fm-action="download"><x-ui.icon name="download" />Download</x-ui.button>
+            <x-ui.button variant="outline" size="sm" x-show="canDownload" x-on:click="fmDownload()" data-fm-action="download"><x-ui.icon name="download" />{{ __('Download') }}</x-ui.button>
             @if ($moveAction)
-                <x-ui.button variant="outline" size="sm" x-on:click="fmAskMove()" data-fm-action="move"><x-ui.icon name="folder-input" />Move</x-ui.button>
+                <x-ui.button variant="outline" size="sm" x-on:click="fmAskMove()" data-fm-action="move"><x-ui.icon name="folder-input" />{{ __('Move') }}</x-ui.button>
             @endif
             @if ($deleteAction)
-                <x-ui.button variant="destructive" size="sm" x-on:click="fmAskDelete()" data-fm-action="delete"><x-ui.icon name="trash-2" />Delete</x-ui.button>
+                <x-ui.button variant="destructive" size="sm" x-on:click="fmAskDelete()" data-fm-action="delete"><x-ui.icon name="trash-2" />{{ __('Delete') }}</x-ui.button>
             @endif
         </div>
     </div>
 
     @if ($deleteAction)
-        <x-ui.confirm.destructive :name="$id.'-delete'" title="Delete the selected items?" description="Deleted items and everything in deleted folders are removed. This cannot be undone." confirm-label="Delete" />
+        <x-ui.confirm.destructive :name="$id.'-delete'" :title="__('Delete the selected items?')" :description="__('Deleted items and everything in deleted folders are removed. This cannot be undone.')" :confirm-label="__('Delete')" />
     @endif
 
     @if ($createFolderAction)
-        <x-ui.dialog :name="$id.'-new'" title="New folder" size="sm" data-fm-new-dialog>
+        <x-ui.dialog :name="$id.'-new'" :title="__('New folder')" size="sm" data-fm-new-dialog>
             <form x-on:submit.prevent="fmCreate($data)" id="{{ $id }}-new-form" novalidate>
-                <x-ui.field label="Folder name" :id="$id.'-new-name'">
+                <x-ui.field :label="__('Folder name')" :id="$id.'-new-name'">
                     <x-ui.input id="{{ $id }}-new-name" x-model="newName" maxlength="255" autocomplete="off" x-bind:aria-invalid="error ? 'true' : null" aria-describedby="{{ $id }}-new-error" />
                 </x-ui.field>
                 <p id="{{ $id }}-new-error" class="type-caption text-danger-text! mt-1" x-text="error" x-show="error" x-cloak></p>
             </form>
             <x-slot:footer>
-                <x-ui.button variant="outline" size="sm" x-on:click="close()" data-dialog-cancel>Cancel</x-ui.button>
-                <x-ui.button size="sm" type="submit" form="{{ $id }}-new-form" x-bind:aria-busy="busy ? 'true' : null" data-fm-create>Create folder</x-ui.button>
+                <x-ui.button variant="outline" size="sm" x-on:click="close()" data-dialog-cancel>{{ __('Cancel') }}</x-ui.button>
+                <x-ui.button size="sm" type="submit" form="{{ $id }}-new-form" x-bind:aria-busy="busy ? 'true' : null" data-fm-create>{{ __('Create folder') }}</x-ui.button>
             </x-slot:footer>
         </x-ui.dialog>
     @endif
@@ -294,12 +294,12 @@
     @if ($moveAction)
     <div class="contents" wire:key="{{ $moveKey }}" wire:ignore @if ($moveChrome) data-fm-chrome="{{ $moveKey }}" @endif>
     @if ($moveChrome)
-        <x-ui.dialog :name="$id.'-move'" title="Move to folder" description="Choose where the selected items go." size="sm" data-fm-move-dialog>
-            <x-ui.tree :nodes="$folders" label="Folders" selectable x-model="moveTarget" :expanded="collect($folders)->pluck('id')->all()" :id="$id.'-tree'" />
+        <x-ui.dialog :name="$id.'-move'" :title="__('Move to folder')" :description="__('Choose where the selected items go.')" size="sm" data-fm-move-dialog>
+            <x-ui.tree :nodes="$folders" :label="__('Folders')" selectable x-model="moveTarget" :expanded="collect($folders)->pluck('id')->all()" :id="$id.'-tree'" />
             <p class="type-caption text-danger-text! mt-2" x-show="error" x-text="error" x-cloak data-fm-move-error></p>
             <x-slot:footer>
-                <x-ui.button variant="outline" size="sm" x-on:click="close()" data-dialog-cancel>Cancel</x-ui.button>
-                <x-ui.button size="sm" x-on:click="fmMove($data)" x-bind:aria-disabled="busy || moveTarget === null ? 'true' : null" x-bind:aria-busy="busy ? 'true' : null" data-fm-move-confirm>Move here</x-ui.button>
+                <x-ui.button variant="outline" size="sm" x-on:click="close()" data-dialog-cancel>{{ __('Cancel') }}</x-ui.button>
+                <x-ui.button size="sm" x-on:click="fmMove($data)" x-bind:aria-disabled="busy || moveTarget === null ? 'true' : null" x-bind:aria-busy="busy ? 'true' : null" data-fm-move-confirm>{{ __('Move here') }}</x-ui.button>
             </x-slot:footer>
         </x-ui.dialog>
     @endif

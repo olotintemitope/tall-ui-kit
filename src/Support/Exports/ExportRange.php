@@ -36,7 +36,7 @@ final class ExportRange
 
         $preset = $input['preset'];
         if (! is_string($preset) || ! array_key_exists($preset, self::PRESETS)) {
-            throw ValidationException::withMessages(['range' => 'Choose a date range from the list.']);
+            throw ValidationException::withMessages(['range' => __('Choose a date range from the list.')]);
         }
 
         $zone = config('tall-ui-kit.exports.timezone') ?? config('app.timezone');
@@ -58,7 +58,7 @@ final class ExportRange
         }
 
         if ($from->greaterThan($to)) {
-            throw ValidationException::withMessages(['range' => 'The start date must be on or before the end date.']);
+            throw ValidationException::withMessages(['range' => __('The start date must be on or before the end date.')]);
         }
 
         return new self($preset, $from->startOfDay(), $to->endOfDay());
@@ -66,7 +66,7 @@ final class ExportRange
 
     public function label(): string
     {
-        return $this->from->format('j M Y').' to '.$this->to->format('j M Y');
+        return __(':from to :to', ['from' => $this->from->translatedFormat('j M Y'), 'to' => $this->to->translatedFormat('j M Y')]);
     }
 
     /**

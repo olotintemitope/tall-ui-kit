@@ -6,7 +6,7 @@
     Props: name, title, description, confirmLabel (a verb), action, reasons (value =>
     label; "other" is added), variant (default | destructive), otherLabel.
 --}}
-@props(['name', 'title', 'description' => null, 'confirmLabel' => 'Confirm', 'action' => null, 'reasons' => [], 'variant' => 'default', 'otherLabel' => 'Describe the reason'])
+@props(['name', 'title', 'description' => null, 'confirmLabel' => __('Confirm'), 'action' => null, 'reasons' => [], 'variant' => 'default', 'otherLabel' => __('Describe the reason')])
 
 @php
     $selectId = 'confirm-'.$name.'-reason';
@@ -29,12 +29,12 @@
 >
     <div class="flex flex-col gap-4">
         <div class="flex flex-col gap-1.5">
-            <label for="{{ $selectId }}" id="{{ $selectId }}-label" class="type-field-label">Reason <span class="text-ink-muted">*</span></label>
+            <label for="{{ $selectId }}" id="{{ $selectId }}-label" class="type-field-label">{{ __('Reason') }} <span class="text-ink-muted">*</span></label>
             <x-ui.select
                 :id="$selectId"
                 width="full"
-                placeholder="Choose a reason"
-                :options="$reasons + ['other' => 'Other']"
+                :placeholder="__('Choose a reason')"
+                :options="$reasons + ['other' => __('Other')]"
                 x-model="reason"
                 x-on:change="reasonError = ''"
                 aria-required="true"
@@ -65,7 +65,7 @@
     </div>
 
     <x-slot:footer>
-        <x-ui.button variant="outline" size="sm" x-on:click="close()" data-dialog-cancel>Cancel</x-ui.button>
+        <x-ui.button variant="outline" size="sm" x-on:click="close()" data-dialog-cancel>{{ __('Cancel') }}</x-ui.button>
         <x-ui.dialog.action :variant="in_array($variant, ['destructive', 'danger'], true) ? 'destructive' : 'default'" x-on:click="{{ $run }}" data-confirm-action>{{ $confirmLabel }}</x-ui.dialog.action>
     </x-slot:footer>
 </x-ui.dialog.base>

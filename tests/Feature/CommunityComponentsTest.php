@@ -1,14 +1,15 @@
 <?php
 
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Process;
 use Livewire\Livewire;
 use TallUiKit\Support\KitContrast;
 use TallUiKit\Support\RichText;
 use Workbench\App\Livewire\Community\ChatDemo;
 use Workbench\App\Livewire\Community\FeedDemo;
-use Workbench\App\Livewire\Community\QaDemo;
 use Workbench\App\Livewire\Community\PeopleDemo;
 use Workbench\App\Livewire\Community\PollDemo;
+use Workbench\App\Livewire\Community\QaDemo;
 
 /*
 | Chat and community components (docs/components/community.md): markup, accessibility
@@ -90,7 +91,6 @@ describe('chat', function () {
 
         expect($html)->toContain('🔥')->toContain('Fire');
     });
-
 
     it('marks the sending, edited and failed states in words', function () {
         $html = cm('<x-ui.chat.message key="x" mine body="Hi" status="sending" /><x-ui.chat.message key="y" mine body="Hi" edited /><x-ui.chat.message key="z" mine body="Hi" status="failed" retry-action="retry" />');
@@ -228,7 +228,7 @@ describe('chat', function () {
 
         expect($html)->toContain('data-chat-reply-to')->toContain('Hi &lt;b&gt;there&lt;/b&gt;')
             ->toContain('data-chat-reply')->toContain('>Answer<')->toContain('&quot;replyAction&quot;:&quot;reply&quot;');
-        expect(file_get_contents(kit_path('resources/js/chat-core.js')))->toContain("component.\$wire.call(options.replyAction, key)")->toContain("'ui-chat-reply'");
+        expect(file_get_contents(kit_path('resources/js/chat-core.js')))->toContain('component.$wire.call(options.replyAction, key)')->toContain("'ui-chat-reply'");
         expect(cm('<x-ui.chat id="r2" :messages="[[\'key\' => \'a\', \'body\' => \'Hi\']]" />'))->not->toContain('data-chat-reply');
     });
 
@@ -264,11 +264,11 @@ describe('chat', function () {
     });
 
     it('runs the mention script tests: finding, matching and inserting', function () {
-        if (! Illuminate\Support\Facades\Process::run('node --version')->successful()) {
+        if (! Process::run('node --version')->successful()) {
             $this->markTestSkipped('Node is not installed.');
         }
 
-        $result = Illuminate\Support\Facades\Process::path(kit_path())->run('node --test tests/js/mention-core.test.mjs');
+        $result = Process::path(kit_path())->run('node --test tests/js/mention-core.test.mjs');
 
         expect($result->exitCode())->toBe(0, $result->output().$result->errorOutput())
             ->and($result->output())->toContain('fail 0');
@@ -329,7 +329,7 @@ describe('community', function () {
         $html = cm('<x-ui.comment-thread :comments="$comments" :depth="2" reply-action="reply" more-action="more" continue-href="/t/:key" />', compact('comments'));
 
         expect($html)->toContain('x-data="uiThread"')->toContain('aria-label="Comments"')
-            ->toContain('&lt;i&gt;x&lt;/i&gt;')->toContain('Reply<span class="sr-only"> to Ada</span>')
+            ->toContain('&lt;i&gt;x&lt;/i&gt;')->toContain('Reply<span class="sr-only">: Ada</span>')
             ->toContain('aria-controls="')->toContain('Hide replies')
             ->toContain('Continue thread (1 reply)')->toContain('href="/t/c2"')
             ->not->toContain('Three')

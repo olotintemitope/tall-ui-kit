@@ -8,6 +8,8 @@
  * Set drops ids that are gone and the roving tab stop is put back.
  */
 
+import { t } from './text.js';
+
 const managers = new Set();
 let hooked = false;
 
@@ -43,7 +45,7 @@ export function mount(c, o) {
     const isFolder = (el) => el?.hasAttribute('data-folder') ?? false;
     const disabled = (el) => el?.getAttribute('aria-disabled') === 'true';
     const heading = () => root.querySelector('[data-fm-heading]');
-    const plural = (n, one = 'item', many = 'items') => `${n} ${n === 1 ? one : many}`;
+    const many = (n, one, more, values = {}) => (n === 1 ? t(one, values) : t(more, { count: n, ...values }));
 
     function say(text) {
         c.status = '';
@@ -76,7 +78,7 @@ export function mount(c, o) {
     }
 
     function announceSelection() {
-        say(selected.size ? `${plural(selected.size)} selected.` : 'Selection cleared.');
+        say(selected.size ? many(selected.size, '1 item selected.', ':count items selected.') : t('Selection cleared.'));
     }
 
     function selectOnly(el) {
@@ -113,14 +115,14 @@ export function mount(c, o) {
     function selectAll() {
         options().forEach((el) => !disabled(el) && selected.add(el.dataset.id));
         paint();
-        say(`All ${plural(selected.size)} selected.`);
+        say(t('All :count items selected.', { count: selected.size }));
     }
 
     function clear(focusBack = false) {
         selected.clear();
         anchor = null;
         paint();
-        say('Selection cleared.');
+        say(t('Selection cleared.'));
         if (focusBack) focus(byId(focusId) ?? options()[0] ?? heading());
     }
 
@@ -179,7 +181,7 @@ export function mount(c, o) {
             if (!folder) return;
             selected.clear();
             anchor = null;
-            settle({ focus: 'first', say: () => `Opened ${name}. ${plural(options().length)}.` });
+            settle({ focus: 'first', say: () => many(options().length, 'Opened :name. 1 item.', 'Opened :name. :count items.', { name }) });
             focusId = null;
         });
     }
@@ -198,7 +200,7 @@ export function mount(c, o) {
         input.type = 'text';
         input.value = old;
         input.className = 'ui-fm-rename';
-        input.setAttribute('aria-label', `Rename ${old}`);
+        input.setAttribute('aria-label', t('Rename :name', { name: old }));
         input.setAttribute('maxlength', '255');
         input.setAttribute('autocomplete', 'off');
         input.dataset.fmRename = '';
@@ -227,7 +229,7 @@ export function mount(c, o) {
             if (!editing || editing.busy) return;
             const value = input.value.trim();
             if (value === '' ) {
-                show('Enter a name.');
+                show(t('Enter a name.'));
 
                 return;
             }
@@ -251,13 +253,13 @@ export function mount(c, o) {
                 }
                 label.textContent = value;
                 finish();
-                say(`Renamed to ${value}.`);
+                say(t('Renamed to :name.', { name: value }));
             }, () => {
                 if (!editing) return;
                 editing.busy = false;
                 input.readOnly = false;
                 input.removeAttribute('aria-busy');
-                show('The name could not be saved. Try again.');
+                show(t('The name could not be saved. Try again.'));
             });
         };
 
@@ -278,7 +280,7 @@ export function mount(c, o) {
             } else if (event.key === 'Escape') {
                 event.preventDefault();
                 finish();
-                say('Rename cancelled.');
+                say(t('Rename cancelled.'));
             }
         });
         input.addEventListener('blur', () => setTimeout(() => {
@@ -306,13 +308,13 @@ export function mount(c, o) {
             document.body.append(a);
             a.click();
             a.remove();
-            say(`Downloading ${nameOf(chosen[0])}.`);
+            say(t('Downloading :name.', { name: nameOf(chosen[0]) }));
 
             return;
         }
         if (o.download) {
             call(o.download, ids());
-            say(`Downloading ${plural(chosen.length)}.`);
+            say(t('Downloading :count items.', { count: chosen.length }));
         }
     }
 
@@ -343,9 +345,9 @@ export function mount(c, o) {
                 return;
             }
             chosen.forEach((id) => selected.delete(id));
-            settle({ focus: next, say: `Deleted ${plural(count)}.` });
+            settle({ focus: next, say: many(count, 'Deleted 1 item.', 'Deleted :count items.') });
         }, () => {
-            say('The items could not be deleted.');
+            say(t('The items could not be deleted.'));
         });
     }
 
@@ -377,10 +379,10 @@ export function mount(c, o) {
             }
             scope.close(true);
             chosen.forEach((id) => selected.delete(id));
-            settle({ focus: next, say: `Moved ${plural(chosen.length)} to ${label}.` });
+            settle({ focus: next, say: many(chosen.length, 'Moved 1 item to :folder.', 'Moved :count items to :folder.', { folder: label }) });
         }, () => {
             scope.busy = false;
-            scope.error = 'The items could not be moved. Try again.';
+            scope.error = t('The items could not be moved. Try again.');
         });
     }
 
@@ -388,7 +390,7 @@ export function mount(c, o) {
         const name = (c.newName ?? '').trim();
         if (scope.busy) return;
         if (name === '') {
-            scope.error = 'Enter a folder name.';
+            scope.error = t('Enter a folder name.');
 
             return;
         }
@@ -403,10 +405,10 @@ export function mount(c, o) {
             }
             c.newName = '';
             scope.close(true);
-            settle({ focus: { name }, say: `Created folder ${name}.` });
+            settle({ focus: { name }, say: t('Created folder :name.', { name }) });
         }, () => {
             scope.busy = false;
-            scope.error = 'The folder could not be created. Try again.';
+            scope.error = t('The folder could not be created. Try again.');
         });
     }
 
@@ -468,7 +470,7 @@ export function mount(c, o) {
         files.forEach((file) => transfer.items.add(file));
         el.files = transfer.files;
         el.dispatchEvent(new Event('change', { bubbles: true }));
-        say(`Uploading ${plural(files.length, 'file', 'files')} to ${folder ? nameOf(folder) : (root.dataset.here || 'this folder')}.`);
+        say(many(files.length, 'Uploading 1 file to :folder.', 'Uploading :count files to :folder.', { folder: folder ? nameOf(folder) : (root.dataset.here || t('this folder')) }));
     };
 
     /* ---------- Keyboard and pointer ---------- */

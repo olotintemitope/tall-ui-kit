@@ -11,7 +11,7 @@
     width (w-72), title (optional heading in the subheading role). Slots: trigger
     (replaces the default button; must be a single <button>), default (content).
 --}}
-@props(['label' => 'Details', 'placement' => 'bottom-start', 'width' => 'w-72', 'title' => null])
+@props(['label' => __('Details'), 'placement' => 'bottom-start', 'width' => 'w-72', 'title' => null])
 
 @php
     $placement = in_array($placement, ['top', 'top-start', 'top-end', 'bottom', 'bottom-start', 'bottom-end', 'left', 'right'], true) ? $placement : 'bottom-start';

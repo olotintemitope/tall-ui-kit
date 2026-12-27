@@ -35,7 +35,7 @@
                 size="sm"
                 :width="$inline ? 'auto' : 'full'"
                 :options="collect($filter->options)->mapWithKeys(fn ($o) => [$o['value'] => $o['label']])->all()"
-                :placeholder="$filter->defaultValue() !== null ? null : ($filter->placeholder ?? ($filter->type === 'boolean' ? 'Any' : 'All'))"
+                :placeholder="$filter->defaultValue() !== null ? null : ($filter->placeholder ?? ($filter->type === 'boolean' ? __('Any') : __('All')))"
                 wire:model.live="{{ $model }}"
                 :aria-label="$inline ? $filter->label : null"
                 data-fk="{{ $fk }}"
@@ -49,7 +49,7 @@
                     <x-slot:trigger>
                         <x-ui.button variant="outline" size="sm" data-fk="{{ $fk }}">
                             {{ $filter->label }}
-                            <x-ui.badge size="sm" variant="neutral" x-show="filterCount({{ \TallUiKit\Support\Alpine::literal($filter->key) }}) > 0" x-cloak><span class="sr-only">, </span><span x-text="filterCount({{ \TallUiKit\Support\Alpine::literal($filter->key) }})"></span><span class="sr-only"> selected</span></x-ui.badge>
+                            <x-ui.badge size="sm" variant="neutral" x-show="filterCount({{ \TallUiKit\Support\Alpine::literal($filter->key) }}) > 0" x-cloak><span class="sr-only">, </span><span x-text="filterCount({{ \TallUiKit\Support\Alpine::literal($filter->key) }})"></span><span class="sr-only"> {{ __('selected') }}</span></x-ui.badge>
                             <x-ui.icon name="chevron-down" class="text-ink-muted" />
                         </x-ui.button>
                     </x-slot:trigger>
@@ -88,17 +88,17 @@
         @case('date-range')
             <div @class(['flex items-center gap-1.5', 'w-full' => ! $inline]) role="group" @if ($inline) aria-label="{{ $filter->label }}" @else aria-labelledby="{{ $id }}-label" @endif>
                 @unless ($inline)<span id="{{ $id }}-label" class="sr-only">{{ $filter->label }}</span>@endunless
-                <x-ui.date :id="$id" size="sm" :width="$inline ? null : 'full'" wire:model.live="{{ $model }}.from" :aria-label="$filter->label.' from'" data-fk="{{ $fk }}-from" />
-                <span class="type-meta" aria-hidden="true">to</span>
-                <x-ui.date :id="$id.'-to'" size="sm" :width="$inline ? null : 'full'" wire:model.live="{{ $model }}.to" :aria-label="$filter->label.' to'" data-fk="{{ $fk }}-to" />
+                <x-ui.date :id="$id" size="sm" :width="$inline ? null : 'full'" wire:model.live="{{ $model }}.from" :aria-label="__(':label from', ['label' => $filter->label])" data-fk="{{ $fk }}-from" />
+                <span class="type-meta" aria-hidden="true">{{ __('to') }}</span>
+                <x-ui.date :id="$id.'-to'" size="sm" :width="$inline ? null : 'full'" wire:model.live="{{ $model }}.to" :aria-label="__(':label to', ['label' => $filter->label])" data-fk="{{ $fk }}-to" />
             </div>
             @break
 
         @case('number-range')
             <div @class(['flex items-center gap-1.5', 'w-full' => ! $inline]) role="group" @if ($inline) aria-label="{{ $filter->label }}" @endif>
-                <x-ui.input :id="$id" type="number" inputmode="decimal" size="sm" :width="$inline ? 'xs' : 'full'" class="min-w-24" placeholder="Min" wire:model.live.debounce.500ms="{{ $model }}.min" :aria-label="$filter->label.' minimum'" data-fk="{{ $fk }}-min" />
-                <span class="type-meta" aria-hidden="true">to</span>
-                <x-ui.input :id="$id.'-max'" type="number" inputmode="decimal" size="sm" :width="$inline ? 'xs' : 'full'" placeholder="Max" wire:model.live.debounce.500ms="{{ $model }}.max" :aria-label="$filter->label.' maximum'" data-fk="{{ $fk }}-max" />
+                <x-ui.input :id="$id" type="number" inputmode="decimal" size="sm" :width="$inline ? 'xs' : 'full'" class="min-w-24" :placeholder="__('Min')" wire:model.live.debounce.500ms="{{ $model }}.min" :aria-label="__(':label minimum', ['label' => $filter->label])" data-fk="{{ $fk }}-min" />
+                <span class="type-meta" aria-hidden="true">{{ __('to') }}</span>
+                <x-ui.input :id="$id.'-max'" type="number" inputmode="decimal" size="sm" :width="$inline ? 'xs' : 'full'" :placeholder="__('Max')" wire:model.live.debounce.500ms="{{ $model }}.max" :aria-label="__(':label maximum', ['label' => $filter->label])" data-fk="{{ $fk }}-max" />
             </div>
             @break
     @endswitch

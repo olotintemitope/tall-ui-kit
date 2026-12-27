@@ -9,7 +9,7 @@
     Props: key (required), following (false), label ("Follow"), name (the person, for
     screen readers: "Follow Ada Obi"), size (sm | md | lg: 32, 36, 40px; sm).
 --}}
-@props(['key', 'following' => false, 'label' => 'Follow', 'name' => null, 'size' => 'sm'])
+@props(['key', 'following' => false, 'label' => __('Follow'), 'name' => null, 'size' => 'sm'])
 
 @php
     $sizes = ['sm' => 'min-h-8 px-2.5 py-1 text-meta font-medium', 'md' => 'min-h-9 px-3 py-1.5 text-body-strong', 'default' => 'min-h-9 px-3 py-1.5 text-body-strong', 'lg' => 'min-h-10 px-4 py-2 text-body-strong'];
@@ -26,4 +26,4 @@
     aria-pressed="{{ $following ? 'true' : 'false' }}"
     data-follow
     data-key="{{ $key }}"
-><span class="group-aria-pressed/follow:hidden">{{ $label }}</span><span class="hidden group-aria-pressed/follow:inline">Following</span>@if ($name)<span class="sr-only"> {{ $name }}</span>@endif</button>
+><span class="group-aria-pressed/follow:hidden">{{ $label }}</span><span class="hidden group-aria-pressed/follow:inline">{{ __('Following') }}</span>@if ($name)<span class="sr-only"> {{ $name }}</span>@endif</button>

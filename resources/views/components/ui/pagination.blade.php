@@ -38,14 +38,14 @@
 @endphp
 
 @if ($paginator->hasPages() || $lengthAware)
-    <nav role="navigation" aria-label="{{ $attributes->get('aria-label', 'Pagination') }}" {{ $attributes->except('aria-label')->class(['flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-2']) }}>
+    <nav role="navigation" aria-label="{{ $attributes->get('aria-label', __('Pagination')) }}" {{ $attributes->except('aria-label')->class(['flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-2']) }}>
         <p class="type-meta tabular-nums">
             @if ($lengthAware)
                 @if ($paginator->total() > 0)
                     <span class="text-ink font-medium">{{ number_format($paginator->firstItem()) }}&ndash;{{ number_format($paginator->lastItem()) }}</span>
-                    of {{ number_format($paginator->total()) }}
+                    {{ __('of :total', ['total' => number_format($paginator->total())]) }}
                 @else
-                    No results
+                    {{ __('No results') }}
                 @endif
             @else
                 Page {{ $paginator->currentPage() }}
@@ -55,16 +55,16 @@
         @if ($paginator->hasPages())
             <div class="flex min-w-0 flex-wrap items-center gap-0.5">
                 @if ($paginator->onFirstPage())
-                    <span class="{{ $nav }} text-ink-muted cursor-not-allowed" role="link" aria-disabled="true" aria-label="Previous page">
-                        <x-ui.icon name="chevron-left" class="size-4" /><span class="hidden sm:inline">Previous</span>
+                    <span class="{{ $nav }} text-ink-muted cursor-not-allowed" role="link" aria-disabled="true" aria-label="{{ __('Previous page') }}">
+                        <x-ui.icon name="chevron-left" class="size-4" /><span class="hidden sm:inline">{{ __('Previous') }}</span>
                     </span>
                 @elseif ($livewire)
-                    <button type="button" wire:click="previousPage('{{ $pageName }}')" x-on:click="{{ $scroll }}" wire:loading.attr="aria-busy" wire:loading.class="pointer-events-none" class="{{ $nav }} text-ink-body hover:bg-surface-subtle hover:text-ink" aria-label="Previous page">
-                        <x-ui.icon name="chevron-left" class="size-4" /><span class="hidden sm:inline">Previous</span>
+                    <button type="button" wire:click="previousPage('{{ $pageName }}')" x-on:click="{{ $scroll }}" wire:loading.attr="aria-busy" wire:loading.class="pointer-events-none" class="{{ $nav }} text-ink-body hover:bg-surface-subtle hover:text-ink" aria-label="{{ __('Previous page') }}">
+                        <x-ui.icon name="chevron-left" class="size-4" /><span class="hidden sm:inline">{{ __('Previous') }}</span>
                     </button>
                 @else
-                    <a href="{{ $paginator->previousPageUrl() }}" rel="prev" class="{{ $nav }} text-ink-body hover:bg-surface-subtle hover:text-ink" aria-label="Previous page">
-                        <x-ui.icon name="chevron-left" class="size-4" /><span class="hidden sm:inline">Previous</span>
+                    <a href="{{ $paginator->previousPageUrl() }}" rel="prev" class="{{ $nav }} text-ink-body hover:bg-surface-subtle hover:text-ink" aria-label="{{ __('Previous page') }}">
+                        <x-ui.icon name="chevron-left" class="size-4" /><span class="hidden sm:inline">{{ __('Previous') }}</span>
                     </a>
                 @endif
 
@@ -78,9 +78,9 @@
                                     @if ($page == $paginator->currentPage())
                                         <span class="{{ $cell }} bg-surface-muted text-ink font-medium" aria-current="page">{{ $page }}</span>
                                     @elseif ($livewire)
-                                        <button type="button" wire:click="gotoPage({{ $page }}, '{{ $pageName }}')" x-on:click="{{ $scroll }}" class="{{ $cell }} text-ink-body hover:bg-surface-subtle hover:text-ink" aria-label="Page {{ $page }}">{{ $page }}</button>
+                                        <button type="button" wire:click="gotoPage({{ $page }}, '{{ $pageName }}')" x-on:click="{{ $scroll }}" class="{{ $cell }} text-ink-body hover:bg-surface-subtle hover:text-ink" aria-label="{{ __('Page :number', ['number' => $page]) }}">{{ $page }}</button>
                                     @else
-                                        <a href="{{ $url }}" class="{{ $cell }} text-ink-body hover:bg-surface-subtle hover:text-ink" aria-label="Page {{ $page }}">{{ $page }}</a>
+                                        <a href="{{ $url }}" class="{{ $cell }} text-ink-body hover:bg-surface-subtle hover:text-ink" aria-label="{{ __('Page :number', ['number' => $page]) }}">{{ $page }}</a>
                                     @endif
                                 @endforeach
                             @endif
@@ -89,16 +89,16 @@
                 @endif
 
                 @if (! $paginator->hasMorePages())
-                    <span class="{{ $nav }} text-ink-muted cursor-not-allowed" role="link" aria-disabled="true" aria-label="Next page">
-                        <span class="hidden sm:inline">Next</span><x-ui.icon name="chevron-right" class="size-4" />
+                    <span class="{{ $nav }} text-ink-muted cursor-not-allowed" role="link" aria-disabled="true" aria-label="{{ __('Next page') }}">
+                        <span class="hidden sm:inline">{{ __('Next') }}</span><x-ui.icon name="chevron-right" class="size-4" />
                     </span>
                 @elseif ($livewire)
-                    <button type="button" wire:click="nextPage('{{ $pageName }}')" x-on:click="{{ $scroll }}" wire:loading.attr="aria-busy" wire:loading.class="pointer-events-none" class="{{ $nav }} text-ink-body hover:bg-surface-subtle hover:text-ink" aria-label="Next page">
-                        <span class="hidden sm:inline">Next</span><x-ui.icon name="chevron-right" class="size-4" />
+                    <button type="button" wire:click="nextPage('{{ $pageName }}')" x-on:click="{{ $scroll }}" wire:loading.attr="aria-busy" wire:loading.class="pointer-events-none" class="{{ $nav }} text-ink-body hover:bg-surface-subtle hover:text-ink" aria-label="{{ __('Next page') }}">
+                        <span class="hidden sm:inline">{{ __('Next') }}</span><x-ui.icon name="chevron-right" class="size-4" />
                     </button>
                 @else
-                    <a href="{{ $paginator->nextPageUrl() }}" rel="next" class="{{ $nav }} text-ink-body hover:bg-surface-subtle hover:text-ink" aria-label="Next page">
-                        <span class="hidden sm:inline">Next</span><x-ui.icon name="chevron-right" class="size-4" />
+                    <a href="{{ $paginator->nextPageUrl() }}" rel="next" class="{{ $nav }} text-ink-body hover:bg-surface-subtle hover:text-ink" aria-label="{{ __('Next page') }}">
+                        <span class="hidden sm:inline">{{ __('Next') }}</span><x-ui.icon name="chevron-right" class="size-4" />
                     </a>
                 @endif
             </div>

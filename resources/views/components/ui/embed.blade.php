@@ -19,8 +19,8 @@
 
 @php
     $embed = \TallUiKit\Support\Embed::resolve($url);
-    $name = $embed['name'] ?? 'the platform';
-    $label = $title ? $title.' on '.$name : $name.' player';
+    $name = $embed['name'] ?? __('the platform');
+    $label = $title ? __(':title on :name', ['title' => $title, 'name' => $name]) : __(':name player', ['name' => $name]);
     $frameStyle = $embed && $embed['src'] ? ($embed['aspect'] ? 'aspect-ratio: '.$embed['aspect'] : 'height: '.$embed['height'].'px') : null;
     $safeUrl = $embed['url'] ?? (preg_match('#^https?://#i', (string) $url) ? $url : null);
 @endphp
@@ -39,13 +39,13 @@
             @endif
             <div class="flex min-w-0 flex-1 flex-col gap-1">
                 <p class="type-body-strong wrap-anywhere">{{ $title ?? $name }}</p>
-                <p class="type-meta">{{ $name }}. Loading the player lets {{ $name }} set cookies.</p>
+                <p class="type-meta">{{ __(':name. Loading the player lets :name set cookies.', ['name' => $name]) }}</p>
                 <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
                     <x-ui.button variant="outline" size="sm" x-on:click="load()" data-embed-load>
                         <x-ui.icon name="play" class="size-4" />
-                        Load {{ $name }} player<span class="sr-only">: {{ $title ?? $name }}</span>
+                        {{ __('Load :name player', ['name' => $name]) }}<span class="sr-only">: {{ $title ?? $name }}</span>
                     </x-ui.button>
-                    <x-ui.link :href="$embed['url']" target="_blank" class="type-meta inline-flex min-h-6 items-center">Open on {{ $name }}</x-ui.link>
+                    <x-ui.link :href="$embed['url']" target="_blank" class="type-meta inline-flex min-h-6 items-center">{{ __('Open on :name', ['name' => $name]) }}</x-ui.link>
                 </div>
             </div>
         </div>
@@ -66,12 +66,12 @@
 @else
     <div {{ $attributes->class(['flex items-center gap-3 rounded-lg border border-line bg-panel-footer p-4']) }} data-embed="{{ $embed['provider'] ?? 'link' }}" data-embed-link>
         <div class="flex min-w-0 flex-1 flex-col gap-0.5">
-            <p class="type-body-strong wrap-anywhere">{{ $title ?? ($embed ? 'Listen on '.$name : 'Listen to the track') }}</p>
-            <p class="type-meta">{{ $embed ? 'No in-app player for '.$name.' links.' : 'No in-app player for this link.' }}</p>
+            <p class="type-body-strong wrap-anywhere">{{ $title ?? ($embed ? __('Listen on :name', ['name' => $name]) : __('Listen to the track')) }}</p>
+            <p class="type-meta">{{ $embed ? __('No in-app player for :name links.', ['name' => $name]) : __('No in-app player for this link.') }}</p>
         </div>
         @if ($safeUrl)
             <x-ui.button variant="outline" size="sm" :href="$safeUrl" target="_blank" rel="noopener noreferrer" class="shrink-0">
-                Open on {{ $embed ? $name : 'the platform' }}<span class="sr-only"> (opens in new tab)</span>
+                {{ __('Open on :name', ['name' => $name]) }}<span class="sr-only"> {{ __('(opens in new tab)') }}</span>
                 <x-ui.icon name="external-link" class="size-4" />
             </x-ui.button>
         @endif

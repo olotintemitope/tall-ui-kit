@@ -4,7 +4,7 @@
     role="alertdialog"; focus goes to the button; Escape also acknowledges.
     Props: name, title, description, acknowledgeLabel (Close). Slot: extra body text.
 --}}
-@props(['name', 'title', 'description' => null, 'acknowledgeLabel' => 'Close'])
+@props(['name', 'title', 'description' => null, 'acknowledgeLabel' => __('Close')])
 
 <x-ui.dialog.base :name="$name" :title="$title" :description="$description" size="sm" role="alertdialog" :dismissible="false" :close-button="false" id-prefix="alert" data-alert-dialog {{ $attributes }}>
     {{ $slot }}

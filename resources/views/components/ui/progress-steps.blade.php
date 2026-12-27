@@ -14,13 +14,13 @@
     Props: label ("Progress"), total, current (1-based; 0 for none yet), labels (list,
     same length as total), size (sm 4px | md 8px), tone, showText (true).
 --}}
-@props(['label' => 'Progress', 'total' => 1, 'current' => 0, 'labels' => [], 'size' => 'sm', 'tone' => 'default', 'showText' => true])
+@props(['label' => __('Progress'), 'total' => 1, 'current' => 0, 'labels' => [], 'size' => 'sm', 'tone' => 'default', 'showText' => true])
 
 @php
     $total = max(1, (int) $total);
     $current = max(0, min($total, (int) $current));
     // Before the first step the value is 0, so the text says so too.
-    $text = $current === 0 ? 'Not started, '.$total.' steps' : 'Step '.$current.' of '.$total;
+    $text = $current === 0 ? __('Not started, :count steps', ['count' => $total]) : __('Step :step of :total', ['step' => $current, 'total' => $total]);
     $tone = in_array($tone, ['default', 'success', 'warning', 'danger'], true) ? $tone : 'default';
     $labels = array_values($labels);
 @endphp
