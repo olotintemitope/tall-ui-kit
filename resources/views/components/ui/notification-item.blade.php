@@ -24,7 +24,7 @@
 >
     @if ($selectable)
         <span class="relative z-10 flex h-5 w-4 shrink-0 items-center justify-center">
-            <input type="checkbox" wire:model.live="{{ $selectable }}" value="{{ $id }}" aria-label="Select: {{ $title }}" data-ui="checkbox" class="peer size-4 cursor-pointer appearance-none rounded-sm border border-control bg-surface checked:border-secondary checked:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:appearance-auto" data-notification-select>
+            <input type="checkbox" wire:model.live="{{ $selectable }}" value="{{ $id }}" aria-label="{{ __('Select: :title', ['title' => $title]) }}" data-ui="checkbox" class="peer size-4 cursor-pointer appearance-none rounded-sm border border-control bg-surface checked:border-secondary checked:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus forced-colors:appearance-auto" data-notification-select>
             <x-ui.icon name="check" :stroke-width="3" class="pointer-events-none absolute size-3 text-on-secondary opacity-0 peer-checked:opacity-100 forced-colors:hidden" />
         </span>
     @endif
@@ -39,36 +39,36 @@
                 wire:click.prevent="{{ $open }}({{ $js }})"
                 class="{{ $titleClass }} rounded-sm text-left after:absolute after:inset-0 after:content-[''] focus-ring"
                 data-notification-open
-            >@unless ($read)<span class="sr-only">Unread: </span>@endunless{{ $title }}</{{ $url ? 'a' : 'button' }}>
+            >@unless ($read)<span class="sr-only">{{ __('Unread:') }} </span>@endunless{{ $title }}</{{ $url ? 'a' : 'button' }}>
         @else
-            <p class="{{ $titleClass }}">@unless ($read)<span class="sr-only">Unread: </span>@endunless{{ $title }}</p>
+            <p class="{{ $titleClass }}">@unless ($read)<span class="sr-only">{{ __('Unread:') }} </span>@endunless{{ $title }}</p>
         @endif
         @if ($message)
             <p class="type-meta">{{ $message }}</p>
         @endif
         <p class="type-caption mt-0.5">
             @if ($type)<span>{{ $type }}</span><span aria-hidden="true"> · </span>@endif
-            @if ($at)<time datetime="{{ $at->toIso8601String() }}" title="{{ $at->format('j M Y, H:i') }}" class="tabular-nums">{{ $relative }}</time>@endif
+            @if ($at)<time datetime="{{ $at->toIso8601String() }}" title="{{ $at->translatedFormat('j M Y, H:i') }}" class="tabular-nums">{{ $relative }}</time>@endif
         </p>
     </div>
 
     @if ($toggle || $delete)
         <x-ui.dropdown placement="bottom-end" width="w-48" class="relative z-10 shrink-0">
             <x-slot:trigger>
-                <button type="button" class="flex size-8 items-center justify-center rounded-md text-ink-muted hover:bg-surface-subtle hover:text-ink focus-ring" aria-label="Actions for {{ $title }}" data-notification-menu>
+                <button type="button" class="flex size-8 items-center justify-center rounded-md text-ink-muted hover:bg-surface-subtle hover:text-ink focus-ring" aria-label="{{ __('Actions for :name', ['name' => $title]) }}" data-notification-menu>
                     <x-ui.icon name="ellipsis" class="size-4" />
                 </button>
             </x-slot:trigger>
             @if ($toggle)
                 <x-ui.dropdown.item wire:click="{{ $toggle }}({{ $js }})">
                     <x-ui.icon :name="$read ? 'circle' : 'circle-check'" />
-                    {{ $read ? 'Mark as unread' : 'Mark as read' }}
+                    {{ $read ? __('Mark as unread') : __('Mark as read') }}
                 </x-ui.dropdown.item>
             @endif
             @if ($delete)
                 <x-ui.dropdown.item variant="danger" wire:click="{{ $delete }}({{ $js }})">
                     <x-ui.icon name="trash-2" />
-                    Delete
+                    {{ __('Delete') }}
                 </x-ui.dropdown.item>
             @endif
         </x-ui.dropdown>

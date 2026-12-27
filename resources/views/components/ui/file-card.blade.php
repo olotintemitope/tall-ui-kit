@@ -49,19 +49,19 @@
     $unsafe = in_array($status, ['infected', 'blocked'], true);
     $actions = (array) $actions;
     $pill = $status ? [
-        'uploading' => ['Uploading', 'info'],
-        'done' => ['Uploaded', 'success'],
-        'failed' => ['Failed', 'danger'],
-        'infected' => ['Infected', 'danger'],
-        'blocked' => ['Blocked', 'warning'],
+        'uploading' => [__('Uploading'), 'info'],
+        'done' => [__('Uploaded'), 'success'],
+        'failed' => [__('Failed'), 'danger'],
+        'infected' => [__('Infected'), 'danger'],
+        'blocked' => [__('Blocked'), 'warning'],
     ][$status] : null;
     $event = fn (string $action): string => '$dispatch(\'ui-file\', { action: \''.$action.'\', key: '.\TallUiKit\Support\Alpine::literal($key).', name: '.\TallUiKit\Support\Alpine::literal($name).' })';
     $buttons = array_values(array_filter([
         ! $unsafe && $status !== 'uploading' && $status !== 'failed' && (($href && $variant !== 'compact') || $downloadAction || in_array('download', $actions, true))
-            ? ['download', $newTab ? 'Open' : 'Download', ($newTab ? 'Open ' : 'Download ').$name, $downloadAction] : null,
-        $status === 'uploading' && ($cancelAction || in_array('cancel', $actions, true)) ? ['cancel', 'Cancel', 'Cancel upload of '.$name, $cancelAction] : null,
-        $status === 'failed' && ($retryAction || in_array('retry', $actions, true)) ? ['retry', 'Retry', 'Retry upload of '.$name, $retryAction] : null,
-        $removeAction || in_array('remove', $actions, true) ? ['remove', 'Remove', 'Remove '.$name, $removeAction] : null,
+            ? ['download', $newTab ? __('Open') : __('Download'), __($newTab ? 'Open :name' : 'Download :name', ['name' => $name]), $downloadAction] : null,
+        $status === 'uploading' && ($cancelAction || in_array('cancel', $actions, true)) ? ['cancel', __('Cancel'), __('Cancel upload of :name', ['name' => $name]), $cancelAction] : null,
+        $status === 'failed' && ($retryAction || in_array('retry', $actions, true)) ? ['retry', __('Retry'), __('Retry upload of :name', ['name' => $name]), $retryAction] : null,
+        $removeAction || in_array('remove', $actions, true) ? ['remove', __('Remove'), __('Remove :name', ['name' => $name]), $removeAction] : null,
     ]));
     $needsAlpine = collect($buttons)->contains(fn ($b) => ! $b[3] && ! ($b[0] === 'download' && $href));
     $tag = $as === 'li' ? 'li' : 'div';
@@ -70,7 +70,7 @@
 
 @if ($wholeLink)
 {{-- Compact link: the chip is the link (chat and timeline attachments). --}}
-@if ($tag === 'li')<li class="min-w-0" {{ $attributes->only('wire:key') }}>@endif<a href="{{ $href }}" @if ($newTab) target="_blank" rel="noopener" @endif {{ ($tag === 'li' ? $attributes->except('wire:key') : $attributes)->class(['ui-file-card inline-flex max-w-full items-center gap-2 rounded-md border border-line bg-surface px-3 py-2 hover:bg-surface-subtle focus-ring']) }} data-file-card="compact" data-type="{{ $label }}"><span class="ui-file-type" aria-hidden="true">{{ $label }}</span><span class="type-body min-w-0 wrap-anywhere text-ink">{{ $name }}</span>@if ($metaText)<span class="type-meta shrink-0">{{ $metaText }}</span>@endif<span class="sr-only">, {{ $label }} file</span></a>@if ($tag === 'li')</li>@endif
+@if ($tag === 'li')<li class="min-w-0" {{ $attributes->only('wire:key') }}>@endif<a href="{{ $href }}" @if ($newTab) target="_blank" rel="noopener" @endif {{ ($tag === 'li' ? $attributes->except('wire:key') : $attributes)->class(['ui-file-card inline-flex max-w-full items-center gap-2 rounded-md border border-line bg-surface px-3 py-2 hover:bg-surface-subtle focus-ring']) }} data-file-card="compact" data-type="{{ $label }}"><span class="ui-file-type" aria-hidden="true">{{ $label }}</span><span class="type-body min-w-0 wrap-anywhere text-ink">{{ $name }}</span>@if ($metaText)<span class="type-meta shrink-0">{{ $metaText }}</span>@endif<span class="sr-only">, {{ __(':type file', ['type' => $label]) }}</span></a>@if ($tag === 'li')</li>@endif
 @else
 <{{ $tag }} {{ $attributes->class([
     'ui-file-card min-w-0',
@@ -92,7 +92,7 @@
         <div class="flex min-w-0 flex-1 flex-col gap-1">
     @endif
             <div class="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                <p class="type-body min-w-0 wrap-anywhere text-ink" data-file-name>{{ $name }}<span class="sr-only">, {{ $label }} file</span></p>
+                <p class="type-body min-w-0 wrap-anywhere text-ink" data-file-name>{{ $name }}<span class="sr-only">, {{ __(':type file', ['type' => $label]) }}</span></p>
                 @if ($pill)
                     <span class="ui-badge" data-tone="{{ $pill[1] }}" data-size="sm" data-file-status>{{ $pill[0] }}@if ($status === 'uploading') {{ $progress }}%@endif</span>
                 @endif
@@ -101,7 +101,7 @@
                 <p class="type-meta">{{ $metaText }}</p>
             @endif
             @if ($status === 'uploading')
-                <x-ui.progress :label="'Upload of '.$name" :value="$progress" label-position="hidden" :value-text="'Uploading, '.$progress.'%'" />
+                <x-ui.progress :label="__('Upload of :name', ['name' => $name])" :value="$progress" label-position="hidden" :value-text="__('Uploading, :percent%', ['percent' => $progress])" />
             @endif
             @if (($status === 'failed' || $unsafe) && $error)
                 <p class="type-caption text-danger-text! wrap-anywhere" data-file-error>{{ $error }}</p>

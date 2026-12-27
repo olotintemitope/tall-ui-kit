@@ -7,7 +7,7 @@
     even that does not fit, "Search"). The accessible name stays the full placeholder.
     Other attributes go to the <input>.
 --}}
-@props(['size' => 'default', 'placeholder' => 'Search', 'width' => 'md', 'shortPlaceholder' => null])
+@props(['size' => 'default', 'placeholder' => __('Search'), 'width' => 'md', 'shortPlaceholder' => null])
 
 @php
     $model = \TallUiKit\Support\FormControl::model($attributes);
@@ -35,7 +35,7 @@
     >
         <x-slot:prefix plain><x-ui.icon name="search" class="size-4" /></x-slot:prefix>
         <x-slot:suffix plain>
-            <button type="button" x-show="filled" x-cloak x-on:click="clear()" class="pointer-events-auto flex size-6 items-center justify-center rounded text-ink-muted hover:bg-surface-muted hover:text-ink focus-ring" aria-label="Clear search">
+            <button type="button" x-show="filled" x-cloak x-on:click="clear()" class="pointer-events-auto flex size-6 items-center justify-center rounded text-ink-muted hover:bg-surface-muted hover:text-ink focus-ring" aria-label="{{ __('Clear search') }}">
                 <x-ui.icon name="x" class="size-3.5" />
             </button>
         </x-slot:suffix>

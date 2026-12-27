@@ -22,6 +22,7 @@
  * permissions; the dialog is only the UI.
  */
 
+import { t } from './text.js';
 import './placement';
 
 const FIELD = 'input:not([type=hidden]):not([disabled]), select:not([disabled]), textarea:not([disabled])';
@@ -268,7 +269,7 @@ document.addEventListener('alpine:init', () => {
             try {
                 result = await this.$wire.call(method, ...params);
             } catch (failure) {
-                result = options.errorMessage ?? 'That did not work. Try again.';
+                result = options.errorMessage ?? t('That did not work. Try again.');
             }
             this.busy = false;
             await this.$nextTick();
@@ -304,13 +305,13 @@ document.addEventListener('alpine:init', () => {
         chosenReason() {
             const dialog = el();
             if (this.reason === '') {
-                this.reasonError = 'Choose a reason.';
+                this.reasonError = t('Choose a reason.');
                 this.$nextTick(() => dialog.querySelector('[data-reason-select]')?.focus());
 
                 return null;
             }
             if (this.reason === 'other' && this.reasonOther.trim() === '') {
-                this.reasonError = 'Describe the reason.';
+                this.reasonError = t('Describe the reason.');
                 this.$nextTick(() => dialog.querySelector('[data-reason-other]')?.focus());
 
                 return null;

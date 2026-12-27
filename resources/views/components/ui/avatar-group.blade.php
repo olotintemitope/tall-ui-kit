@@ -25,8 +25,8 @@
     $shown = $list->count() > $max ? $list->take($max - 1) : $list;
     $rest = $list->count() - $shown->count();
     $names = $list->pluck('name');
-    $all = $names->count() > 1 ? $names->slice(0, -1)->implode(', ').' and '.$names->last() : $names->implode('');
-    $name = ($label ? $label.': ' : '').($all !== '' ? $all : 'Nobody');
+    $all = $names->count() > 1 ? __(':names and :last', ['names' => $names->slice(0, -1)->implode(', '), 'last' => $names->last()]) : $names->implode('');
+    $name = ($label ? $label.': ' : '').($all !== '' ? $all : __('Nobody'));
     $id ??= 'avatars-'.substr(md5($name), 0, 6);
     $disc = ['xs' => 'size-5 text-[10px]', 'sm' => 'size-6 text-[11px]', 'default' => 'size-7 text-[11px]', 'lg' => 'size-9 text-[12px]'][$size] ?? 'size-6 text-[11px]';
 @endphp
@@ -38,4 +38,4 @@
     @if ($focusable) tabindex="0" @endif
     id="{{ $id }}"
     data-avatar-group
-><span class="flex items-center" aria-hidden="true">@foreach ($shown as $person)<x-ui.avatar :name="$person['name']" :src="$person['src']" alt="" :size="$size" @class(['outline outline-1 outline-surface', '-ml-1.5' => ! $loop->first]) />@endforeach @if ($rest > 0)<span @class(['-ml-1.5 inline-flex shrink-0 items-center justify-center rounded-full bg-surface-muted px-0.5 font-body font-semibold leading-none text-ink outline outline-1 outline-surface ring-1 ring-inset ring-line', $disc]) data-avatar-more>+{{ $rest }}</span>@endif</span><span class="ui-avatar-tip" aria-hidden="true" data-avatar-tip>{{ $all !== '' ? $all : 'Nobody' }}</span></span>
+><span class="flex items-center" aria-hidden="true">@foreach ($shown as $person)<x-ui.avatar :name="$person['name']" :src="$person['src']" alt="" :size="$size" @class(['outline outline-1 outline-surface', '-ml-1.5' => ! $loop->first]) />@endforeach @if ($rest > 0)<span @class(['-ml-1.5 inline-flex shrink-0 items-center justify-center rounded-full bg-surface-muted px-0.5 font-body font-semibold leading-none text-ink outline outline-1 outline-surface ring-1 ring-inset ring-line', $disc]) data-avatar-more>+{{ $rest }}</span>@endif</span><span class="ui-avatar-tip" aria-hidden="true" data-avatar-tip>{{ $all !== '' ? $all : __('Nobody') }}</span></span>

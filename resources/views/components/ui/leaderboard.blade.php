@@ -12,7 +12,7 @@
     (number | compact | none: how a numeric value is shown, number), empty ("Nothing to
     rank yet."), id.
 --}}
-@props(['rows' => [], 'label' => 'Leaderboard', 'valueLabel' => null, 'format' => 'number', 'empty' => 'Nothing to rank yet.', 'id' => null])
+@props(['rows' => [], 'label' => __('Leaderboard'), 'valueLabel' => null, 'format' => 'number', 'empty' => __('Nothing to rank yet.'), 'id' => null])
 
 @php
     use TallUiKit\Support\Format;
@@ -27,7 +27,7 @@
         @php
             $change = $row['change'] ?? null;
             $current = ! empty($row['current']);
-            $sub = trim(($current ? 'You' : '').(! empty($row['sub']) ? ($current ? ' · ' : '').$row['sub'] : ''));
+            $sub = trim(($current ? __('You') : '').(! empty($row['sub']) ? ($current ? ' · ' : '').$row['sub'] : ''));
         @endphp
         <x-ui.ranked-item
             :rank="$row['rank'] ?? $i + 1"
@@ -38,6 +38,6 @@
             :aria-current="$current ? 'true' : null"
             wire:key="{{ $id }}-{{ $row['key'] ?? $i }}"
             data-leaderboard-row
-        ><span class="flex items-baseline justify-end gap-3"><span>{{ $show($row['value'] ?? '') }}@if ($valueLabel)<span class="sr-only"> {{ $valueLabel }}</span>@endif</span><span class="type-caption inline-flex w-16 shrink-0 items-center justify-end gap-1 whitespace-nowrap" data-rank-change>@if (! empty($row['new']))<span class="text-ink-body">New</span>@elseif ($change === null)<span class="sr-only">No change data</span>@elseif ((int) $change > 0)<x-ui.icon name="arrow-up" class="size-3.5 text-success-text" /><span class="text-success-text">Up {{ (int) $change }}</span>@elseif ((int) $change < 0)<x-ui.icon name="arrow-down" class="size-3.5 text-danger-text" /><span class="text-danger-text">Down {{ abs((int) $change) }}</span>@else<x-ui.icon name="minus" class="size-3.5 text-ink-muted" /><span class="text-ink-muted">Same</span>@endif</span></span></x-ui.ranked-item>
+        ><span class="flex items-baseline justify-end gap-3"><span>{{ $show($row['value'] ?? '') }}@if ($valueLabel)<span class="sr-only"> {{ $valueLabel }}</span>@endif</span><span class="type-caption inline-flex w-16 shrink-0 items-center justify-end gap-1 whitespace-nowrap" data-rank-change>@if (! empty($row['new']))<span class="text-ink-body">{{ __('New') }}</span>@elseif ($change === null)<span class="sr-only">{{ __('No change data') }}</span>@elseif ((int) $change > 0)<x-ui.icon name="arrow-up" class="size-3.5 text-success-text" /><span class="text-success-text">{{ __('Up :count', ['count' => (int) $change]) }}</span>@elseif ((int) $change < 0)<x-ui.icon name="arrow-down" class="size-3.5 text-danger-text" /><span class="text-danger-text">{{ __('Down :count', ['count' => abs((int) $change)]) }}</span>@else<x-ui.icon name="minus" class="size-3.5 text-ink-muted" /><span class="text-ink-muted">{{ __('Same') }}</span>@endif</span></span></x-ui.ranked-item>
     @endforeach
 </x-ui.ranked-list>

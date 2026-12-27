@@ -34,8 +34,8 @@
 --}}
 @props([
     'value' => [], 'suggestions' => [], 'max' => null, 'maxLength' => 50, 'pattern' => null, 'patternMessage' => null,
-    'allowCustom' => true, 'caseSensitive' => false, 'separator' => ',', 'addOnBlur' => true, 'placeholder' => 'Add a tag',
-    'size' => 'default', 'width' => null, 'invalid' => null, 'label' => null, 'removeLabel' => 'Remove', 'empty' => 'No matches',
+    'allowCustom' => true, 'caseSensitive' => false, 'separator' => ',', 'addOnBlur' => true, 'placeholder' => __('Add a tag'),
+    'size' => 'default', 'width' => null, 'invalid' => null, 'label' => null, 'removeLabel' => __('Remove'), 'empty' => __('No matches'),
 ])
 @aware(['name' => null, 'id' => null, 'hint' => null, 'error' => null, 'required' => false, 'width' => null])
 
@@ -81,7 +81,7 @@
                 @endforeach
             </ul>
         @endif
-        <ul class="flex max-w-full flex-wrap gap-1" x-show="tags.length" x-cloak aria-label="{{ $label ?? 'Tags' }}, selected" data-tag-list>
+        <ul class="flex max-w-full flex-wrap gap-1" x-show="tags.length" x-cloak aria-label="{{ $label ?? __('Tags') }}, selected" data-tag-list>
             <template x-for="(tag, index) in tags" :key="tag">
                 <li class="ui-tag" x-bind:data-tag-index="index">
                     <span class="min-w-0 wrap-anywhere" x-text="tag"></span>
@@ -170,7 +170,7 @@
     <div class="flex items-start justify-between gap-3">
         <p id="{{ $controlId }}-status" class="type-caption min-w-0 wrap-anywhere" x-bind:class="problem && 'text-danger-text!'" aria-live="polite" x-text="status" data-tag-status></p>
         @if ($max)
-            <p id="{{ $controlId }}-count" class="type-caption shrink-0 whitespace-nowrap" x-text="tags.length + ' of ' + {{ (int) $max }}" data-tag-count>{{ count($tags) }} of {{ (int) $max }}</p>
+            <p id="{{ $controlId }}-count" class="type-caption shrink-0 whitespace-nowrap" x-text="$uiText(':count of :total', { count: tags.length, total: {{ (int) $max }} })" data-tag-count>{{ __(':count of :total', ['count' => count($tags), 'total' => (int) $max]) }}</p>
         @endif
     </div>
 

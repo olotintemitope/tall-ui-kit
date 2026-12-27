@@ -6,7 +6,7 @@
     no rows), viewAll (href), viewAllLabel, loading (skeleton rows), rows (how many, 3), error (message).
     Slots: actions, default (rows).
 --}}
-@props(['title', 'description' => null, 'as' => 'ul', 'empty' => 'Nothing here yet.', 'viewAll' => null, 'viewAllLabel' => 'View all', 'loading' => false, 'rows' => 3, 'error' => null])
+@props(['title', 'description' => null, 'as' => 'ul', 'empty' => __('Nothing here yet.'), 'viewAll' => null, 'viewAllLabel' => __('View all'), 'loading' => false, 'rows' => 3, 'error' => null])
 
 @php $tag = in_array($as, ['ul', 'ol', 'dl'], true) ? $as : 'ul'; @endphp
 
@@ -18,7 +18,7 @@
     @if ($error)
         <div class="p-4"><x-ui.alert tone="danger">{{ $error }}</x-ui.alert></div>
     @elseif ($loading)
-        <x-ui.skeleton.list :rows="$rows" :label="'Loading '.$title" class="px-4" flush />
+        <x-ui.skeleton.list :rows="$rows" :label="__('Loading :what', ['what' => $title])" class="px-4" flush />
     @elseif (! $slot->hasActualContent())
         <p class="type-meta px-4 py-3">{{ $empty }}</p>
     @else

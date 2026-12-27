@@ -95,10 +95,10 @@ class DateInput
 
         return match ($mode) {
             'time' => $time($value),
-            'month' => Carbon::createFromFormat('!Y-m', $value)->format('F Y'),
-            'week' => 'Week '.(int) substr($value, 6).', '.(int) substr($value, 0, 4),
-            'datetime' => Carbon::createFromFormat('!Y-m-d', substr($value, 0, 10))->format('j M Y').', '.$time(substr($value, 11)),
-            default => Carbon::createFromFormat('!Y-m-d', $value)->format('j M Y'),
+            'month' => Carbon::createFromFormat('!Y-m', $value)->translatedFormat('F Y'),
+            'week' => __('Week :week, :year', ['week' => (int) substr($value, 6), 'year' => (int) substr($value, 0, 4)]),
+            'datetime' => Carbon::createFromFormat('!Y-m-d', substr($value, 0, 10))->translatedFormat('j M Y').', '.$time(substr($value, 11)),
+            default => Carbon::createFromFormat('!Y-m-d', $value)->translatedFormat('j M Y'),
         };
     }
 
@@ -151,7 +151,7 @@ class DateInput
                 continue;
             }
 
-            [$name, $label] = is_int($key) ? [(string) $preset, self::PRESETS[$preset] ?? null] : [(string) $key, (string) $preset];
+            [$name, $label] = is_int($key) ? [(string) $preset, isset(self::PRESETS[$preset]) ? __(self::PRESETS[$preset]) : null] : [(string) $key, (string) $preset];
 
             if (! array_key_exists($name, self::PRESETS) || $label === null) {
                 continue;

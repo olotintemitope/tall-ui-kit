@@ -7,7 +7,7 @@
     render) inside wire:ignore; the State list is re-rendered with every request.
     Props: properties (array: section name => list of rows), title (Properties), name (id prefix).
 --}}
-@props(['properties', 'title' => 'Properties', 'name' => 'dt'])
+@props(['properties', 'title' => __('Properties'), 'name' => 'dt'])
 @php $initial = ! app('livewire')->isLivewireRequest(); @endphp
 
 <section {{ $attributes->class(['mt-6 border-t border-line pt-4']) }} aria-labelledby="{{ $name }}-properties" data-dt-properties>
@@ -36,7 +36,7 @@
         @if (! empty($properties[$section]))
             <div class="mt-6">
                 <x-ui.section-label as="h3" class="mb-2">{{ $section }} ({{ count($properties[$section]) }})</x-ui.section-label>
-                <x-ui.table :caption="$section.' properties'">
+                <x-ui.table :caption="__(':section properties', ['section' => __($section)])">
                     <x-slot:head>
                         @foreach (array_keys($properties[$section][0]) as $heading)
                             <x-ui.table.th>{{ $heading }}</x-ui.table.th>

@@ -3,7 +3,7 @@
     cards use (1 column on phones, 2 from sm, `columns` from lg). One status for the grid.
     Props: count (6), columns (2 to 4), label.
 --}}
-@props(['count' => 6, 'columns' => 3, 'label' => 'Loading'])
+@props(['count' => 6, 'columns' => 3, 'label' => __('Loading')])
 
 @php
     $lg = [2 => 'lg:grid-cols-2', 3 => 'lg:grid-cols-3', 4 => 'lg:grid-cols-4'][$columns] ?? 'lg:grid-cols-3';

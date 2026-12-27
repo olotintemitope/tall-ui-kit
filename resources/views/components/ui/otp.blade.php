@@ -9,7 +9,7 @@
     Props: length (6), label, id (field-code; a second code on the same page without its
     own id gets field-code-2, so ids never repeat), error (message; marks every box aria-invalid).
 --}}
-@props(['length' => 6, 'label' => 'Verification code', 'id' => 'field-code', 'error' => null])
+@props(['length' => 6, 'label' => __('Verification code'), 'id' => 'field-code', 'error' => null])
 
 @php
     $otpCount = (int) request()->attributes->get('ui.otp.count', 0) + 1;
@@ -39,7 +39,7 @@
                 id="{{ $i === 0 ? $id : $id.'-'.$i }}"
                 name="{{ $i === 0 ? 'one-time-code' : 'one-time-code-'.$i }}"
                 autocomplete="{{ $i === 0 ? 'one-time-code' : 'off' }}"
-                aria-label="Digit {{ $i + 1 }} of {{ $length }}"
+                aria-label="{{ __('Digit :number of :total', ['number' => $i + 1, 'total' => $length]) }}"
                 @if ($error) aria-invalid="true" aria-describedby="{{ $errorId }}" @endif
                 data-otp-digit
                 data-ui="otp"

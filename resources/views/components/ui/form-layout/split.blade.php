@@ -8,7 +8,7 @@
     Props: variant (summary | preview), previewLabel ("Preview"). Slots: default (the
     form), aside (the rail or the preview).
 --}}
-@props(['variant' => 'summary', 'previewLabel' => 'Preview'])
+@props(['variant' => 'summary', 'previewLabel' => __('Preview')])
 
 <div {{ $attributes->class([
     'grid grid-cols-1 items-start gap-6',

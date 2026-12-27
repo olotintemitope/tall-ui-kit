@@ -8,7 +8,7 @@
     and navigate (wire:navigate on the logo link) from x-ui.sidebar.
 --}}
 @aware(['variant' => 'light', 'collapsible' => true, 'navigate' => true])
-@props(['home' => '/', 'search' => true, 'searchLabel' => 'Search', 'logo' => null])
+@props(['home' => '/', 'search' => true, 'searchLabel' => __('Search'), 'logo' => null])
 
 @php $tone = \TallUiKit\Support\SidebarTones::tones($variant); @endphp
 
@@ -32,15 +32,15 @@
             type="button"
             x-on:click="toggle()"
             {{-- The label carries the state (Expand or Collapse), so there is no aria-expanded as well. --}}
-            x-bind:aria-label="collapsed ? 'Expand sidebar' : 'Collapse sidebar'"
-            aria-label="Collapse sidebar"
+            x-bind:aria-label="collapsed ? @uiJs(__('Expand sidebar')) : @uiJs(__('Collapse sidebar'))"
+            aria-label="{{ __('Collapse sidebar') }}"
             data-sidebar-toggle
             @class(['flex size-8 items-center justify-center rounded-md transition-colors duration-100 focus-ring group-data-[sidebar-root=drawer]/sidebar:hidden', $tone['control']])
         >
             <x-ui.icon name="panel-left" class="size-4" />
         </button>
     @endif
-    <button type="button" x-on:click="closeDrawer()" aria-label="Close menu" @class(['hidden size-8 items-center justify-center rounded-md transition-colors duration-100 focus-ring group-data-[sidebar-root=drawer]/sidebar:flex', $tone['control']])>
+    <button type="button" x-on:click="closeDrawer()" aria-label="{{ __('Close menu') }}" @class(['hidden size-8 items-center justify-center rounded-md transition-colors duration-100 focus-ring group-data-[sidebar-root=drawer]/sidebar:flex', $tone['control']])>
         <x-ui.icon name="x" class="size-4" />
     </button>
 </div>

@@ -32,15 +32,15 @@
     'items' => null,
     'groupByDay' => false,
     'limit' => null,
-    'moreLabel' => 'Show :count more',
+    'moreLabel' => __('Show :count more'),
     'total' => null,
     'moreAction' => null,
     'timeMode' => 'relative',
     'tz' => 'Africa/Lagos',
     'now' => null,
     'headingLevel' => 3,
-    'label' => 'Activity',
-    'empty' => 'No activity yet.',
+    'label' => __('Activity'),
+    'empty' => __('No activity yet.'),
     'id' => null,
 ])
 
@@ -68,14 +68,14 @@
 
     $dayLabel = function (?Carbon $at) use ($nowAt): string {
         if (! $at) {
-            return 'Undated';
+            return __('Undated');
         }
         $days = (int) $at->copy()->startOfDay()->diffInDays($nowAt->copy()->startOfDay(), false);
 
         return match ($days) {
-            0 => 'Today',
-            1 => 'Yesterday',
-            default => $at->format('j M Y'),
+            0 => __('Today'),
+            1 => __('Yesterday'),
+            default => $at->translatedFormat('j M Y'),
         };
     };
 
@@ -136,11 +136,11 @@
                 x-bind:aria-expanded="expanded ? 'true' : 'false'"
                 x-on:click="showAll()"
                 data-timeline-more
-            >{{ $rows === null ? 'Show more' : $more }}</x-ui.button>
+            >{{ $rows === null ? __('Show more') : $more }}</x-ui.button>
         </div>
     @endif
 
     @if ($moreAction && $total !== null && $rows !== null)
-        <x-ui.load-more :shown="$rows->count()" :total="$total" :action="$moreAction" label="Show more" noun="entries" class="pl-9" />
+        <x-ui.load-more :shown="$rows->count()" :total="$total" :action="$moreAction" :label="__('Show more')" noun="entries" class="pl-9" />
     @endif
 </div>

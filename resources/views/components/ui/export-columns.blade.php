@@ -37,8 +37,8 @@
 
 <x-ui.dialog
     :name="$name"
-    title="Columns to export"
-    description="Choose the columns and put them in the order you want: drag a row, or use its arrows."
+    :title="__('Columns to export')"
+    :description="__('Choose the columns and put them in the order you want: drag a row, or use its arrows.')"
     width="lg"
     x-data="uiExportColumns({{ \TallUiKit\Support\Alpine::literal($config) }})"
     x-on:open-dialog.window="openedFor($event.detail)"
@@ -48,7 +48,7 @@
 >
     <div class="flex flex-col gap-3">
         <div x-show="columns.length > 12" @if (count($columns) <= 12) x-cloak @endif data-columns-search>
-            <x-ui.search x-model="query" size="sm" width="full" placeholder="Search columns" aria-label="Search columns" />
+            <x-ui.search x-model="query" size="sm" width="full" :placeholder="__('Search columns')" :aria-label="__('Search columns')" />
         </div>
 
         <div class="flex items-center justify-between gap-3 border-b border-line pb-2">
@@ -65,12 +65,12 @@
                     <x-ui.icon name="check" :stroke-width="3" class="pointer-events-none absolute size-3 text-on-secondary opacity-0 peer-checked:opacity-100 peer-indeterminate:opacity-0" />
                     <span class="pointer-events-none absolute h-0.5 w-2 rounded-sm bg-on-secondary opacity-0 peer-indeterminate:opacity-100" aria-hidden="true"></span>
                 </span>
-                <span class="type-body-strong select-none">Select all</span>
+                <span class="type-body-strong select-none">{{ __('Select all') }}</span>
             </label>
-            <span class="type-meta" x-text="checkedCount + ' of ' + columns.length + ' selected'">{{ collect($columns)->where('checked', true)->count() }} of {{ count($columns) }} selected</span>
+            <span class="type-meta" x-text="$uiText(':count of :total selected', { count: checkedCount, total: columns.length })">{{ __(':count of :total selected', ['count' => collect($columns)->where('checked', true)->count(), 'total' => count($columns)]) }}</span>
         </div>
 
-        <p id="{{ $hintId }}" class="sr-only">Press Alt and Arrow Up or Arrow Down to move this column, drag the handle, or use the Move up and Move down buttons.</p>
+        <p id="{{ $hintId }}" class="sr-only">{{ __('Press Alt and Arrow Up or Arrow Down to move this column, drag the handle, or use the Move up and Move down buttons.') }}</p>
 
         <ul class="-my-1 max-h-[min(24rem,50vh)] overflow-y-auto" role="list" data-column-list>
             <template x-for="(column, index) in columns" :key="column.key">
@@ -86,7 +86,7 @@
                         type="button"
                         draggable="true"
                         class="-my-0.5 flex size-6 shrink-0 cursor-grab items-center justify-center rounded-sm text-ink-muted hover:bg-surface-subtle hover:text-ink focus-ring active:cursor-grabbing"
-                        x-bind:aria-label="'Move ' + column.heading + ', position ' + (index + 1) + ' of ' + columns.length"
+                        x-bind:aria-label="$uiText('Move :name, position :position of :total', { name: column.heading, position: index + 1, total: columns.length })"
                         aria-describedby="{{ $hintId }}"
                         x-bind:data-column-handle="column.key"
                         x-on:keydown.alt.up.prevent="move(column.key, -1)"
@@ -115,7 +115,7 @@
                                 class="type-meta"
                                 x-show="column.description || column.required"
                                 x-bind:id="'{{ $name }}-col-' + column.key + '-meta'"
-                                x-text="column.required ? (column.description ? 'Required. ' + column.description : 'Required') : column.description"
+                                x-text="column.required ? @uiJs(__('Required')) + (column.description ? '. ' + column.description : '') : column.description"
                             ></span>
                         </span>
                     </label>
@@ -125,7 +125,7 @@
                         <button
                             type="button"
                             class="flex size-6 items-center justify-center rounded-sm border border-transparent text-ink-muted hover:bg-surface-subtle hover:text-ink focus-ring aria-disabled:cursor-not-allowed aria-disabled:border-dashed aria-disabled:border-control aria-disabled:bg-surface-subtle aria-disabled:hover:text-ink-muted"
-                            x-bind:aria-label="'Move ' + column.heading + ' up'"
+                            x-bind:aria-label="$uiText('Move :name up', { name: column.heading })"
                             x-bind:aria-disabled="index === 0 ? 'true' : 'false'"
                             x-on:click="nudgeUp(column.key, index)"
                             data-column-up
@@ -135,7 +135,7 @@
                         <button
                             type="button"
                             class="flex size-6 items-center justify-center rounded-sm border border-transparent text-ink-muted hover:bg-surface-subtle hover:text-ink focus-ring aria-disabled:cursor-not-allowed aria-disabled:border-dashed aria-disabled:border-control aria-disabled:bg-surface-subtle aria-disabled:hover:text-ink-muted"
-                            x-bind:aria-label="'Move ' + column.heading + ' down'"
+                            x-bind:aria-label="$uiText('Move :name down', { name: column.heading })"
                             x-bind:aria-disabled="index === columns.length - 1 ? 'true' : 'false'"
                             x-on:click="nudgeDown(column.key, index)"
                             data-column-down
@@ -150,25 +150,25 @@
         <p class="sr-only" aria-live="polite" x-text="announcement" data-column-announcer></p>
 
         <div class="flex min-h-4 flex-col gap-0.5" aria-live="polite">
-            <p class="type-caption" x-show="! canExport" x-cloak data-columns-empty>Choose at least one column to export.</p>
+            <p class="type-caption" x-show="! canExport" x-cloak data-columns-empty>{{ __('Choose at least one column to export.') }}</p>
             <p class="type-caption" x-show="canExport && format === 'pdf' && checkedCount > landscapeAfter && checkedCount <= suggestCsvAfter" x-cloak>
-                More than <span x-text="landscapeAfter"></span> columns: the PDF uses landscape pages.
+                <span x-text="$uiText('More than :count columns: the PDF uses landscape pages.', { count: landscapeAfter })"></span>
             </p>
             <p class="type-caption" x-show="canExport && format === 'pdf' && checkedCount > suggestCsvAfter" x-cloak>
-                <span x-text="checkedCount"></span> columns is a lot for a PDF page, even in landscape. CSV keeps every column readable.
+                <span x-text="$uiText(':count columns is a lot for a PDF page, even in landscape. CSV keeps every column readable.', { count: checkedCount })"></span>
             </p>
         </div>
     </div>
 
     <x-slot:footer>
         <div class="flex w-full flex-wrap items-center gap-2">
-            <x-ui.button variant="ghost" size="sm" class="mr-auto" x-on:click="reset()" data-columns-reset>Reset to default</x-ui.button>
+            <x-ui.button variant="ghost" size="sm" class="mr-auto" x-on:click="reset()" data-columns-reset>{{ __('Reset to default') }}</x-ui.button>
             <div class="ml-auto flex items-center gap-2">
                 @if (count($formatOptions) > 1)
-                    <x-ui.segmented :options="$formatOptions" :value="$format" size="sm" label="File format" x-model="format" />
+                    <x-ui.segmented :options="$formatOptions" :value="$format" size="sm" :label="__('File format')" x-model="format" />
                 @endif
-                <x-ui.button variant="outline" size="sm" x-on:click="$dispatch('close-dialog', pickerName)">Cancel</x-ui.button>
-                <x-ui.button size="sm" x-on:click="submit()" x-bind:disabled="! canExport" data-columns-export>Export</x-ui.button>
+                <x-ui.button variant="outline" size="sm" x-on:click="$dispatch('close-dialog', pickerName)">{{ __('Cancel') }}</x-ui.button>
+                <x-ui.button size="sm" x-on:click="submit()" x-bind:disabled="! canExport" data-columns-export>{{ __('Export') }}</x-ui.button>
             </div>
         </div>
     </x-slot:footer>

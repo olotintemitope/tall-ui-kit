@@ -13,5 +13,5 @@
         data-money
         x-data
         x-bind:aria-label="$store.privacy.hidden ? 'hidden value' : null"
-        x-bind:title="$store.privacy.hidden ? 'Privacy mode is on. Click the eye in the top bar or press H to reveal' : null"
+        x-bind:title="$store.privacy.hidden ? @uiJs(__('Privacy mode is on. Click the eye in the top bar or press H to reveal')) : null"
     >{{ \TallUiKit\Support\Money::format($value, $currency) }}</span></span>

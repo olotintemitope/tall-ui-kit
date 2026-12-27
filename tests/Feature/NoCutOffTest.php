@@ -21,7 +21,7 @@ it('keeps the data table loading state out of the rows and its cells wrapping', 
     $assets = file_get_contents(kit_path('resources/views/components/data-table/assets.blade.php'));
 
     expect($states)->toContain('role="row" data-dt-loading-row')->not->toMatch('/<td[^>]*role="status"/');
-    expect($index)->toContain("\$table->loaded ? \$table->announcement : 'Loading '.\$table->noun");
+    expect($index)->toContain("\$table->loaded ? \$table->announcement : __('Loading :what', ['what' => \$table->noun])");
     expect($assets)->not->toContain('text-overflow: ellipsis')->toContain('overflow-wrap: break-word')->toContain('[data-dt] .dt-t { display: block; min-width: 0; overflow-wrap: break-word; }');
 });
 

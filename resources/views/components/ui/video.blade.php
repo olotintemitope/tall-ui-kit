@@ -25,6 +25,6 @@
     >
         <source src="{{ $src }}" type="{{ $type }}">
         {{ $slot }}
-        <p class="type-meta p-4">This browser cannot play the video. <a href="{{ $src }}" class="underline">Download it</a>.</p>
+        <p class="type-meta p-4">{{ __('This browser cannot play the video.') }} <a href="{{ $src }}" class="underline">{{ __('Download it') }}</a>.</p>
     </video>
 </div>

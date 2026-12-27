@@ -28,7 +28,7 @@
 --}}
 @props([
     'steps' => [], 'current' => 1, 'model' => 'step', 'flow' => null, 'draftModel' => 'wizard', 'title' => null,
-    'backAction' => 'back', 'nextAction' => 'next', 'gotoAction' => 'goTo', 'finishLabel' => 'Continue', 'guard' => true, 'errors' => [], 'dirty' => false, 'stepper' => 'inline',
+    'backAction' => 'back', 'nextAction' => 'next', 'gotoAction' => 'goTo', 'finishLabel' => __('Continue'), 'guard' => true, 'errors' => [], 'dirty' => false, 'stepper' => 'inline',
 ])
 
 @php
@@ -51,7 +51,7 @@
     <div @class(['grid grid-cols-1 items-start gap-6', 'lg:grid-cols-[minmax(0,1fr)_360px]' => isset($aside)])>
         <x-ui.form :guard="$guard" :dirty="$dirty" wire:submit="{{ $nextAction }}" class="min-w-0" data-wizard-form>
             <x-ui.panel>
-                <x-ui.stepper :variant="$stepper === 'default' ? 'default' : 'inline'" :steps="$steps" :current="$current" clickable :action="$gotoAction" :label="$title ? $title.' steps' : 'Steps'" class="-mt-1" data-wizard-steps />
+                <x-ui.stepper :variant="$stepper === 'default' ? 'default' : 'inline'" :steps="$steps" :current="$current" clickable :action="$gotoAction" :label="$title ? __(':title steps', ['title' => $title]) : __('Steps')" class="-mt-1" data-wizard-steps />
 
                 <h2 class="type-heading rounded-sm focus-ring" tabindex="-1" wire:key="wizard-heading-{{ $current }}" x-init="arrive({{ $current }}, $el)" data-wizard-heading>{{ $label }}</h2>
 
@@ -64,9 +64,9 @@
                 <x-slot:footer>
                     <div class="flex w-full items-center gap-2 max-sm:[&>*]:flex-1">
                         @if ($current > 1)
-                            <x-ui.button variant="outline" wire:click="{{ $backAction }}" data-wizard-back>Back</x-ui.button>
+                            <x-ui.button variant="outline" wire:click="{{ $backAction }}" data-wizard-back>{{ __('Back') }}</x-ui.button>
                         @endif
-                        <x-ui.button type="submit" class="sm:ml-auto" :loading="$nextAction" data-wizard-next>{{ $last ? $finishLabel : 'Continue' }}</x-ui.button>
+                        <x-ui.button type="submit" class="sm:ml-auto" :loading="$nextAction" data-wizard-next>{{ $last ? $finishLabel : __('Continue') }}</x-ui.button>
                     </div>
                 </x-slot:footer>
             </x-ui.panel>

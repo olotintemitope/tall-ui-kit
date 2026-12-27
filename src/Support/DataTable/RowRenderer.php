@@ -59,7 +59,7 @@ final class RowRenderer
         if ($table->bulkActions !== []) {
             $out .= '<td>'.($table->selectAllMatching
                 ? '<input type="checkbox" class="dt-check" checked wire:click="deselectFromAll(\''.$id.'\')"'
-                : '<input type="checkbox" class="dt-check" wire:model.live="selected" value="'.$id.'"').' aria-label="Select row '.$label.'"></td>';
+                : '<input type="checkbox" class="dt-check" wire:model.live="selected" value="'.$id.'"').' aria-label="'.e(__('Select row')).' '.$label.'"></td>';
         }
 
         foreach ($table->columns as $column) {
@@ -69,7 +69,7 @@ final class RowRenderer
         }
 
         if ($table->rowActions !== []) {
-            $out .= '<td>'.($meta['actions'] === [] ? '' : '<button type="button" class="dt-act" aria-label="Actions for '.$label.'" aria-haspopup="menu"'
+            $out .= '<td>'.($meta['actions'] === [] ? '' : '<button type="button" class="dt-act" aria-label="'.e(__('Actions for')).' '.$label.'" aria-haspopup="menu"'
                 .' data-actions="'.e(implode(' ', $meta['actions'])).'"'
                 // Single-quoted so the JSON's double quotes need no &quot; (read with JSON.parse(dataset.hrefs)).
                 .($meta['hrefs'] !== [] ? " data-hrefs='".str_replace("'", '&#039;', htmlspecialchars((string) json_encode($meta['hrefs'], JSON_UNESCAPED_SLASHES), ENT_NOQUOTES))."'" : '')
@@ -141,7 +141,7 @@ final class RowRenderer
 
         if ($hasCheck) {
             $out .= '<th scope="col"'.($stack ? ' role="columnheader"' : '').'>'
-                .'<input type="checkbox" class="dt-check" aria-label="Select all rows on this page" wire:click="togglePage" data-fk="select-page"'
+                .'<input type="checkbox" class="dt-check" aria-label="'.e(__('Select all rows on this page')).'" wire:click="togglePage" data-fk="select-page"'
                 .($table->pageAllSelected ? ' checked' : '')
                 .' x-effect="$el.indeterminate = '.($table->pageSomeSelected ? 'true' : 'false').'"'
                 .($table->loaded ? '' : ' aria-disabled="true"').'></th>';

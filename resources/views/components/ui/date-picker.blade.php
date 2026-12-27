@@ -116,7 +116,7 @@
     $minValue = DateInput::normalize($valueMode, $min);
     $maxValue = DateInput::normalize($valueMode, $max);
 
-    $noun = ['date' => 'date', 'datetime' => 'date and time', 'time' => 'time', 'month' => 'month', 'week' => 'week', 'range' => 'dates'][$mode];
+    $noun = ['date' => __('date'), 'datetime' => __('date and time'), 'time' => __('time'), 'month' => __('month'), 'week' => __('week'), 'range' => __('dates')][$mode];
     $placeholder ??= [
         'date' => 'DD/MM/YYYY', 'datetime' => 'DD/MM/YYYY, HH:MM', 'time' => (int) $hours === 12 ? 'HH:MM am' : 'HH:MM',
         'month' => 'MM/YYYY', 'week' => 'YYYY-Www', 'range' => 'DD/MM/YYYY – DD/MM/YYYY',
@@ -162,11 +162,11 @@
     'aria-describedby' => $describedBy,
     'data-ui' => 'date',
 ])->class(['ui-date-text']) }} x-ref="text">
-<button type="button" class="ui-date-btn" x-ref="button" aria-label="Choose {{ $noun }}" aria-haspopup="dialog" aria-controls="{{ $controlId }}-popup" x-bind:aria-expanded="open" @disabled($isDisabled)><span class="ui-date-icon"></span></button>
+<button type="button" class="ui-date-btn" x-ref="button" aria-label="{{ __('Choose :what', ['what' => $noun]) }}" aria-haspopup="dialog" aria-controls="{{ $controlId }}-popup" x-bind:aria-expanded="open" @disabled($isDisabled)><span class="ui-date-icon"></span></button>
 </div>
 @foreach ($hidden as $key => $hiddenName)
 <input type="hidden" name="{{ $hiddenName }}" value="{{ $isRange ? $value[$key] : $value }}" @disabled($isDisabled) data-date-value="{{ $key }}">
 @endforeach
 <span class="sr-only" aria-live="polite" x-ref="status"></span>
-<div x-ref="popup" id="{{ $controlId }}-popup" class="ui-date-pop" wire:ignore x-show="open" x-cloak x-anchor.bottom-start.noflip.offset.6.fixed="$refs.box" role="dialog" aria-modal="true" aria-label="Choose {{ $noun }}"></div>
+<div x-ref="popup" id="{{ $controlId }}-popup" class="ui-date-pop" wire:ignore x-show="open" x-cloak x-anchor.bottom-start.noflip.offset.6.fixed="$refs.box" role="dialog" aria-modal="true" aria-label="{{ __('Choose :what', ['what' => $noun]) }}"></div>
 </div>

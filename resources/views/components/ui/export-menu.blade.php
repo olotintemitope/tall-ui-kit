@@ -25,15 +25,15 @@
     'ranges' => true,
     'range' => null,
     'align' => 'right',
-    'label' => 'Export',
+    'label' => __('Export'),
 ])
 
 @php
     use TallUiKit\Support\Exports\ExportRange;
 
-    $presets = ['all' => 'All dates'] + collect(ExportRange::PRESETS)->except('custom')->all();
+    $presets = ['all' => __('All dates')] + collect(ExportRange::PRESETS)->except('custom')->map(fn (string $label): string => __($label))->all();
     $range = is_string($range) && array_key_exists($range, $presets) ? $range : 'all';
-    $count = fn (?int $n): ?string => $n === null ? null : number_format($n).' '.($n === 1 ? 'row' : 'rows');
+    $count = fn (?int $n): ?string => $n === null ? null : trans_choice('{1} :count row|[0,*] :count rows', $n, ['count' => number_format($n)]);
     $lazy = $columns === true;
     $columns = is_array($columns) ? array_values($columns) : ($lazy ? [] : null);
     $checked = $columns === null ? 0 : collect($columns)->where('checked', true)->count();
@@ -65,12 +65,12 @@
 
         @if (in_array('csv', $formats, true))
             <x-ui.dropdown.sub label="CSV" data-export-level="csv">
-                <x-ui.dropdown.item :hint="$count($rows)" x-on:click="runExport('csv', 'filtered')" data-export="csv-filtered">Current view (filtered)</x-ui.dropdown.item>
-                <x-ui.dropdown.item :hint="$count($total)" x-on:click="runExport('csv', 'all')" data-export="csv-all">All records</x-ui.dropdown.item>
+                <x-ui.dropdown.item :hint="$count($rows)" x-on:click="runExport('csv', 'filtered')" data-export="csv-filtered">{{ __('Current view (filtered)') }}</x-ui.dropdown.item>
+                <x-ui.dropdown.item :hint="$count($total)" x-on:click="runExport('csv', 'all')" data-export="csv-all">{{ __('All records') }}</x-ui.dropdown.item>
                 @if ($selection)
                     <x-ui.dropdown.item x-show="selectedCount > 0" x-cloak x-on:click="runExport('csv', 'selected')" data-export="csv-selected">
-                        Selected rows
-                        <x-slot:hint><span x-text="selectedCount.toLocaleString('en-GB') + (selectedCount === 1 ? ' row' : ' rows')"></span></x-slot:hint>
+                        {{ __('Selected rows') }}
+                        <x-slot:hint><span x-text="selectedCount === 1 ? @uiJs(__('1 row')) : $uiText(':count rows', { count: selectedCount.toLocaleString() })"></span></x-slot:hint>
                     </x-ui.dropdown.item>
                 @endif
             </x-ui.dropdown.sub>
@@ -78,14 +78,14 @@
 
         @if (in_array('pdf', $formats, true))
             <x-ui.dropdown.sub label="PDF" data-export-level="pdf">
-                <x-ui.dropdown.item hint="Totals" x-on:click="runExport('pdf', 'summary')" data-export="pdf-summary">Summary report</x-ui.dropdown.item>
-                <x-ui.dropdown.item hint="Table" x-on:click="runExport('pdf', 'detailed')" data-export="pdf-detailed">Detailed report</x-ui.dropdown.item>
+                <x-ui.dropdown.item hint="Totals" x-on:click="runExport('pdf', 'summary')" data-export="pdf-summary">{{ __('Summary report') }}</x-ui.dropdown.item>
+                <x-ui.dropdown.item hint="Table" x-on:click="runExport('pdf', 'detailed')" data-export="pdf-detailed">{{ __('Detailed report') }}</x-ui.dropdown.item>
             </x-ui.dropdown.sub>
         @endif
 
         @if ($ranges)
             <x-ui.dropdown.separator />
-            <x-ui.dropdown.sub label="Date range" data-export-level="range">
+            <x-ui.dropdown.sub :label="__('Date range')" data-export-level="range">
                 <x-slot:hint><span x-text="rangeLabel">{{ $presets[$range] }}</span></x-slot:hint>
                 @foreach ($presets as $key => $presetLabel)
                     <x-ui.dropdown.item
@@ -107,7 +107,7 @@
                     x-on:click="openCustom()"
                     data-range="custom"
                 >
-                    Custom…
+                    {{ __('Custom…') }}
                     <x-slot:hint><x-ui.icon name="check" class="text-ink" x-show="preset === 'custom'" x-cloak /></x-slot:hint>
                 </x-ui.dropdown.item>
             </x-ui.dropdown.sub>
@@ -116,30 +116,30 @@
         @if ($columns !== null)
             <x-ui.dropdown.separator />
             <x-ui.dropdown.item x-on:click="openColumns()" data-export="columns">
-                Choose columns…
-                <x-slot:hint><span x-text="columnsLoaded ? columnsChecked + ' of ' + columnsTotal + ' columns' : ''">@unless ($lazy){{ $checked }} of {{ count($columns) }} columns @endunless</span></x-slot:hint>
+                {{ __('Choose columns…') }}
+                <x-slot:hint><span x-text="columnsLoaded ? $uiText(':count of :total columns', { count: columnsChecked, total: columnsTotal }) : ''">@unless ($lazy){{ __(':count of :total columns', ['count' => $checked, 'total' => count($columns)]) }} @endunless</span></x-slot:hint>
             </x-ui.dropdown.item>
         @endif
     </x-ui.dropdown>
 
     @if ($ranges)
-        <x-ui.dialog :name="$name.'-range'" title="Custom date range" description="Dates are in Lagos time (WAT)." width="sm">
+        <x-ui.dialog :name="$name.'-range'" :title="__('Custom date range')" :description="__('Dates are in Lagos time (WAT).')" width="sm">
             <div class="flex flex-col gap-4">
                 <div class="grid grid-cols-2 gap-3">
                     <div class="flex flex-col gap-1.5">
-                        <label for="{{ $name }}-range-from" class="type-field-label">From</label>
+                        <label for="{{ $name }}-range-from" class="type-field-label">{{ __('From') }}</label>
                         <x-ui.date id="{{ $name }}-range-from" x-model="draftFrom" width="full" x-bind:aria-invalid="rangeError ? 'true' : null" aria-describedby="{{ $name }}-range-error" />
                     </div>
                     <div class="flex flex-col gap-1.5">
-                        <label for="{{ $name }}-range-to" class="type-field-label">To</label>
+                        <label for="{{ $name }}-range-to" class="type-field-label">{{ __('To') }}</label>
                         <x-ui.date id="{{ $name }}-range-to" x-model="draftTo" width="full" x-bind:aria-invalid="rangeError ? 'true' : null" aria-describedby="{{ $name }}-range-error" />
                     </div>
                 </div>
                 <p id="{{ $name }}-range-error" class="type-caption text-danger-text!" x-show="rangeError" x-text="rangeError" aria-live="polite"></p>
             </div>
             <x-slot:footer>
-                <x-ui.button variant="outline" size="sm" x-on:click="$dispatch('close-dialog', dialogs.range)">Cancel</x-ui.button>
-                <x-ui.button size="sm" x-on:click="applyCustom()">Apply range</x-ui.button>
+                <x-ui.button variant="outline" size="sm" x-on:click="$dispatch('close-dialog', dialogs.range)">{{ __('Cancel') }}</x-ui.button>
+                <x-ui.button size="sm" x-on:click="applyCustom()">{{ __('Apply range') }}</x-ui.button>
             </x-slot:footer>
         </x-ui.dialog>
     @endif

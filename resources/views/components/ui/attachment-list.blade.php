@@ -14,7 +14,7 @@
     retryAction, removeAction, newTab, empty.
 --}}
 @props([
-    'items' => [], 'label' => 'Attachments', 'variant' => 'row', 'columns' => 3, 'actions' => [],
+    'items' => [], 'label' => __('Attachments'), 'variant' => 'row', 'columns' => 3, 'actions' => [],
     'downloadAction' => null, 'cancelAction' => null, 'retryAction' => null, 'removeAction' => null, 'newTab' => false, 'empty' => null,
 ])
 
@@ -42,7 +42,7 @@
                 as="li"
                 :variant="$variant"
                 :key="$itemKey"
-                :name="$item['name'] ?? 'Untitled'"
+                :name="$item['name'] ?? __('Untitled')"
                 :size="$item['size'] ?? null"
                 :meta="$item['meta'] ?? null"
                 :type="$item['type'] ?? null"

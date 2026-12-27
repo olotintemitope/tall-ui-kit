@@ -106,12 +106,12 @@ class Format
         $days = (int) $at->copy()->startOfDay()->diffInDays($now->copy()->startOfDay(), true);
 
         return match (true) {
-            $abs < 60 => 'Just now',
-            $abs < 3600 => $future ? 'in '.intdiv($abs, 60).'m' : intdiv($abs, 60).'m ago',
-            $abs < 86400 && $days === 0 => $future ? 'in '.intdiv($abs, 3600).'h' : intdiv($abs, 3600).'h ago',
-            $days === 1 => $future ? 'Tomorrow' : 'Yesterday',
-            $days <= 30 => $future ? "in {$days} days" : "{$days} days ago",
-            default => $at->format('j M Y'),
+            $abs < 60 => __('Just now'),
+            $abs < 3600 => __($future ? 'in :time' : ':time ago', ['time' => intdiv($abs, 60).'m']),
+            $abs < 86400 && $days === 0 => __($future ? 'in :time' : ':time ago', ['time' => intdiv($abs, 3600).'h']),
+            $days === 1 => $future ? __('Tomorrow') : __('Yesterday'),
+            $days <= 30 => __($future ? 'in :count days' : ':count days ago', ['count' => $days]),
+            default => $at->translatedFormat('j M Y'),
         };
     }
 }

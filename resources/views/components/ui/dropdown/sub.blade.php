@@ -72,7 +72,7 @@
             class="flex w-full min-h-8 py-1.5 select-none items-center gap-2 rounded-md px-2 font-body text-body text-left text-ink-muted outline-none transition-colors duration-100 hover:bg-surface-subtle hover:text-ink focus:bg-surface-subtle focus:text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus sm:hidden [&_svg]:size-4"
         >
             <x-ui.icon name="chevron-left" />
-            Back
+            {{ __('Back') }}
         </button>
         <div role="separator" class="-mx-1 my-1 h-px bg-line sm:hidden"></div>
         {{ $slot }}

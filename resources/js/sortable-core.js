@@ -12,6 +12,8 @@
  * Livewire component, plus a bubbling `ui-sort` event.
  */
 
+import { t } from './text.js';
+
 const EDGE = 48;
 let drag = null;
 let keyboard = null;
@@ -39,7 +41,7 @@ function commit(list, item, from, to) {
     const wire = window.Livewire.find(host.getAttribute('wire:id'));
     if (!wire) return;
     Promise.resolve(typeof wire.call === 'function' ? wire.call(action, order) : wire[action](order)).catch(() => {
-        announce(list, 'The new order could not be saved.');
+        announce(list, t('The new order could not be saved.'));
     });
 }
 
@@ -72,7 +74,7 @@ function pointerDown(event) {
     list.setAttribute('data-sorting', '');
     item.setAttribute('data-dragging', '');
     all.forEach((el) => el !== item && el.setAttribute('data-sort-shift', ''));
-    announce(list, `Picked up ${labelOf(item)}. Position ${from + 1} of ${all.length}.`);
+    announce(list, t('Picked up :name. Position :position of :total.', { name: labelOf(item), position: from + 1, total: all.length }));
 }
 
 function update() {
@@ -131,11 +133,11 @@ function finishPointer(cancel) {
     if (target !== from) moveTo(list, item, target);
     handle.focus({ preventScroll: true });
     if (cancel || target === from) {
-        announce(list, `${labelOf(item)} dropped. Position ${from + 1} of ${all.length}, unchanged.`);
+        announce(list, t(':name dropped. Position :position of :total, unchanged.', { name: labelOf(item), position: from + 1, total: all.length }));
 
         return;
     }
-    announce(list, `${labelOf(item)} dropped. Position ${target + 1} of ${all.length}.`);
+    announce(list, t(':name dropped. Position :position of :total.', { name: labelOf(item), position: target + 1, total: all.length }));
     commit(list, item, from, target);
 }
 
@@ -163,7 +165,7 @@ function keyDown(event) {
         keyboard = { list, item, handle, from: index, moving: false };
         item.setAttribute('data-grabbed', '');
         handle.setAttribute('aria-pressed', 'true');
-        announce(list, `Picked up ${labelOf(item)}. Position ${index + 1} of ${all.length}. Use the arrow keys to move, Space to drop, Escape to cancel.`);
+        announce(list, t('Picked up :name. Position :position of :total. Use the arrow keys to move, Space to drop, Escape to cancel.', { name: labelOf(item), position: index + 1, total: all.length }));
 
         return;
     }
@@ -173,12 +175,12 @@ function keyDown(event) {
     if (target !== undefined) {
         event.preventDefault();
         if (target < 0 || target >= all.length || target === index) {
-            announce(list, `${labelOf(item)} is at position ${index + 1} of ${all.length}.`);
+            announce(list, t(':name is at position :position of :total.', { name: labelOf(item), position: index + 1, total: all.length }));
 
             return;
         }
         slide(list, item, handle, target);
-        announce(list, `${labelOf(item)} moved to position ${target + 1} of ${all.length}.`);
+        announce(list, t(':name moved to position :position of :total.', { name: labelOf(item), position: target + 1, total: all.length }));
     } else if (pick) {
         event.preventDefault();
         drop(false);
@@ -214,12 +216,12 @@ function drop(cancel) {
     if (cancel) {
         moveTo(list, item, from);
         handle.focus({ preventScroll: true });
-        announce(list, `Cancelled. ${labelOf(item)} is back at position ${from + 1} of ${total}.`);
+        announce(list, t('Cancelled. :name is back at position :position of :total.', { name: labelOf(item), position: from + 1, total: total }));
 
         return;
     }
     const to = items(list).indexOf(item);
-    announce(list, `${labelOf(item)} dropped. Position ${to + 1} of ${total}.`);
+    announce(list, t(':name dropped. Position :position of :total.', { name: labelOf(item), position: to + 1, total: total }));
     commit(list, item, from, to);
 }
 
@@ -240,14 +242,14 @@ function moveClick(event) {
     const from = all.indexOf(item);
     const to = button.dataset.sortableMove === 'up' ? from - 1 : from + 1;
     if (to < 0 || to >= all.length) {
-        announce(list, `${labelOf(item)} is at position ${from + 1} of ${all.length}.`);
+        announce(list, t(':name is at position :position of :total.', { name: labelOf(item), position: from + 1, total: all.length }));
 
         return;
     }
     moveTo(list, item, to);
     button.focus({ preventScroll: true });
     item.scrollIntoView({ block: 'nearest' });
-    announce(list, `${labelOf(item)} moved to position ${to + 1} of ${all.length}.`);
+    announce(list, t(':name moved to position :position of :total.', { name: labelOf(item), position: to + 1, total: all.length }));
     commit(list, item, from, to);
 }
 

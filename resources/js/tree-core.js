@@ -5,6 +5,8 @@
  * `component` is the Alpine object; its `value` is x-modelable.
  */
 
+import { t } from './text.js';
+
 const MAX_CHILDREN = 500;
 const icon = (name) => {
     // The same Lucide paths x-ui.icon prints (chevron-right, check, minus).
@@ -137,7 +139,7 @@ export function mount(component, o) {
         if (!server) return;
         item.dataset.loading = '1';
         item.setAttribute('aria-busy', 'true');
-        status.textContent = 'Loading';
+        status.textContent = t('Loading');
         try {
             const result = await server.call(o.lazy, item.dataset.id);
             const list = (Array.isArray(result) ? result : []).filter(valid).slice(0, MAX_CHILDREN);
@@ -151,12 +153,12 @@ export function mount(component, o) {
                 item.removeAttribute('aria-expanded');
                 item.querySelector(':scope > .ui-tree-row .ui-tree-twisty').replaceChildren();
             }
-            say(list.length ? `${labelOf(item)}: ${list.length} ${list.length === 1 ? 'item' : 'items'} loaded.` : `${labelOf(item)} is empty.`);
+            say(list.length ? t(list.length === 1 ? ':name: 1 item loaded.' : ':name: :count items loaded.', { name: labelOf(item), count: list.length }) : t(':name is empty.', { name: labelOf(item) }));
             if (o.mode === 'check') syncChecks();
         } catch {
             item.setAttribute('aria-expanded', 'false');
-            status.textContent = 'Could not load';
-            say(`Could not load ${labelOf(item)}. Press Right arrow to try again.`);
+            status.textContent = t('Could not load');
+            say(t('Could not load :name. Press Right arrow to try again.', { name: labelOf(item) }));
         } finally {
             item.removeAttribute('aria-busy');
             delete item.dataset.loading;

@@ -26,7 +26,7 @@
     (the list's accessible name, "Reorder list"), bordered (true), disabled, id. Slot:
     x-ui.sortable.item rows when `items` is not given.
 --}}
-@props(['items' => null, 'action' => null, 'label' => 'Reorder list', 'bordered' => true, 'disabled' => false, 'id' => null])
+@props(['items' => null, 'action' => null, 'label' => __('Reorder list'), 'bordered' => true, 'disabled' => false, 'id' => null])
 
 @php
     // Not from the items: their order changes, and the rows' wire:keys must not.
@@ -34,7 +34,7 @@
 @endphp
 
 <div {{ $attributes->class(['min-w-0']) }} data-sortable-root>
-    <p id="{{ $id }}-help" class="sr-only">Press Space or Enter to pick up a row, the arrow keys to move it, Space or Enter to drop it and Escape to cancel.</p>
+    <p id="{{ $id }}-help" class="sr-only">{{ __('Press Space or Enter to pick up a row, the arrow keys to move it, Space or Enter to drop it and Escape to cancel.') }}</p>
     <ul
         id="{{ $id }}"
         aria-label="{{ $label }}"

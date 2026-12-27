@@ -17,7 +17,7 @@
         <div class="flex min-h-10 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-line py-1 pl-3 pr-1">
             <span class="type-caption wrap-anywhere">{{ $label }}</span>
             @if ($copy)
-                <x-ui.copy-button size="sm" variant="label" :value="html_entity_decode(strip_tags((string) $slot), ENT_QUOTES | ENT_HTML5)" :aria-label="$label ? 'Copy '.$label : 'Copy code'" />
+                <x-ui.copy-button size="sm" variant="label" :value="html_entity_decode(strip_tags((string) $slot), ENT_QUOTES | ENT_HTML5)" :aria-label="$label ? __('Copy :what', ['what' => $label]) : __('Copy code')" />
             @endif
         </div>
     @endif

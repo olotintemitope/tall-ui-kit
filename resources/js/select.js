@@ -23,6 +23,8 @@
  * trigger (they bubble: x-ui.form's dirty flag, x-on:change on the component).
  */
 
+import { t } from './text.js';
+
 const PAGE = 10;
 const live = new Set();
 
@@ -119,7 +121,7 @@ document.addEventListener('alpine:init', () => {
                 if (on) labels.push(o.label);
             });
             const label = this.$root.querySelector('[data-select-label]');
-            this.text = labels.length ? labels.join(', ') : (this.multiple ? (label?.dataset.none ?? 'None selected') : '');
+            this.text = labels.length ? labels.join(', ') : (this.multiple ? (label?.dataset.none ?? t('None selected')) : '');
             this.syncInputs(this.multiple ? options.filter((o) => chosen.has(o.value)).map((o) => o.value) : [options[single]?.value ?? '']);
         },
 

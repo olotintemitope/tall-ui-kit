@@ -5,7 +5,7 @@
     linked. Props: name, title, description, confirmLabel (Delete), action, params,
     confirmText.
 --}}
-@props(['name', 'title', 'description' => null, 'confirmLabel' => 'Delete', 'action' => null, 'params' => [], 'confirmText' => null])
+@props(['name', 'title', 'description' => null, 'confirmLabel' => __('Delete'), 'action' => null, 'params' => [], 'confirmText' => null])
 
 @php $fieldId = 'confirm-'.$name.'-type'; @endphp
 
@@ -22,7 +22,7 @@
     {{ $attributes }}
 >
     @if ($confirmText)
-        <x-ui.field :label="'Type '.$confirmText.' to confirm'" :id="$fieldId" :hint="$confirmLabel.' stays unavailable until the text matches.'">
+        <x-ui.field :label="__('Type :text to confirm', ['text' => $confirmText])" :id="$fieldId" :hint="__(':action stays unavailable until the text matches.', ['action' => $confirmLabel])">
             <x-ui.input :id="$fieldId" x-model="typed" autocomplete="off" spellcheck="false" width="full" data-confirm-type />
         </x-ui.field>
     @endif

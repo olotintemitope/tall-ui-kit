@@ -24,8 +24,8 @@
     'value' => null,
     'variant' => 'label',
     'size' => 'default',
-    'label' => 'Copy',
-    'copiedLabel' => 'Copied',
+    'label' => __('Copy'),
+    'copiedLabel' => __('Copied'),
     'toast' => false,
     'scoped' => true,
     'joined' => null,
@@ -79,7 +79,7 @@
                 <x-ui.copy-icons :state="$state" />
             </button>
             <x-slot:content>
-                <span x-text="copied ? @uiJs($copiedLabel) : (failed ? 'Press ' + shortcut + ' to copy' : @uiJs($label))">{{ $state === 'copied' ? $copiedLabel : ($state === 'failed' ? 'Press Ctrl+C to copy' : $label) }}</span>
+                <span x-text="copied ? @uiJs($copiedLabel) : (failed ? $uiText('Press :shortcut to copy', { shortcut: shortcut }) : @uiJs($label))">{{ $state === 'copied' ? $copiedLabel : ($state === 'failed' ? __('Press :shortcut to copy', ['shortcut' => 'Ctrl+C']) : $label) }}</span>
             </x-slot:content>
         </x-ui.tooltip>
     @else
@@ -108,7 +108,7 @@
             x-effect="$uiDescribedBy($el.previousElementSibling, failed ? $id('copy-hint') : null)"
             class="pointer-events-none z-[60] w-max max-w-xs wrap-anywhere rounded-md bg-secondary px-2 py-1 font-body text-caption font-medium text-on-secondary"
             data-copy-hint
-        >Press <span x-text="shortcut">Ctrl+C</span> to copy</span>
+         x-text="$uiText('Press :shortcut to copy', { shortcut: shortcut })">{{ __('Press :shortcut to copy', ['shortcut' => 'Ctrl+C']) }}</span>
     @endif
 @if ($scoped)
     <span class="sr-only" aria-live="polite" x-text="message" data-copy-status></span>

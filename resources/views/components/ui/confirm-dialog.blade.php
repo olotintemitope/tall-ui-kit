@@ -5,6 +5,6 @@
     `confirmed` with the name when there is no action). Destructive is the default
     here, as before. New code uses x-ui.confirm or x-ui.confirm.destructive.
 --}}
-@props(['name', 'title', 'description' => null, 'confirmLabel' => 'Delete', 'action' => null, 'variant' => 'destructive'])
+@props(['name', 'title', 'description' => null, 'confirmLabel' => __('Delete'), 'action' => null, 'variant' => 'destructive'])
 
 <x-ui.confirm :name="$name" :title="$title" :description="$description" :confirm-label="$confirmLabel" :action="$action" :variant="in_array($variant, ['destructive', 'danger'], true) ? 'destructive' : 'default'" {{ $attributes }} />

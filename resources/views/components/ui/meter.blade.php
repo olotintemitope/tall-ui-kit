@@ -11,7 +11,7 @@
 --}}
 @props([
     'label', 'value', 'min' => 0, 'max' => 100, 'low' => null, 'high' => null, 'optimum' => null,
-    'format' => 'percent', 'valueText' => null, 'words' => ['Good', 'Fair', 'Poor'], 'id' => null,
+    'format' => 'percent', 'valueText' => null, 'words' => [__('Good'), __('Fair'), __('Poor')], 'id' => null,
 ])
 
 @php

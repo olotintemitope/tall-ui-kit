@@ -5,7 +5,7 @@
     chart-accent); anything else falls back to chart-1.
     Props: segments (list of {label, value, color}), label (accessible name), empty.
 --}}
-@props(['segments' => [], 'label' => 'Breakdown', 'empty' => 'Nothing to show.'])
+@props(['segments' => [], 'label' => __('Breakdown'), 'empty' => __('Nothing to show.')])
 
 @php
     $total = collect($segments)->sum('value');

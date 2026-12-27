@@ -7,7 +7,7 @@
 @props(['sub' => true])
 
 <div {{ $attributes->class(['border-r border-b border-line px-4 py-3']) }} data-skeleton="stat">
-    <dt class="sr-only">Loading</dt>
+    <dt class="sr-only">{{ __('Loading') }}</dt>
     <dd aria-hidden="true">
         <x-ui.skeleton.line role="label" width="w-20" />
         <x-ui.skeleton.line role="figure" width="w-16" class="mt-1" />

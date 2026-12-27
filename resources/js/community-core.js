@@ -4,6 +4,8 @@
  * arrow keys) and poll voting. Each action is one Livewire call on the closest
  * component; a false return or a failed request puts the state back and shows a toast.
  */
+import { t } from './text.js';
+
 const UNITS = ['', 'k', 'M', 'B', 'T'];
 const full = new Intl.NumberFormat('en');
 
@@ -53,7 +55,7 @@ function setLike(button, on, count) {
     const shown = button.querySelector('[data-post-like-count]');
     const spoken = button.querySelector('[data-post-like-spoken]');
     if (shown) shown.textContent = compact(count);
-    if (spoken) spoken.textContent = `${full.format(count)} ${count === 1 ? 'like' : 'likes'}`;
+    if (spoken) spoken.textContent = count === 1 ? t('1 like') : t(':count likes', { count: full.format(count) });
 }
 
 function like(button) {
@@ -63,7 +65,7 @@ function like(button) {
     const count = Number(button.dataset.count) || 0;
     setLike(button, !was, Math.max(0, count + (was ? -1 : 1)));
     emit(button, 'ui-like', { key: post?.dataset.key, on: !was });
-    call(button, post?.dataset.likeAction, [post?.dataset.key, !was], () => setLike(button, was, count), 'Your like was not saved. Try again.');
+    call(button, post?.dataset.likeAction, [post?.dataset.key, !was], () => setLike(button, was, count), t('Your like was not saved. Try again.'));
 }
 
 /* ---------- Reactions ---------- */
@@ -85,7 +87,7 @@ function react(button) {
     setReaction(button, !was, next);
     if (next < 1) group.querySelector('[data-reaction-trigger]')?.focus();
     emit(button, 'ui-react', { subject: group.dataset.subject ?? null, reaction, on: !was });
-    call(button, group.dataset.action, [group.dataset.subject ?? null, reaction], () => setReaction(button, was, count), 'Your reaction was not saved. Try again.');
+    call(button, group.dataset.action, [group.dataset.subject ?? null, reaction], () => setReaction(button, was, count), t('Your reaction was not saved. Try again.'));
 }
 
 function pick(option) {
@@ -101,7 +103,7 @@ function pick(option) {
         return;
     }
     emit(group, 'ui-react', { subject: group.dataset.subject ?? null, reaction, on: true });
-    call(group, group.dataset.action, [group.dataset.subject ?? null, reaction], () => {}, 'Your reaction was not saved. Try again.');
+    call(group, group.dataset.action, [group.dataset.subject ?? null, reaction], () => {}, t('Your reaction was not saved. Try again.'));
 }
 
 const open = new Map();
@@ -179,7 +181,7 @@ function follow(button) {
     const was = button.getAttribute('aria-pressed') === 'true';
     setFollow(button, !was);
     emit(button, 'ui-follow', { key: button.dataset.key, on: !was });
-    call(button, host?.dataset.followAction, [button.dataset.key, !was], () => setFollow(button, was), was ? 'You are still following. Try again.' : 'The follow was not saved. Try again.');
+    call(button, host?.dataset.followAction, [button.dataset.key, !was], () => setFollow(button, was), was ? t('You are still following. Try again.') : t('The follow was not saved. Try again.'));
 }
 
 /* ---------- Share ---------- */
@@ -193,8 +195,8 @@ function share(button) {
         return;
     }
     Promise.resolve(navigator.clipboard?.writeText(url))
-        .then(() => toast('Link copied.', 'success'))
-        .catch(() => toast('The link could not be copied.'));
+        .then(() => toast(t('Link copied.'), 'success'))
+        .catch(() => toast(t('The link could not be copied.')));
 }
 
 /* ---------- Poll ---------- */
@@ -204,7 +206,7 @@ export function vote(form) {
     const error = poll.querySelector('[data-poll-error]');
     const choices = [...form.querySelectorAll('[data-poll-choice]:checked')].map((input) => input.value);
     if (!choices.length) {
-        error.textContent = 'Choose an option.';
+        error.textContent = t('Choose an option.');
         form.querySelector('[data-poll-choice]')?.focus();
 
         return;
@@ -215,7 +217,7 @@ export function vote(form) {
     submit?.setAttribute('aria-busy', 'true');
     emit(form, 'ui-vote', { key: poll.dataset.key, choices });
     const id = poll.id;
-    call(form, poll.dataset.action, [poll.dataset.key, choices], () => {}, 'Your vote was not saved. Try again.').finally(() => {
+    call(form, poll.dataset.action, [poll.dataset.key, choices], () => {}, t('Your vote was not saved. Try again.')).finally(() => {
         submit?.removeAttribute('aria-busy');
         // The form is replaced by the results: focus follows once the morph lands (the kit's
         // focus keeper may have parked focus on a heading meanwhile; never take it from a control).

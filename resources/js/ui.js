@@ -1,3 +1,4 @@
+import { t } from './text.js';
 import './anchor';
 import { storageKey } from './storage';
 import './defer';
@@ -89,7 +90,7 @@ document.addEventListener('alpine:init', () => {
             this.on = on;
             document.documentElement.dataset.focus = on ? 'on' : 'off';
             writeFocus(this.area, on);
-            this.message = on ? 'Focus mode on. Press Escape to exit.' : 'Focus mode off.';
+            this.message = on ? t('Focus mode on. Press Escape to exit.') : t('Focus mode off.');
 
             if (!isTypingTarget(document.activeElement)) {
                 requestAnimationFrame(() => document.querySelector('[data-focus-toggle]')?.focus({ preventScroll: true }));
@@ -170,7 +171,7 @@ document.addEventListener('alpine:init', () => {
                 .map((item) => ({
                     ...item,
                     key: `command:${item.command}`,
-                    label: item.command === 'focus-mode' && Alpine.store('focusMode').on ? 'Exit focus mode' : item.label,
+                    label: item.command === 'focus-mode' && Alpine.store('focusMode').on ? t('Exit focus mode') : item.label,
                 }));
 
             return [...this.items.map((item) => ({ ...item, key: item.href })), ...commands];
@@ -330,14 +331,14 @@ document.addEventListener('alpine:init', () => {
                 await navigator.clipboard.writeText(value);
             } catch {
                 this.select(value);
-                this.announce('failed', `Copy failed. Press ${this.shortcut} to copy.`);
+                this.announce('failed', t('Copy failed. Press :shortcut to copy.', { shortcut: this.shortcut }));
 
                 return;
             }
 
-            this.announce('copied', 'Copied to clipboard');
+            this.announce('copied', t('Copied to clipboard'));
             if (options.toast) {
-                window.dispatchEvent(new CustomEvent('toast', { detail: { type: 'success', message: 'Copied to clipboard.' } }));
+                window.dispatchEvent(new CustomEvent('toast', { detail: { type: 'success', message: t('Copied to clipboard.') } }));
             }
             this.timer = setTimeout(() => {
                 this.state = 'idle';

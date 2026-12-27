@@ -99,6 +99,7 @@ Recommended in `config/blade-icons.php`: `'components' => ['disabled' => true]`,
 | Data table: `WithDataTable` trait, `Column`, `Filter`, `Action`, `TableView`, `RowRenderer` | `src/Livewire/Concerns`, `src/Support/DataTable` |
 | Charts: `ChartPlot`, `NiceScale`, `TickThinning` | `src/Support/Charts` |
 | Support: `Format`, `Money` (NGN and USD), `FormControl`, `LucideIcons`, `Embed`, `KitContrast`, `SidebarContrast`, `SidebarTones`, `Exports\ExportColumn`, `Exports\ExportRange` | `src/Support` |
+| The kit's words in Spanish, French, Hausa, Igbo, Nigerian Pidgin and Yoruba ([languages](docs/javascript.md#languages)) | `lang/*.json` |
 | Colour scheme: `ColorScheme`, `ColorSchemeStore` (session by default), `WithColorScheme` | `src/Support/ColorScheme`, `src/Livewire/Concerns` |
 
 Not in the package (app code): navigation data, shells and command palette data, the export pipeline (`WithExports`, writer, Dompdf), the notification inbox, and any business components.

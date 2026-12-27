@@ -32,7 +32,7 @@
     $active ??= ! $disabled && ! $external && $href !== '#' && SidebarTones::isActive($href);
     $reasonId = $disabled && $reason ? 'nav-reason-'.\Illuminate\Support\Str::slug($text).'-'.substr(md5($href.$text), 0, 6) : null;
     $tip = trim($text.($count !== null ? ' '.number_format($count) : ''));
-    $railName = $external ? $tip.' (opens in new tab)' : $tip;
+    $railName = $external ? $tip.' '.__('(opens in new tab)') : $tip;
 @endphp
 
 <li x-data="{ tip: false }" {{ $attributes->only(['wire:key'])->merge(['data-nav-row' => '']) }}>
@@ -65,7 +65,7 @@
         @endif
         <span @class(['flex-1 wrap-anywhere rail:hidden', 'underline decoration-dashed underline-offset-4' => $disabled])>{{ $text }}@if ($external)<span class="sr-only"> (opens in new tab)</span><x-ui.icon name="arrow-up-right" class="ml-0.5 inline-block size-3.5 align-[-2px]" />@endif</span>
         @if ($new)
-            <span @class(['shrink-0 rounded-sm border px-1 font-body text-caption font-medium rail:hidden', $tone['tag']]) data-nav-new>New</span>
+            <span @class(['shrink-0 rounded-sm border px-1 font-body text-caption font-medium rail:hidden', $tone['tag']]) data-nav-new>{{ __('New') }}</span>
         @endif
         @if ($badge)
             <x-ui.badge :variant="$badgeVariant" size="sm" class="shrink-0 rail:hidden" data-nav-badge>{{ $badge }}</x-ui.badge>

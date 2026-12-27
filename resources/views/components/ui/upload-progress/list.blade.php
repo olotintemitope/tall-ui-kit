@@ -17,7 +17,7 @@
     Props: for (the wire:model property, required), multiple (false), removeAction,
     label ("Uploads": names the list).
 --}}
-@props(['for', 'multiple' => false, 'removeAction' => null, 'label' => 'Uploads'])
+@props(['for', 'multiple' => false, 'removeAction' => null, 'label' => __('Uploads')])
 
 <div
     x-data="uiUploadProgress(@uiJs(['model' => $for, 'multiple' => (bool) $multiple, 'removeAction' => $removeAction]))"
@@ -41,14 +41,14 @@
                         <p class="type-meta" x-bind:class="file.status === 'failed' && 'text-danger-text!'" x-text="meta(file)"></p>
                     </div>
                     <div class="ui-progress-track relative h-1 overflow-hidden rounded-sm" x-show="file.status !== 'done'" x-bind:data-tone="file.status === 'failed' ? 'danger' : 'default'">
-                        <progress class="ui-progress" max="100" x-bind:value="file.progress" x-bind:aria-label="'Upload of ' + file.name" x-bind:aria-valuetext="word(file)"></progress>
+                        <progress class="ui-progress" max="100" x-bind:value="file.progress" x-bind:aria-label="$uiText('Upload of :name', { name: file.name })" x-bind:aria-valuetext="word(file)"></progress>
                         <span class="ui-progress-fill" aria-hidden="true" x-bind:style="'transform: scaleX(' + file.progress / 100 + ')'"></span>
                     </div>
                 </div>
                 <div class="flex shrink-0 items-center gap-1">
-                    <x-ui.button variant="ghost" size="sm" type="button" x-show="file.status === 'uploading'" x-bind:aria-label="'Cancel upload of ' + file.name" x-on:click="cancel()" data-upload-action="cancel">Cancel</x-ui.button>
-                    <x-ui.button variant="ghost" size="sm" type="button" x-show="file.status === 'failed'" x-bind:aria-label="'Retry upload of ' + file.name" x-on:click="retry()" data-upload-action="retry">Retry</x-ui.button>
-                    <x-ui.button variant="ghost" size="sm" type="button" x-show="file.status === 'done' || file.status === 'failed'" x-bind:aria-label="'Remove ' + file.name" x-on:click="remove(index)" data-upload-action="remove">Remove</x-ui.button>
+                    <x-ui.button variant="ghost" size="sm" type="button" x-show="file.status === 'uploading'" x-bind:aria-label="$uiText('Cancel upload of :name', { name: file.name })" x-on:click="cancel()" data-upload-action="cancel">{{ __('Cancel') }}</x-ui.button>
+                    <x-ui.button variant="ghost" size="sm" type="button" x-show="file.status === 'failed'" x-bind:aria-label="$uiText('Retry upload of :name', { name: file.name })" x-on:click="retry()" data-upload-action="retry">{{ __('Retry') }}</x-ui.button>
+                    <x-ui.button variant="ghost" size="sm" type="button" x-show="file.status === 'done' || file.status === 'failed'" x-bind:aria-label="$uiText('Remove :name', { name: file.name })" x-on:click="remove(index)" data-upload-action="remove">{{ __('Remove') }}</x-ui.button>
                 </div>
             </li>
         </template>

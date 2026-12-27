@@ -69,7 +69,7 @@ final class TableView
     {
         foreach ($this->columns as $column) {
             if ($column->key === $this->sort) {
-                return $column->label.' '.($this->direction === 'asc' ? 'ascending' : 'descending');
+                return __($this->direction === 'asc' ? ':column ascending' : ':column descending', ['column' => $column->label]);
             }
         }
 
@@ -78,6 +78,6 @@ final class TableView
 
     public function count(int $n, ?string $noun = null): string
     {
-        return number_format($n).' '.($n === 1 ? 'result' : 'results');
+        return trans_choice('{1} :count result|[0,*] :count results', $n, ['count' => number_format($n)]);
     }
 }

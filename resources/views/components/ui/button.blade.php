@@ -102,7 +102,7 @@
     >
         <span @class(['inline-flex items-center gap-1.5', 'opacity-0' => $isBusy]) @unless ($isBusy) wire:loading.delay.short.class="opacity-0" @if ($target) wire:target="{{ $target }}" @endif @endunless>{{ $slot }}</span>
         <span @class(['absolute inset-0 items-center justify-center', 'flex' => $isBusy, 'hidden' => ! $isBusy]) @unless ($isBusy) wire:loading.delay.short.flex @if ($target) wire:target="{{ $target }}" @endif @endunless>
-            <x-ui.spinner :tone="$spinner" label="Loading" :announce="false" />
+            <x-ui.spinner :tone="$spinner" :label="__('Loading')" :announce="false" />
         </span>
     </button>
 @else

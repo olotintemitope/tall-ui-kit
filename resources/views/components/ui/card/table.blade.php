@@ -7,7 +7,7 @@
     Slots: actions, head (x-ui.table.th cells), default (x-ui.table.row rows), footer
     (replaces the pagination).
 --}}
-@props(['title', 'description' => null, 'caption' => null, 'paginator' => null, 'livewire' => false, 'empty' => 'Nothing here yet.', 'loading' => false, 'rows' => 5, 'error' => null])
+@props(['title', 'description' => null, 'caption' => null, 'paginator' => null, 'livewire' => false, 'empty' => __('Nothing here yet.'), 'loading' => false, 'rows' => 5, 'error' => null])
 
 <x-ui.card :title="$title" :description="$description" flush {{ $attributes }} data-card-table>
     @isset($actions)
@@ -17,7 +17,7 @@
     @if ($error)
         <div class="p-4"><x-ui.alert tone="danger">{{ $error }}</x-ui.alert></div>
     @elseif ($loading)
-        <x-ui.skeleton.table :rows="$rows" :label="'Loading '.$title" flush />
+        <x-ui.skeleton.table :rows="$rows" :label="__('Loading :what', ['what' => $title])" flush />
     @elseif (! $slot->hasActualContent())
         <p class="type-meta px-4 py-3">{{ $empty }}</p>
     @else
@@ -33,7 +33,7 @@
         <x-slot:footer>{{ $footer }}</x-slot:footer>
     @elseif ($paginator && ! $error && ! $loading && $paginator->hasPages())
         <x-slot:footer>
-            <x-ui.pagination class="w-full" :paginator="$paginator" :livewire="$livewire" :aria-label="$title.' pagination'" />
+            <x-ui.pagination class="w-full" :paginator="$paginator" :livewire="$livewire" :aria-label="__(':title pagination', ['title' => $title])" />
         </x-slot:footer>
     @endif
 </x-ui.card>

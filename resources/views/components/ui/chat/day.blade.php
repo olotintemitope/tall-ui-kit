@@ -16,12 +16,12 @@
         $today = ($now ? Carbon::parse($now) : Carbon::now())->setTimezone($tz)->startOfDay();
         $days = (int) $at->diffInDays($today, false);
         $label = match (true) {
-            $days === 0 => 'Today',
-            $days === 1 => 'Yesterday',
-            $days > 1 && $days < 7 => $at->format('l'),
-            default => $at->format('j M Y'),
+            $days === 0 => __('Today'),
+            $days === 1 => __('Yesterday'),
+            $days > 1 && $days < 7 => $at->translatedFormat('l'),
+            default => $at->translatedFormat('j M Y'),
         };
     }
 @endphp
 
-<div {{ $attributes->class(['ui-chat-day flex items-center gap-3 pt-6 pb-2 first:pt-0']) }} data-chat-day><span class="h-px flex-1 bg-line" aria-hidden="true"></span><{{ $tag }} class="type-label shrink-0">{{ $label ?? 'Earlier' }}</{{ $tag }}><span class="h-px flex-1 bg-line" aria-hidden="true"></span></div>
+<div {{ $attributes->class(['ui-chat-day flex items-center gap-3 pt-6 pb-2 first:pt-0']) }} data-chat-day><span class="h-px flex-1 bg-line" aria-hidden="true"></span><{{ $tag }} class="type-label shrink-0">{{ $label ?? __('Earlier') }}</{{ $tag }}><span class="h-px flex-1 bg-line" aria-hidden="true"></span></div>

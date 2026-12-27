@@ -3,7 +3,7 @@
     and a meta line (18px), the same block as x-ui.card.profile's header.
     Props: label.
 --}}
-@props(['label' => 'Loading'])
+@props(['label' => __('Loading')])
 
 <div {{ $attributes->class(['flex items-start gap-3']) }} role="status" data-skeleton="avatar">
     <span class="sr-only">{{ $label }}</span>

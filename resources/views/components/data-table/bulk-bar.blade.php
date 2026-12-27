@@ -16,13 +16,13 @@
 
 <div x-data="uiBulkMeasure" data-dt-bulk-measure class="sticky bottom-0 z-20 mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-line bg-surface py-2.5 shadow-bar" wire:key="{{ $table->name }}-bulk-bar" data-dt-bulk-bar>
     <p class="type-body flex flex-wrap items-center gap-x-2">
-        <span class="type-body-strong tabular-nums">{{ $table->selectAllMatching ? 'All '.number_format($table->selectedCount) : number_format($table->selectedCount) }} selected</span>
+        <span class="type-body-strong tabular-nums">{{ __($table->selectAllMatching ? 'All :count selected' : ':count selected', ['count' => number_format($table->selectedCount)]) }}</span>
         @if ($canSelectAll)
             <span class="text-ink-muted" aria-hidden="true">&middot;</span>
-            <x-ui.button variant="link" size="sm" class="h-6 px-0" wire:click="selectAllMatchingRows" data-fk="select-all-matching">Select all {{ number_format($table->total) }}</x-ui.button>
+            <x-ui.button variant="link" size="sm" class="h-6 px-0" wire:click="selectAllMatchingRows" data-fk="select-all-matching">{{ __('Select all :count', ['count' => number_format($table->total)]) }}</x-ui.button>
         @endif
         <span class="text-ink-muted" aria-hidden="true">&middot;</span>
-        <x-ui.button variant="link" size="sm" class="h-6 px-0" wire:click="clearSelection" x-on:click="clearSelectionIntent()" data-fk="clear-selection">Clear</x-ui.button>
+        <x-ui.button variant="link" size="sm" class="h-6 px-0" wire:click="clearSelection" x-on:click="clearSelectionIntent()" data-fk="clear-selection">{{ __('Clear') }}</x-ui.button>
     </p>
     <div class="flex flex-wrap items-center gap-2">
         @foreach ($table->bulkActions as $action)

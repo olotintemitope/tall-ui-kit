@@ -16,6 +16,7 @@
  *    wire:model property. Progress is reported with Livewire's own upload events, so
  *    x-ui.upload-progress.list follows it.
  */
+import { t } from './text.js';
 import { storageKey } from './storage';
 
 export function bytes(n) {
@@ -68,7 +69,7 @@ export function accepts(file, accept) {
     });
 }
 
-const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+const many = (n, one, more) => (n === 1 ? t(one) : t(more, { count: n }));
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function csrf() {
@@ -116,10 +117,10 @@ export function mount(c, o) {
         li.querySelector('[data-meta]').textContent = bytes(item.size);
         const error = li.querySelector('[data-error]');
         const remove = li.querySelector('[data-file-remove]');
-        remove.setAttribute('aria-label', `Remove ${item.name}`);
-        li.querySelectorAll('[data-sortable-handle]').forEach((b) => b.setAttribute('aria-label', `Reorder ${item.name}`));
-        li.querySelectorAll('[data-sortable-move="up"]').forEach((b) => b.setAttribute('aria-label', `Move ${item.name} up`));
-        li.querySelectorAll('[data-sortable-move="down"]').forEach((b) => b.setAttribute('aria-label', `Move ${item.name} down`));
+        remove.setAttribute('aria-label', t('Remove :name', { name: item.name }));
+        li.querySelectorAll('[data-sortable-handle]').forEach((b) => b.setAttribute('aria-label', t('Reorder :name', { name: item.name })));
+        li.querySelectorAll('[data-sortable-move="up"]').forEach((b) => b.setAttribute('aria-label', t('Move :name up', { name: item.name })));
+        li.querySelectorAll('[data-sortable-move="down"]').forEach((b) => b.setAttribute('aria-label', t('Move :name down', { name: item.name })));
         const img = li.querySelector('[data-thumb]');
         if (img) {
             if (item.url) {
@@ -161,10 +162,10 @@ export function mount(c, o) {
         let total = multiple ? accepted.reduce((sum, f) => sum + f.size, 0) : 0;
         files.forEach((file) => {
             let reason = null;
-            if (o.validateType && !accepts(file, input.accept)) reason = 'This type of file is not accepted.';
-            else if (o.maxSize && file.size > o.maxSize) reason = `Larger than ${limit(o.maxSize)}.`;
-            else if (o.maxFiles && count + 1 > o.maxFiles) reason = `Only ${plural(o.maxFiles, 'file', 'files')} can be added.`;
-            else if (o.maxTotal && total + file.size > o.maxTotal) reason = `Goes over the ${limit(o.maxTotal)} total.`;
+            if (o.validateType && !accepts(file, input.accept)) reason = t('This type of file is not accepted.');
+            else if (o.maxSize && file.size > o.maxSize) reason = t('Larger than :size.', { size: limit(o.maxSize) });
+            else if (o.maxFiles && count + 1 > o.maxFiles) reason = many(o.maxFiles, 'Only 1 file can be added.', 'Only :count files can be added.');
+            else if (o.maxTotal && total + file.size > o.maxTotal) reason = t('Goes over the :size total.', { size: limit(o.maxTotal) });
             const item = { key: `f${++seq}`, file, name: file.name, size: file.size, type: file.type, url: o.images && file.type.startsWith('image/') ? URL.createObjectURL(file) : null };
             if (reason) bad.push({ ...item, reason });
             else {
@@ -189,8 +190,8 @@ export function mount(c, o) {
         rejected = [...rejected.filter((r) => multiple), ...bad];
         render();
         const parts = [];
-        if (valid.length) parts.push(`${plural(valid.length, 'file', 'files')} added.`);
-        if (bad.length) parts.push(`${plural(bad.length, 'file was', 'files were')} not added: ${bad.map((b) => `${b.name}, ${b.reason}`).join(' ')}`);
+        if (valid.length) parts.push(many(valid.length, '1 file added.', ':count files added.'));
+        if (bad.length) parts.push(`${many(bad.length, '1 file was not added:', ':count files were not added:')} ${bad.map((b) => `${b.name}, ${b.reason}`).join(' ')}`);
         say(parts.join(' '));
         if (valid.length) send(valid);
         else if (!o.chunked) resetInput();
@@ -238,7 +239,7 @@ export function mount(c, o) {
         accepted.splice(index, 1);
         if (item.url) URL.revokeObjectURL(item.url);
         render();
-        say(`${item.name} removed.`);
+        say(t(':name removed.', { name: item.name }));
         focusAfter(list, index);
         const wire = c.$wire;
         if (o.chunked) {
@@ -268,7 +269,7 @@ export function mount(c, o) {
         if (!item) return;
         rejected.splice(index, 1);
         render();
-        say(`${item.name} dismissed.`);
+        say(t(':name dismissed.', { name: item.name }));
         focusAfter(refused, index);
     }
 
@@ -333,7 +334,7 @@ export function mount(c, o) {
         }
         if (!id) {
             const res = await request('POST', o.chunked, JSON.stringify({ name: file.name, size: file.size, type: file.type }), { 'Content-Type': 'application/json' });
-            if (!res.ok) throw new Error(res.data?.message ?? 'The upload could not start.');
+            if (!res.ok) throw new Error(res.data?.message ?? t('The upload could not start.'));
             id = res.data.id;
             size = Number(res.data.chunk_size) || size;
             remember(file, id);
@@ -360,10 +361,10 @@ export function mount(c, o) {
                 continue;
             }
             if (res && res.status >= 400 && res.status < 500 && res.status !== 408 && res.status !== 429) {
-                throw new Error(res.data?.message ?? 'The upload was refused.');
+                throw new Error(res.data?.message ?? t('The upload was refused.'));
             }
-            if (++attempt > 8) throw new Error('The connection dropped. Retry to resume.');
-            say(`Connection lost. Resuming ${file.name} when it is back.`);
+            if (++attempt > 8) throw new Error(t('The connection dropped. Retry to resume.'));
+            say(t('Connection lost. Resuming :name when it is back.', { name: file.name }));
             await backoff(attempt);
             const status = await request('GET', `${o.chunked}/${encodeURIComponent(id)}`).catch(() => null);
             if (status?.ok) offset = Number(status.data.offset) || offset;
@@ -409,18 +410,18 @@ export function mount(c, o) {
             const ids = accepted.map((a) => a.uploadId).filter(Boolean);
             if (model && c.$wire) await c.$wire.set(model, multiple ? ids : (ids[0] ?? null));
             emit('livewire-upload-finish');
-            say(`${plural(job.queue.length, 'file', 'files')} uploaded.`);
+            say(many(job.queue.length, '1 file uploaded.', ':count files uploaded.'));
             chunkJob = null;
         } catch (error) {
             if (job.cancelled) {
                 emit('livewire-upload-cancel');
-                say('Upload cancelled.');
+                say(t('Upload cancelled.'));
                 accepted = accepted.filter((a) => !job.queue.includes(a) || a.done);
                 render();
                 chunkJob = null;
             } else {
                 emit('livewire-upload-error', { message: error.message });
-                say(`Upload failed: ${error.message}`);
+                say(t('Upload failed: :reason', { reason: error.message }));
                 chunkJob = { ...job, failed: true };
             }
         } finally {

@@ -25,17 +25,17 @@
 --}}
 @props([
     'reactions' => [], 'options' => null, 'action' => null, 'subject' => null, 'picker' => true,
-    'size' => 'md', 'label' => 'Reactions', 'id' => null,
+    'size' => 'md', 'label' => __('Reactions'), 'id' => null,
 ])
 
 @php
     $options ??= [
-        'like' => ['👍', 'Like'],
-        'love' => ['❤️', 'Love'],
-        'funny' => ['😂', 'Funny'],
-        'wow' => ['😮', 'Wow'],
-        'sad' => ['😢', 'Sad'],
-        'celebrate' => ['🎉', 'Celebrate'],
+        'like' => ['👍', __('Like')],
+        'love' => ['❤️', __('Love')],
+        'funny' => ['😂', __('Funny')],
+        'wow' => ['😮', __('Wow')],
+        'sad' => ['😢', __('Sad')],
+        'celebrate' => ['🎉', __('Celebrate')],
     ];
     $id ??= 'reactions-'.substr(md5($label.$subject.json_encode($reactions)), 0, 8);
     // A reaction stored as its symbol ('❤️', what most chat APIs keep) shows too: it takes
@@ -54,7 +54,7 @@
                 return null;
             }
 
-            return $r + ['symbol' => $key, 'name' => $labelsBySymbol[$bare($key)] ?? 'Reaction'];
+            return $r + ['symbol' => $key, 'name' => $labelsBySymbol[$bare($key)] ?? __('Reaction')];
         })
         ->filter()
         ->values();
@@ -69,4 +69,4 @@
     @if ($size === 'sm') data-size="sm" @endif
     @if ($action) data-action="{{ $action }}" @endif
     @if ($subject !== null) data-subject="{{ $subject }}" @endif
->@foreach ($shown as $r)<button type="button" class="ui-reaction" aria-pressed="{{ ! empty($r['mine']) ? 'true' : 'false' }}" data-reaction="{{ $r['key'] }}" data-count="{{ (int) $r['count'] }}" wire:key="{{ $id }}-{{ $r['key'] }}"><span class="text-[15px] leading-none" aria-hidden="true">{{ $r['symbol'] }}</span><span class="sr-only">{{ $r['name'] }}</span><span class="type-numeric text-ink" data-reaction-count>{{ \TallUiKit\Support\Format::compact((int) $r['count']) }}</span></button>@endforeach @if ($picker)<button type="button" class="ui-reaction-add" popovertarget="{{ $id }}-picker" aria-haspopup="true" aria-expanded="false" aria-label="Add reaction" data-reaction-trigger><x-ui.icon name="smile-plus" class="size-4" /></button><div id="{{ $id }}-picker" popover class="ui-reaction-picker m-0 rounded-lg border border-panel-border bg-popover p-1.5 shadow-popover" role="group" aria-label="Choose a reaction" data-reaction-picker><div class="grid grid-cols-3 gap-1 sm:grid-cols-6">@foreach ($options as $key => [$symbol, $name])<button type="button" class="ui-reaction-option" tabindex="{{ $loop->first ? 0 : -1 }}" data-reaction-pick="{{ $key }}"><span class="text-[18px] leading-6" aria-hidden="true">{{ $symbol }}</span><span class="type-caption text-ink-body">{{ $name }}</span></button>@endforeach</div></div>@endif</div>
+>@foreach ($shown as $r)<button type="button" class="ui-reaction" aria-pressed="{{ ! empty($r['mine']) ? 'true' : 'false' }}" data-reaction="{{ $r['key'] }}" data-count="{{ (int) $r['count'] }}" wire:key="{{ $id }}-{{ $r['key'] }}"><span class="text-[15px] leading-none" aria-hidden="true">{{ $r['symbol'] }}</span><span class="sr-only">{{ $r['name'] }}</span><span class="type-numeric text-ink" data-reaction-count>{{ \TallUiKit\Support\Format::compact((int) $r['count']) }}</span></button>@endforeach @if ($picker)<button type="button" class="ui-reaction-add" popovertarget="{{ $id }}-picker" aria-haspopup="true" aria-expanded="false" aria-label="{{ __('Add reaction') }}" data-reaction-trigger><x-ui.icon name="smile-plus" class="size-4" /></button><div id="{{ $id }}-picker" popover class="ui-reaction-picker m-0 rounded-lg border border-panel-border bg-popover p-1.5 shadow-popover" role="group" aria-label="{{ __('Choose a reaction') }}" data-reaction-picker><div class="grid grid-cols-3 gap-1 sm:grid-cols-6">@foreach ($options as $key => [$symbol, $name])<button type="button" class="ui-reaction-option" tabindex="{{ $loop->first ? 0 : -1 }}" data-reaction-pick="{{ $key }}"><span class="text-[18px] leading-6" aria-hidden="true">{{ $symbol }}</span><span class="type-caption text-ink-body">{{ $name }}</span></button>@endforeach</div></div>@endif</div>

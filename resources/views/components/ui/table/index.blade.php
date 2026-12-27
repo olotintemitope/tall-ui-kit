@@ -36,7 +36,7 @@
          evaluate these before the x-data scope is back, and a bare name threw "scrolls is not defined" --}}
     x-bind:tabindex="$data.scrolls ? 0 : null"
     x-bind:role="$data.scrolls ? 'region' : null"
-    x-bind:aria-label="$data.scrolls ? @uiJs($caption ?? 'Table') : null"
+    x-bind:aria-label="$data.scrolls ? @uiJs($caption ?? __('Table')) : null"
     data-table
     @if ($sticky) data-table-sticky @endif
 >

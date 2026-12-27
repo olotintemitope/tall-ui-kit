@@ -34,7 +34,7 @@
     $count = $rows ? count($rows->items()) : 0;
     $stack = $table->layout === 'stack';
     $initial = ! app('livewire')->isLivewireRequest();
-    $pageInfo = $rows instanceof \Illuminate\Contracts\Pagination\LengthAwarePaginator && $rows->lastPage() > 1 ? ', page '.$rows->currentPage().' of '.$rows->lastPage() : '';
+    $pageInfo = $rows instanceof \Illuminate\Contracts\Pagination\LengthAwarePaginator && $rows->lastPage() > 1 ? ', '.__('page :page of :total', ['page' => $rows->currentPage(), 'total' => $rows->lastPage()]) : '';
     $defaults = collect($table->allColumns)->filter(fn ($c) => $c->defaultVisible || $c->required)->pluck('key')->values()->all();
     $required = collect($table->allColumns)->filter(fn ($c) => $c->required)->pluck('key')->values()->all();
 @endphp
@@ -54,15 +54,15 @@
     {{ $attributes->class(['flex flex-col']) }}
 >
 <div wire:ignore data-dt-assets>@if ($initial)<x-data-table.assets />@endif</div>
-<p class="sr-only" role="status" aria-live="polite" data-dt-live>{{ $table->loaded ? $table->announcement : 'Loading '.$table->noun }}</p>
-<p class="sr-only" role="status" aria-live="polite" data-dt-selection-live>{{ $table->selectedCount > 0 ? number_format($table->selectedCount).' selected' : '' }}</p>
+<p class="sr-only" role="status" aria-live="polite" data-dt-live>{{ $table->loaded ? $table->announcement : __('Loading :what', ['what' => $table->noun]) }}</p>
+<p class="sr-only" role="status" aria-live="polite" data-dt-selection-live>{{ $table->selectedCount > 0 ? __(':count selected', ['count' => number_format($table->selectedCount)]) : '' }}</p>
 @if ($heading)<h2 class="type-heading mb-3" tabindex="-1" data-dt-heading>{{ $heading }}</h2>@else<h2 class="sr-only" tabindex="-1" data-dt-heading>{{ $table->caption }}@if ($table->loaded && $table->total !== null), {{ $table->count($table->total) }}{{ $pageInfo }}@endif</h2>@endif
 <x-data-table.toolbar :table="$table" :initial="$initial">@isset($toolbar){{ $toolbar }}@endisset</x-data-table.toolbar>
 @if ($table->tokens !== [])<x-data-table.tokens :table="$table" />@endif
 @if ($table->error)
 <x-data-table.states state="error" :table="$table" />
 @elseif (! $table->loaded || $count > 0)
-<x-ui.loading-overlay :label="'Updating '.$table->noun" class="mt-3">
+<x-ui.loading-overlay :label="__('Updating :what', ['what' => $table->noun])" class="mt-3">
 <div class="dt-scroll focus-ring rounded-lg border border-line" data-dt-scroll="{{ $table->caption }}" wire:key="{{ $table->name }}-scroll">
 <table @if ($stack) role="table" @endif>
 <caption class="sr-only">{{ $table->caption }}</caption>

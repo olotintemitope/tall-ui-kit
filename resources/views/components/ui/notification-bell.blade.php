@@ -10,7 +10,7 @@
 
 @php
     $count = max(0, (int) $count);
-    $label = $count > 0 ? 'Notifications, '.$count.' unread' : 'Notifications';
+    $label = $count > 0 ? __('Notifications, :count unread', ['count' => $count]) : __('Notifications');
 @endphp
 
 <button

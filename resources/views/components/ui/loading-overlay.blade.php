@@ -8,7 +8,7 @@
     Props: target (wire:target, e.g. "period" or "refresh,period"), label (the
     spinner's status text), busy (draw the loading state statically). Slot: content.
 --}}
-@props(['target' => null, 'label' => 'Updating', 'busy' => false])
+@props(['target' => null, 'label' => __('Updating'), 'busy' => false])
 
 <div
     {{ $attributes->class(['relative']) }}

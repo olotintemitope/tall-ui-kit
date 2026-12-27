@@ -27,9 +27,9 @@
     'description' => null,
     'level' => 1,
     'breadcrumbs' => [],
-    'breadcrumbLabel' => 'Breadcrumb',
+    'breadcrumbLabel' => __('Breadcrumb'),
     'boxed' => false,
-    'moreLabel' => 'More actions',
+    'moreLabel' => __('More actions'),
 ])
 
 @php

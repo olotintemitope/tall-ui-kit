@@ -143,12 +143,12 @@ trait WithDataTable
     /** Plural noun for counts and placeholders ("transactions"). */
     protected function tableNoun(): string
     {
-        return 'rows';
+        return __('rows');
     }
 
     protected function tableSearchPlaceholder(): string
     {
-        return 'Search '.$this->tableNoun().'…';
+        return __('Search :what…', ['what' => $this->tableNoun()]);
     }
 
     /** scroll (sideways inside its box, first column sticky) or stack (a card per row below 640px). */
@@ -171,7 +171,7 @@ trait WithDataTable
     /** How a row is named in labels and toasts: its short reference, never its id. */
     protected function tableRowLabel(Model $row): string
     {
-        return method_exists($row, 'shortReference') ? $row->shortReference() : 'this '.Str::singular($this->tableNoun());
+        return method_exists($row, 'shortReference') ? $row->shortReference() : (app()->getLocale() === 'en' ? 'this '.Str::singular($this->tableNoun()) : __('this row'));
     }
 
     /** A term matching this pattern searches the primary key exactly (capture group 1 is the id). */
@@ -183,7 +183,7 @@ trait WithDataTable
     /** @return array{title: string, description?: string|null, actionLabel?: string|null, actionHref?: string|null} */
     protected function tableEmpty(): array
     {
-        return ['title' => 'No '.$this->tableNoun().' yet.'];
+        return ['title' => __('No :what yet.', ['what' => $this->tableNoun()])];
     }
 
     // ---- Lifecycle -------------------------------------------------------
@@ -374,7 +374,7 @@ trait WithDataTable
         $count = $rows->clone()->toBase()->getCountForPagination();
 
         if ($count === 0) {
-            $this->dispatch('toast', type: 'info', message: 'Select at least one row.');
+            $this->dispatch('toast', type: 'info', message: __('Select at least one row.'));
 
             return;
         }
@@ -382,7 +382,7 @@ trait WithDataTable
         $result = ($action->handler)($rows, $count);
         $this->clearSelection();
         $this->tableMemo = [];
-        $this->dispatch('toast', type: 'success', message: is_string($result) ? $result : $action->label.': '.number_format($count).' '.($count === 1 ? 'row' : 'rows'));
+        $this->dispatch('toast', type: 'success', message: is_string($result) ? $result : $action->label.': '.trans_choice('{1} :count row|[0,*] :count rows', $count, ['count' => number_format($count)]));
     }
 
     public function runRowAction(string $key, string $id, bool $confirmed = false): void
@@ -432,7 +432,7 @@ trait WithDataTable
                 [$rows, $total] = $this->tablePage($columns);
             } catch (Throwable $e) {
                 report($e);
-                $error = 'Could not load '.$this->tableNoun().'. Try again.';
+                $error = __('Could not load :what. Try again.', ['what' => $this->tableNoun()]);
             }
         }
 
@@ -880,11 +880,11 @@ trait WithDataTable
     {
         [$sort, $direction] = $this->resolvedSort();
         $count = $total !== null
-            ? number_format($total).' '.($total === 1 ? 'result' : 'results')
-            : ($rows && count($rows->items()) > 0 ? 'Results updated' : 'No results');
+            ? trans_choice('{1} :count result|[0,*] :count results', $total, ['count' => number_format($total)])
+            : ($rows && count($rows->items()) > 0 ? __('Results updated') : __('No results'));
         $label = $sort !== null ? $this->allowedColumns()[$sort]->label : null;
 
-        return $count.($label ? ', sorted by '.Str::lower($label).' '.($direction === 'asc' ? 'ascending' : 'descending') : '');
+        return $count.($label ? ', '.__($direction === 'asc' ? 'sorted by :column ascending' : 'sorted by :column descending', ['column' => Str::lower($label)]) : '');
     }
 
     /**

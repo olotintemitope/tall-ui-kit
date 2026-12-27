@@ -22,7 +22,7 @@
     exactly, default config('tall-ui-kit.sidebar.exact')). Put anything that changes the items (counts,
     badges, capabilities) into the key, so a page whose items differ swaps it.
 --}}
-@props(['variant' => 'light', 'collapsible' => true, 'area' => null, 'fixed' => true, 'collapsed' => false, 'label' => 'Sidebar', 'navigate' => true, 'persist' => null, 'exact' => null])
+@props(['variant' => 'light', 'collapsible' => true, 'area' => null, 'fixed' => true, 'collapsed' => false, 'label' => __('Sidebar'), 'navigate' => true, 'persist' => null, 'exact' => null])
 
 @php
     $tone = \TallUiKit\Support\SidebarTones::tones($variant);
@@ -75,7 +75,7 @@
             @if ($copy === 'shell') data-sidebar-rail @endif
             @if ($drawer)
                 data-sidebar-drawer
-                aria-label="Menu"
+                aria-label="{{ __('Menu') }}"
                 x-on:click="drawerBackdrop($event)"
                 x-on:click.capture="drawerLink($event)"
             @elseif ($copy === 'static')
