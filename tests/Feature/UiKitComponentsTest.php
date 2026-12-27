@@ -357,12 +357,31 @@ describe('metrics and lists', function () {
             ->assertSee('₦5,000')
             ->assertSee('&ndash;', false);
 
-        $styles = file_get_contents(dirname(__DIR__, 2).'/resources/css/tall-ui-kit.css');
-
-        expect($styles)->toContain('[data-stat-strip] > .ui-stat-strip-grid > :nth-child(2n)')
-            ->toContain('[data-stat-strip][data-columns=\'3\']');
-
         $this->blade('<x-ui.stat label="Custom"><span>slot value</span></x-ui.stat>')->assertSee('<span>slot value</span>', false);
+    });
+
+    it('leaves no blank box beside one number, or under an odd one on a phone', function () {
+        $one = (string) $this->blade('<x-ui.stat-strip :columns="1"><x-ui.stat label="Waiting" :value="4" /></x-ui.stat-strip>');
+        $three = (string) $this->blade('<x-ui.stat-strip :columns="3"><x-ui.stat label="A" :value="1" /><x-ui.stat label="B" :value="2" /><x-ui.stat label="C" :value="3" /></x-ui.stat-strip>');
+
+        expect($one)->toContain('data-columns="1"')->toContain('grid-cols-1')->not->toContain('grid-cols-2')
+            ->and($three)->toContain('last-child:nth-child(odd)]:col-span-2')->toContain('-mr-px');
+    });
+
+    it('drops card actions below the title when there is no room, and never over it', function () {
+        $html = (string) $this->blade('<x-ui.card title="Application review queue"><x-slot:actions><button>Open</button></x-slot:actions>x</x-ui.card>');
+
+        expect($html)->toMatch('/class="flex flex-wrap[^"]*" data-card-header/')->toContain('basis-40')
+            ->and($html)->not->toContain('shrink-0');
+    });
+
+    it('breaks a name in a table cell between words, not inside one', function () {
+        $this->blade('<x-ui.table.td><x-ui.text as="span">LearnKasts College</x-ui.text></x-ui.table.td>')->assertSee('[&amp;_.wrap-anywhere]:wrap-break-word', false);
+    });
+
+    it('has a compact empty state for the inside of a card', function () {
+        $this->blade('<x-ui.empty-state title="Nothing yet" compact />')->assertDontSee('py-8', false);
+        $this->blade('<x-ui.empty-state title="Nothing yet" />')->assertSee('py-8', false);
     });
 
     it('builds the stats skeleton from the same strip and cells', function () {

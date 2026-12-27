@@ -16,4 +16,6 @@
     'type-body-strong' => $strong && ! $numeric && ! $mono,
     'type-meta' => $muted && ! $numeric && ! $mono && ! $strong,
     'type-body' => ! $numeric && ! $mono && ! $strong && ! $muted,
+    // Text placed in a cell keeps the width of its longest word, or "LearnKasts" becomes "LearnK / asts".
+    '[&_.wrap-anywhere]:wrap-break-word',
 ]) }}>{{ $slot }}</td>
