@@ -35,7 +35,7 @@
             x-bind:aria-label="collapsed ? @uiJs(__('Expand sidebar')) : @uiJs(__('Collapse sidebar'))"
             aria-label="{{ __('Collapse sidebar') }}"
             data-sidebar-toggle
-            @class(['flex size-8 items-center justify-center rounded-md transition-colors duration-100 focus-ring group-data-[sidebar-root=drawer]/sidebar:hidden', 'lg:max-xl:hidden' => (int) $columns === 2, $tone['control']])
+            @class(['flex size-8 items-center justify-center rounded-md transition-colors duration-100 focus-ring group-data-[sidebar-root=drawer]/sidebar:hidden', 'lg:max-[90rem]:hidden' => (int) $columns === 2, $tone['control']])
         >
             <x-ui.icon name="panel-left" class="size-4" />
         </button>

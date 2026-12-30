@@ -50,7 +50,7 @@
 }
 
 /* On a small laptop the first of two columns is always the icon rail, so the page keeps its width. */
-@media (64rem <= width < 80rem) {
+@media (64rem <= width < 90rem) {
     :root:has([data-sidebar-root='shell'][data-sidebar-columns]) {
         --ui-sidebar-width: 3.5rem;
     }
@@ -74,7 +74,7 @@
     }
 
     /* Two columns on a small laptop: the first is always the rail (the second never is). */
-    @media (64rem <= width < 80rem) {
+    @media (64rem <= width < 90rem) {
         &:where([data-sidebar-root='shell'][data-sidebar-columns], [data-sidebar-root='shell'][data-sidebar-columns] *):not(:where([data-nav-panel], [data-nav-panel] *)) {
             @slot;
         }

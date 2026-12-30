@@ -351,6 +351,8 @@
                 $rows = collect($labels)->map(fn ($l, $i): array => ['label' => (string) $l, 'value' => $normalised->first()['data'][$i] ?? 0]);
                 $max = max(1, $rows->max('value'));
                 $dense = $rows->count() > 8;
+                // A long name gets a line of its own above its bar: beside it, a course title broke into three.
+                $named = $rows->max(fn (array $row): int => mb_strlen($row['label'])) > 16;
                 $token = $normalised->first()['color'] ?? 'chart-2';
             @endphp
             @if ($isEmpty)
@@ -363,14 +365,15 @@
                     @class(['mt-2' => $hasHeader || $hasSummary])
                     x-show="view === 'chart'"
                     data-chart-rows="{{ $dense ? 'dense' : 'ranked' }}"
+                    @if ($named) data-chart-names="above" @endif
                 >
                     @foreach ($rows as $row)
-                        <div @class(['flex items-center gap-3', 'border-b border-line py-1.5' => ! $dense, 'h-6' => $dense])>
-                            <span class="type-body w-32 shrink-0 wrap-anywhere" title="{{ $row['label'] }}">{{ $row['label'] }}</span>
-                            <span @class(['flex-1 bg-surface-muted', 'h-1' => ! $dense, 'h-2' => $dense]) aria-hidden="true">
+                        <div @class(['flex items-center gap-x-3', 'flex-wrap gap-y-1 py-2' => $named, 'border-b border-line' => ! $dense, 'py-1.5' => ! $dense && ! $named, 'min-h-6 py-0.5' => $dense && ! $named])>
+                            <span @class(['type-body', 'min-w-0 flex-1 wrap-break-word' => $named, 'w-32 shrink-0 wrap-break-word' => ! $named]) title="{{ $row['label'] }}">{{ $row['label'] }}</span>
+                            <span @class(['bg-surface-muted', 'order-last w-full' => $named, 'flex-1' => ! $named, 'h-1' => ! $dense, 'h-2' => $dense]) aria-hidden="true">
                                 <span class="block h-full forced-color-adjust-none" style="width: {{ $row['value'] > 0 ? max(2, round($row['value'] / $max * 100)) : 0 }}%; background-color: {{ $swatch($token) }}"></span>
                             </span>
-                            <span class="type-numeric w-20 shrink-0 text-right text-ink">@if ($money)<x-ui.money :value="$row['value']" :currency="$currency" />@else{{ $fmt($row['value']) }}@endif</span>
+                            <span @class(['type-numeric shrink-0 text-right text-ink', 'w-20' => ! $named])>@if ($money)<x-ui.money :value="$row['value']" :currency="$currency" />@else{{ $fmt($row['value']) }}@endif</span>
                         </div>
                     @endforeach
                 </div>
