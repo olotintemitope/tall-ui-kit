@@ -143,3 +143,12 @@ it('keeps room for the page title beside the actions, and puts them under it whe
 
     expect($html)->toContain('sm:flex-wrap')->toContain('sm:basis-80')->not->toContain('sm:shrink-0" data-page-header-actions');
 });
+
+it('keeps the first of two columns as icons below 1440px, in the styles, the script and the collapse button alike', function () {
+    $css = file_get_contents(__DIR__.'/../../resources/css/tall-ui-kit.css');
+
+    expect(substr_count($css, '(64rem <= width < 90rem)'))->toBe(2)
+        ->and(file_get_contents(__DIR__.'/../../resources/js/csp.js'))->toContain('(min-width: 64rem) and (max-width: 89.99rem)')
+        ->and(twoColumns('variant="dark" :fixed="false" columns="2"', current: true))->toContain('data-sidebar-columns')
+        ->and(file_get_contents(__DIR__.'/../../resources/views/components/ui/sidebar/header.blade.php'))->toContain('lg:max-[90rem]:hidden');
+});

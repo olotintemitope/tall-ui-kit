@@ -300,7 +300,7 @@ document.addEventListener('alpine:init', () => {
             railed(el) {
                 if (el && el.closest('[data-sidebar-root=drawer], [data-nav-panel]')) return false;
                 if (this.static) return this.collapsed;
-                if (this.columns === 2 && window.matchMedia('(min-width: 64rem) and (max-width: 79.99rem)').matches) return true;
+                if (this.columns === 2 && window.matchMedia('(min-width: 64rem) and (max-width: 89.99rem)').matches) return true;
                 return this.collapsed && window.matchMedia('(min-width: 1024px)').matches;
             },
             /* Two columns: one module's pages at a time. Pressing the open one goes back to the page's own module. */
