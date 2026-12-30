@@ -59,9 +59,8 @@
         @if ($count !== null)
             <span @class(['shrink-0 font-mono text-[12px] leading-4 tabular-nums rail:hidden', $tone['count']]) data-nav-count>{{ number_format($count) }}</span>
         @endif
-@unless ($twoColumns)
-            <x-ui.icon name="chevron-right" :class="\Illuminate\Support\Arr::toCssClasses(['motion-chevron size-3.5 shrink-0 rail:hidden', $tone['chevron']])" />
-        @endunless
+{{-- One column: it turns down, the pages open under it. Two: it stays, they open beside it (a page of its own has none). --}}
+        <x-ui.icon name="chevron-right" :class="\Illuminate\Support\Arr::toCssClasses(['size-3.5 shrink-0 rail:hidden', 'motion-chevron' => ! $twoColumns, '-ml-2.5 -mr-1 sidebar-strip:hidden' => $twoColumns, $tone['chevron']])" />
     </button>
 
     <span x-show="tip" x-cloak x-transition.opacity.duration.100ms x-anchor.right.offset.10.fixed="$refs.link" role="tooltip" class="z-[60] w-max max-w-xs wrap-anywhere rounded-md bg-secondary px-2 py-1 font-body text-caption font-medium text-on-secondary pointer-events-none ring-1 ring-on-secondary/10">{{ $label }}</span>

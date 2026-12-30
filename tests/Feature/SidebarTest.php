@@ -152,3 +152,11 @@ it('keeps the first of two columns as icons below 1440px, in the styles, the scr
         ->and(twoColumns('variant="dark" :fixed="false" columns="2"', current: true))->toContain('data-sidebar-columns')
         ->and(file_get_contents(__DIR__.'/../../resources/views/components/ui/sidebar/header.blade.php'))->toContain('lg:max-[90rem]:hidden');
 });
+
+it('shows an arrow on a module, which has pages beside it, and none on a page of its own', function () {
+    $html = twoColumns('variant="dark" :fixed="false" columns="2"', current: true);
+
+    // One module, one arrow; it does not turn, because its pages open beside it.
+    expect(substr_count($html, 'lucide-chevron-right') ?: substr_count($html, 'sidebar-strip:hidden text-white/60'))->toBe(1)
+        ->and($html)->not->toContain('motion-chevron');
+});
