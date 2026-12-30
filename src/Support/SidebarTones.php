@@ -19,10 +19,12 @@ class SidebarTones
         if ($variant === 'dark') {
             return [
                 'surface' => 'bg-sidebar',
+                'panel' => 'bg-[color-mix(in_srgb,var(--color-sidebar),white_6%)] border-l border-white/[0.08]',
                 'line' => 'border-white/[0.08]',
                 'label' => 'text-white/65',
                 'item' => 'text-white/70 hover:bg-white/[0.06] hover:text-white',
                 'itemActive' => 'bg-white/[0.10] text-white font-medium ring-1 ring-inset ring-white/40',
+                'module' => 'bg-white/[0.12] text-white font-medium',
                 'itemDisabled' => 'text-white/65 cursor-not-allowed',
                 'icon' => 'text-white/60 group-hover/nav:text-white',
                 'iconActive' => 'text-white',
@@ -42,10 +44,12 @@ class SidebarTones
 
         return [
             'surface' => $variant === 'inset' ? 'bg-page-muted' : 'bg-panel-footer',
+            'panel' => 'bg-surface border-x border-line',
             'line' => 'border-line',
             'label' => 'text-ink-muted',
             'item' => 'text-ink-muted hover:bg-ink/[0.04] hover:text-ink',
             'itemActive' => 'bg-ink/[0.06] text-ink font-medium ring-1 ring-inset ring-control-hover',
+            'module' => 'bg-ink/[0.07] text-ink font-medium',
             'itemDisabled' => 'text-ink-muted cursor-not-allowed',
             'icon' => 'text-ink-muted group-hover/nav:text-ink',
             'iconActive' => 'text-ink',

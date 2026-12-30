@@ -19,7 +19,7 @@
     count, badge, badgeVariant (neutral), new, disabled, reason, nested (inside a group),
     external, reload.
 --}}
-@aware(['variant' => 'light', 'navigate' => true])
+@aware(['variant' => 'light', 'navigate' => true, 'columns' => 1])
 @props(['href' => '#', 'icon' => null, 'label' => null, 'active' => null, 'count' => null, 'badge' => null, 'badgeVariant' => 'neutral', 'new' => false, 'disabled' => false, 'reason' => null, 'nested' => false, 'external' => false, 'reload' => false])
 
 @php
@@ -54,16 +54,21 @@
         @if ($disabled) data-disabled @endif
         {{ $attributes->except(['wire:key'])->class([
             'group/nav flex min-h-8 py-1.5 items-center gap-2.5 rounded-md px-2.5 type-body transition-colors duration-100 focus-ring rail:justify-center rail:px-0',
-            'pl-9 rail:pl-0' => $nested,
+            'pl-9 rail:pl-0' => $nested && (int) $columns !== 2,
+            // Beside the modules of a two-column sidebar an item is a module of one page: roomier, a soft fill, no ring.
+            'sidebar-module:min-h-10 sidebar-module:gap-3 sidebar-module:aria-[current=page]:bg-white/[0.12]' => (int) $columns === 2 && $variant === 'dark',
+            'sidebar-module:min-h-10 sidebar-module:gap-3' => (int) $columns === 2 && $variant !== 'dark',
+            // A thumb's height in the drawer's second column.
+            'group-data-[sidebar-root=drawer]/sidebar:min-h-11 sidebar-module:aria-[current=page]:ring-0 sidebar-strip:min-h-14 sidebar-strip:flex-col sidebar-strip:justify-center sidebar-strip:gap-1 sidebar-strip:px-1 sidebar-strip:text-center' => (int) $columns === 2,
             $tone['itemActive'] => $active,
             $tone['itemDisabled'] => $disabled,
             $tone['item'] => ! $active && ! $disabled,
         ]) }}
     >
         @if ($icon)
-            <x-ui.icon :name="$icon" data-nav-icon :class="\Illuminate\Support\Arr::toCssClasses(['size-4 shrink-0 transition-colors duration-100', $tone['iconActive'] => $active, $tone['iconDisabled'] => $disabled, $tone['icon'] => ! $active && ! $disabled])" />
+            <x-ui.icon :name="$icon" data-nav-icon :class="\Illuminate\Support\Arr::toCssClasses(['size-4 shrink-0 transition-colors duration-100', 'sidebar-module:size-[18px]' => (int) $columns === 2, $tone['iconActive'] => $active, $tone['iconDisabled'] => $disabled, $tone['icon'] => ! $active && ! $disabled])" />
         @endif
-        <span @class(['flex-1 wrap-anywhere rail:hidden', 'underline decoration-dashed underline-offset-4' => $disabled])>{{ $text }}@if ($external)<span class="sr-only"> (opens in new tab)</span><x-ui.icon name="arrow-up-right" class="ml-0.5 inline-block size-3.5 align-[-2px]" />@endif</span>
+        <span @class(['flex-1 rail:hidden', 'wrap-anywhere' => (int) $columns !== 2, 'min-w-0 wrap-break-word sidebar-strip:flex-none sidebar-strip:max-w-full sidebar-strip:text-[12px] sidebar-strip:leading-4' => (int) $columns === 2, 'underline decoration-dashed underline-offset-4' => $disabled])>{{ $text }}@if ($external)<span class="sr-only"> (opens in new tab)</span><x-ui.icon name="arrow-up-right" class="ml-0.5 inline-block size-3.5 align-[-2px]" />@endif</span>
         @if ($new)
             <span @class(['shrink-0 rounded-sm border px-1 font-body text-caption font-medium rail:hidden', $tone['tag']]) data-nav-new>{{ __('New') }}</span>
         @endif

@@ -67,9 +67,9 @@ describe('x-ui.page-header portal additions', function () {
         expect(strpos($html, 'More actions'))->toBeLessThan(strpos($html, 'Create'));
     });
 
-    it('keeps actions at their natural width from sm so they do not wrap on tablets', function () {
+    it('keeps actions at their natural width beside the title, and moves them under it before it is squeezed', function () {
         $html = Blade::render('<x-ui.page-header title="A very long title" description="A long description"><x-slot:actions><x-ui.button>One</x-ui.button><x-ui.button>Two</x-ui.button></x-slot:actions></x-ui.page-header>');
 
-        expect($html)->toContain('flex-wrap')->toContain('sm:shrink-0')->toContain('min-w-0 sm:flex-1');
+        expect($html)->toContain('sm:flex-wrap')->toContain('min-w-0 sm:flex-1 sm:basis-80')->not->toContain('sm:shrink-0');
     });
 });

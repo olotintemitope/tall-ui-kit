@@ -8,6 +8,11 @@
     collapse as localStorage.<prefix>sidebar_<area>, applied before paint by
     partials/shell/collapse-script; sections persist their open state under the same
     prefix), fixed (true), collapsed (initial state for static previews), label.
+    columns (1 | 2): with 2, a group (and a collapsible section) is a module whose pages
+    open in a second 224px column beside the sidebar, never under it. The page makes room
+    for the second column while it belongs to a module (`--ui-sidebar-width`); browsing
+    another module shows its pages there, and Escape or a click outside goes back. From
+    lg to xl the first column is always the icon rail. The drawer holds both columns.
     Slots: header (x-ui.sidebar.header), nav (x-ui.sidebar.section, .item, .group),
     footer (x-ui.sidebar.account). Header and footer stay pinned while the nav scrolls.
     Keyboard: Up and Down move between nav items, Home and End jump. Collapse animates
@@ -22,13 +27,14 @@
     exactly, default config('tall-ui-kit.sidebar.exact')). Put anything that changes the items (counts,
     badges, capabilities) into the key, so a page whose items differ swaps it.
 --}}
-@props(['variant' => 'light', 'collapsible' => true, 'area' => null, 'fixed' => true, 'collapsed' => false, 'label' => __('Sidebar'), 'navigate' => true, 'persist' => null, 'exact' => null])
+@props(['variant' => 'light', 'collapsible' => true, 'area' => null, 'fixed' => true, 'collapsed' => false, 'label' => __('Sidebar'), 'navigate' => true, 'persist' => null, 'exact' => null, 'columns' => 1])
 
 @php
     $tone = \TallUiKit\Support\SidebarTones::tones($variant);
+    $twoColumns = (int) $columns === 2;
     $storageKey = $area ? config('tall-ui-kit.storage_prefix', 'tallui_').'sidebar_'.$area : null;
     // Fixed shells keep the rail choice per area in localStorage ($persist); previews start from the prop.
-    $config = ['persistKey' => $fixed ? $storageKey : null, 'collapsed' => (bool) $collapsed, 'static' => ! $fixed, 'collapsible' => (bool) $collapsible];
+    $config = ['persistKey' => $fixed ? $storageKey : null, 'collapsed' => (bool) $collapsed, 'static' => ! $fixed, 'collapsible' => (bool) $collapsible, 'columns' => $twoColumns ? 2 : 1];
     $edge = $variant === 'light' ? 'border-r border-line' : 'dark:border-r dark:border-line';
     $persistKey = $fixed && $persist ? ($persist === true ? 'sidebar-'.($area ?? 'shell') : (string) $persist) : null;
     // The class sets navigate.js swaps when the current item changes after wire:navigate.
@@ -61,6 +67,10 @@
     @else
         {{ $attributes->class(['flex']) }}
     @endif
+    @if ($twoColumns)
+        x-on:click.window="leaveModule($event)"
+        x-on:keydown.escape.window="settle()"
+    @endif
     data-sidebar="{{ $variant }}"
 >
     @foreach ($fixed ? ['shell', 'drawer'] : ['static'] as $copy)
@@ -71,6 +81,7 @@
         @endphp
         <{{ $tag }}
             data-sidebar-root="{{ $copy }}"
+            @if ($twoColumns) data-sidebar-columns @endif
             @if ($copy === 'static') x-bind:data-collapsed="collapsed ? '' : null" @if ($collapsed) data-collapsed @endif @endif
             @if ($copy === 'shell') data-sidebar-rail @endif
             @if ($drawer)
@@ -87,14 +98,21 @@
             @class([
                 'group/sidebar flex-col',
                 $tone['surface'],
-                'hidden lg:flex fixed inset-y-0 left-0 z-40 w-60 rail:w-14 transition-[width] duration-150 ease-motion-in-out motion-reduce:transition-none lg:focus-mode:invisible lg:focus-mode:w-0 lg:focus-mode:overflow-hidden lg:focus-mode:border-r-0' => $copy === 'shell',
+                'w-60' => $copy !== 'drawer' && ! $twoColumns,
+                // Module names are short; the room goes to the page.
+                'w-52' => $copy !== 'drawer' && $twoColumns,
+                'hidden lg:flex fixed inset-y-0 left-0 z-40 rail:w-14 transition-[width] duration-150 ease-motion-in-out motion-reduce:transition-none lg:focus-mode:invisible lg:focus-mode:w-0 lg:focus-mode:overflow-hidden lg:focus-mode:border-r-0' => $copy === 'shell',
+                // The second column is laid out from the drawer's own box.
+                'w-[368px]! max-w-[94vw]!' => $drawer && $twoColumns,
                 'ui-drawer m-0 h-dvh max-h-dvh w-[272px] max-w-[85vw] p-0 open:flex lg:hidden' => $drawer,
-                'flex h-[480px] w-60 rail:w-14 shrink-0 overflow-hidden transition-[width] duration-150 ease-motion-in-out motion-reduce:transition-none' => $copy === 'static',
+                'flex h-[480px] rail:w-14 shrink-0 transition-[width] duration-150 ease-motion-in-out motion-reduce:transition-none' => $copy === 'static',
+                'overflow-hidden' => $copy === 'static' && ! $twoColumns,
+                'relative has-[[data-nav-home]]:mr-56' => $copy === 'static' && $twoColumns,
                 $edge => $copy !== 'drawer' || $variant === 'light',
             ])
         >
             {{-- The drawer copy is a closed dialog on load: its Alpine starts later (data-ui-defer), at the latest when opening it moves focus inside. --}}
-            <div class="flex h-full min-h-0 w-full flex-col" @if ($drawer) data-ui-defer @endif>
+            <div @class(['flex h-full min-h-0 flex-col', $drawer && $twoColumns ? 'w-28' : 'w-full']) @if ($drawer) data-ui-defer @endif>
                 @isset($header)
                     <div class="shrink-0">{{ $header }}</div>
                 @endisset
@@ -105,7 +123,7 @@
                     x-on:keydown.up="moveNav($event, -1)"
                     x-on:keydown.home="moveNav($event, 'first')"
                     x-on:keydown.end="moveNav($event, 'last')"
-                    class="min-h-0 flex-1 overflow-y-auto overscroll-contain no-scrollbar px-3 pb-4 rail:px-2"
+                    @class(['min-h-0 flex-1 overflow-y-auto overscroll-contain no-scrollbar pb-4 rail:px-2', $drawer && $twoColumns ? 'px-1.5' : 'px-3'])
                     @if ($persistKey) wire:navigate:scroll @endif
                     data-sidebar-nav
                 >

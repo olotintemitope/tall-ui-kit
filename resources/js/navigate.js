@@ -87,7 +87,15 @@ function markGroup(group, tones) {
     classes(tones.groupActive).forEach((name) => button?.classList.toggle(name, active));
     swap(button?.querySelector(':scope > [data-nav-icon]'), tones.icon, tones.iconActive, active);
     group.toggleAttribute('data-active', active);
-    if (active && window.Alpine?.$data) {
+    // Two columns: the page's own module is the one that is open, and the one the page makes room for.
+    if (group.closest('[data-sidebar-columns]')) {
+        group.toggleAttribute('data-nav-home', active);
+        try {
+            window.Alpine.$data(group).open = active;
+        } catch {
+            // Not started yet, as below.
+        }
+    } else if (active && window.Alpine?.$data) {
         try {
             window.Alpine.$data(group).open = true;
         } catch {

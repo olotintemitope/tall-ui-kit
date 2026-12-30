@@ -30,6 +30,34 @@
     :root[data-sidebar='collapsed'] {
         --ui-sidebar-width: 3.5rem;
     }
+
+    /* Two columns (x-ui.sidebar columns="2"): the track also holds the module's pages while the page belongs to one. */
+    :root:has([data-sidebar-root='shell'][data-sidebar-columns]) {
+        --ui-sidebar-width: 13rem;
+    }
+
+    :root[data-sidebar='collapsed']:has([data-sidebar-root='shell'][data-sidebar-columns]) {
+        --ui-sidebar-width: 3.5rem;
+    }
+
+    :root:has([data-sidebar-root='shell'][data-sidebar-columns] [data-nav-home]) {
+        --ui-sidebar-width: 27rem;
+    }
+
+    :root[data-sidebar='collapsed']:has([data-sidebar-root='shell'][data-sidebar-columns] [data-nav-home]) {
+        --ui-sidebar-width: 17.5rem;
+    }
+}
+
+/* On a small laptop the first of two columns is always the icon rail, so the page keeps its width. */
+@media (64rem <= width < 80rem) {
+    :root:has([data-sidebar-root='shell'][data-sidebar-columns]) {
+        --ui-sidebar-width: 3.5rem;
+    }
+
+    :root:has([data-sidebar-root='shell'][data-sidebar-columns] [data-nav-home]) {
+        --ui-sidebar-width: 17.5rem;
+    }
 }
 
 /*
@@ -40,15 +68,30 @@
  */
 @custom-variant rail {
     @media (width >= 64rem) {
-        &:where([data-sidebar='collapsed'] [data-sidebar-root='shell'], [data-sidebar='collapsed'] [data-sidebar-root='shell'] *) {
+        &:where([data-sidebar='collapsed'] [data-sidebar-root='shell'], [data-sidebar='collapsed'] [data-sidebar-root='shell'] *):not(:where([data-nav-panel], [data-nav-panel] *)) {
             @slot;
         }
     }
 
-    &:where([data-sidebar-root='static'][data-collapsed], [data-sidebar-root='static'][data-collapsed] *) {
+    /* Two columns on a small laptop: the first is always the rail (the second never is). */
+    @media (64rem <= width < 80rem) {
+        &:where([data-sidebar-root='shell'][data-sidebar-columns], [data-sidebar-root='shell'][data-sidebar-columns] *):not(:where([data-nav-panel], [data-nav-panel] *)) {
+            @slot;
+        }
+    }
+
+    &:where([data-sidebar-root='static'][data-collapsed], [data-sidebar-root='static'][data-collapsed] *):not(:where([data-nav-panel], [data-nav-panel] *)) {
         @slot;
     }
 }
+
+/*
+ * The first of two columns in the drawer: a slim strip, each icon above its name,
+ * so names never break and the pages beside it get the room.
+ */
+/* Anything in the first of two columns, on every screen. */
+@custom-variant sidebar-module (&:where([data-sidebar-columns] *):not(:where([data-nav-panel], [data-nav-panel] *)));
+@custom-variant sidebar-strip (&:where([data-sidebar-root='drawer'][data-sidebar-columns] *):not(:where([data-nav-panel], [data-nav-panel] *)));
 
 /*
  * Focus mode, set on <html> as data-focus="on" (inline script before paint, then

@@ -7,12 +7,12 @@
     (config('tall-ui-kit.brand'): logo_light, logo_dark, name). Reads variant, collapsible
     and navigate (wire:navigate on the logo link) from x-ui.sidebar.
 --}}
-@aware(['variant' => 'light', 'collapsible' => true, 'navigate' => true])
+@aware(['variant' => 'light', 'collapsible' => true, 'navigate' => true, 'columns' => 1])
 @props(['home' => '/', 'search' => true, 'searchLabel' => __('Search'), 'logo' => null])
 
 @php $tone = \TallUiKit\Support\SidebarTones::tones($variant); @endphp
 
-<div class="flex h-14 items-center justify-between gap-2 px-4 rail:justify-center rail:px-0">
+<div class="flex h-14 items-center justify-between gap-2 px-4 rail:justify-center rail:px-0 sidebar-strip:justify-center sidebar-strip:px-1">
     <a href="{{ $home }}" @if ($navigate) wire:navigate @endif class="flex items-center rounded-sm focus-ring rail:hidden">
         @if ($logo)
             {{ $logo }}
@@ -35,12 +35,12 @@
             x-bind:aria-label="collapsed ? @uiJs(__('Expand sidebar')) : @uiJs(__('Collapse sidebar'))"
             aria-label="{{ __('Collapse sidebar') }}"
             data-sidebar-toggle
-            @class(['flex size-8 items-center justify-center rounded-md transition-colors duration-100 focus-ring group-data-[sidebar-root=drawer]/sidebar:hidden', $tone['control']])
+            @class(['flex size-8 items-center justify-center rounded-md transition-colors duration-100 focus-ring group-data-[sidebar-root=drawer]/sidebar:hidden', 'lg:max-xl:hidden' => (int) $columns === 2, $tone['control']])
         >
             <x-ui.icon name="panel-left" class="size-4" />
         </button>
     @endif
-    <button type="button" x-on:click="closeDrawer()" aria-label="{{ __('Close menu') }}" @class(['hidden size-8 items-center justify-center rounded-md transition-colors duration-100 focus-ring group-data-[sidebar-root=drawer]/sidebar:flex', $tone['control']])>
+    <button type="button" x-on:click="closeDrawer()" aria-label="{{ __('Close menu') }}" @class(['hidden size-8 items-center justify-center rounded-md transition-colors duration-100 focus-ring group-data-[sidebar-root=drawer]/sidebar:flex', 'group-has-[[data-nav-panel]]/sidebar:hidden!' => (int) $columns === 2, $tone['control']])>
         <x-ui.icon name="x" class="size-4" />
     </button>
 </div>

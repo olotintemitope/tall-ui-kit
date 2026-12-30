@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Blade;
 use TallUiKit\Support\SidebarContrast;
+use TallUiKit\Support\SidebarTones;
 
 beforeEach(fn () => $this->withoutVite());
 
@@ -93,8 +94,52 @@ it('persists the shell sidebar in a plain wrapper with the client sync data', fu
 it('marks an absolute href on this host as the current page, as the browser does', function () {
     $this->get('/sites/acme');
 
-    expect(\TallUiKit\Support\SidebarTones::isActive('http://localhost/sites'))->toBeTrue()
-        ->and(\TallUiKit\Support\SidebarTones::isActive('http://localhost/billing'))->toBeFalse()
-        ->and(\TallUiKit\Support\SidebarTones::isActive('https://elsewhere.test/sites'))->toBeFalse()
-        ->and(\TallUiKit\Support\SidebarTones::isActive('/sites'))->toBeTrue();
+    expect(SidebarTones::isActive('http://localhost/sites'))->toBeTrue()
+        ->and(SidebarTones::isActive('http://localhost/billing'))->toBeFalse()
+        ->and(SidebarTones::isActive('https://elsewhere.test/sites'))->toBeFalse()
+        ->and(SidebarTones::isActive('/sites'))->toBeTrue();
+});
+
+/** A group of two pages in a two-column sidebar. */
+function twoColumns(string $props, bool $current): string
+{
+    return sidebar(
+        '<x-ui.sidebar.section><x-ui.sidebar.item href="/home" label="Home" :active="false" /><x-ui.sidebar.group label="Payouts and refunds" short="Payouts" icon="wallet"><x-ui.sidebar.item nested href="/a" label="Requests" :active="'.($current ? 'true' : 'false').'" /></x-ui.sidebar.group></x-ui.sidebar.section>',
+        $props,
+    );
+}
+
+it('opens a module in a second column beside the first when there are two', function () {
+    $html = twoColumns('variant="dark" :fixed="false" columns="2"', current: true);
+
+    expect($html)->toContain('data-sidebar-columns')->toMatch('/data-nav-group\s+data-nav-home/')
+        ->toMatch('/data-nav-panel class="absolute inset-y-0 left-full/')->toContain('aria-expanded="true"')
+        // Its pages are not indented under it.
+        ->not->toContain('pl-9')->not->toContain('open && ! railed($el)" x-collapse')
+        ->toContain('whitespace-nowrap sidebar-strip:block">Payouts</span>');
+
+    // A page outside every module: no second column, so the page keeps its width.
+    expect(twoColumns('variant="dark" :fixed="false" columns="2"', current: false))->not->toMatch('/data-nav-group\s+data-nav-home/')->toContain('x-cloak');
+});
+
+it('leaves a one-column sidebar as it was', function () {
+    $html = twoColumns('variant="dark" :fixed="false"', current: true);
+
+    expect($html)->not->toContain('data-sidebar-columns')->not->toContain('data-nav-panel class')->not->toMatch('/data-nav-group\s+data-nav-home/')
+        ->not->toContain('sidebar-strip')->toContain('x-collapse')->toContain('pl-9');
+});
+
+it('makes a collapsible section a module in two columns, and only the one of the current page is open', function () {
+    $nav = '<x-ui.sidebar.section label="Finance" icon="wallet" collapsible><x-ui.sidebar.item href="/a" label="Orders" :active="true" /></x-ui.sidebar.section>'
+        .'<x-ui.sidebar.section label="Content" icon="book-open" collapsible><x-ui.sidebar.item href="/b" label="Blog" :active="false" /></x-ui.sidebar.section>';
+    $html = sidebar($nav, 'variant="dark" :fixed="false" columns="2"');
+
+    expect(preg_match_all('/data-nav-group\b/', $html))->toBe(2)->and(preg_match_all('/data-nav-group\s+data-nav-home/', $html))->toBe(1)
+        ->and(sidebar($nav))->not->toContain('data-nav-group')->toContain('data-sidebar-section-toggle');
+});
+
+it('keeps room for the page title beside the actions, and puts them under it when there is none', function () {
+    $html = Blade::render('<x-ui.page-header title="Registered candidates"><x-slot:actions><x-ui.button>Add</x-ui.button></x-slot:actions></x-ui.page-header>');
+
+    expect($html)->toContain('sm:flex-wrap')->toContain('sm:basis-80')->not->toContain('sm:shrink-0" data-page-header-actions');
 });

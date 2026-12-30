@@ -33,17 +33,17 @@
             aria-label="{{ __('Account menu for :name', ['name' => $name]) }}"
             data-account-block
             @class([
-                'flex w-full items-center gap-2.5 rounded-md p-1.5 text-left transition-colors duration-100 focus-ring rail:justify-center',
+                'flex w-full items-center gap-2.5 rounded-md p-1.5 text-left transition-colors duration-100 focus-ring rail:justify-center sidebar-strip:justify-center',
                 'hover:bg-white/[0.06]' => $dark,
                 'hover:bg-ink/[0.04]' => ! $dark,
             ])
         >
             <x-ui.avatar :name="$name" :initials="$initials" :tone="$dark ? 'dark' : 'light'" />
-            <span class="flex min-w-0 flex-1 flex-col rail:hidden">
+            <span class="flex min-w-0 flex-1 flex-col rail:hidden sidebar-strip:hidden">
                 <span @class(['wrap-anywhere font-body text-body-strong', $tone['name']])>{{ $name }}</span>
                 <span @class(['wrap-anywhere font-body text-caption', $tone['meta']])>{{ $role }}</span>
             </span>
-            <x-ui.icon name="chevrons-up-down" :class="\Illuminate\Support\Arr::toCssClasses(['size-4 shrink-0 rail:hidden', $tone['chevron']])" />
+            <x-ui.icon name="chevrons-up-down" :class="\Illuminate\Support\Arr::toCssClasses(['size-4 shrink-0 rail:hidden sidebar-strip:hidden', $tone['chevron']])" />
         </button>
     </x-slot:trigger>
 
