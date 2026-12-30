@@ -17,9 +17,9 @@
       more     every other action, as x-ui.dropdown.item rows; drawn as an ellipsis
                menu before the actions, so the header never carries a row of buttons
 
-    Actions keep their natural width from sm and the title column takes the squeeze
-    (it wraps); below sm the actions wrap under the title instead of pushing a narrow
-    page sideways.
+    Actions keep their natural width beside the title while it has 320px left; with
+    less, and below sm, they go under it. So a title breaks between words, never
+    inside one, however many actions a page has.
 --}}
 @props([
     'title',
@@ -36,7 +36,7 @@
     $level = max(1, min(6, (int) $level));
     $hasCrumbs = ! empty($breadcrumbs);
     $headerClass = [
-        'flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between',
+        'flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between',
         'pb-4' => ! $boxed,
         'rounded-lg bg-card p-4 shadow-panel sm:p-5' => $boxed,
     ];
@@ -49,7 +49,7 @@
 @else
     <header {{ $attributes->class($headerClass) }} data-page-header>
 @endif
-        <div class="min-w-0 sm:flex-1">
+        <div class="min-w-0 sm:flex-1 sm:basis-80">
             @if ($eyebrow)
                 <x-ui.section-label class="mb-1">{{ $eyebrow }}</x-ui.section-label>
             @endif
@@ -60,7 +60,7 @@
         </div>
 
         @if (isset($actions) || isset($more))
-            <div class="flex min-w-0 flex-wrap items-center gap-2 sm:shrink-0" data-page-header-actions>
+            <div class="flex min-w-0 flex-wrap items-center gap-2" data-page-header-actions>
                 @isset($more)
                     <x-ui.dropdown placement="bottom-end">
                         <x-slot:trigger>

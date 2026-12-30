@@ -296,9 +296,32 @@ document.addEventListener('alpine:init', () => {
             collapsed: config.persistKey ? this.$persist(false).as(config.persistKey) : !! config.collapsed,
             static: !! config.static,
             collapsible: !! config.collapsible,
+            columns: config.columns ?? 1,
             railed(el) {
-                if (el && el.closest('[data-sidebar-root=drawer]')) return false;
-                return this.static ? this.collapsed : this.collapsed && window.matchMedia('(min-width: 1024px)').matches;
+                if (el && el.closest('[data-sidebar-root=drawer], [data-nav-panel]')) return false;
+                if (this.static) return this.collapsed;
+                if (this.columns === 2 && window.matchMedia('(min-width: 64rem) and (max-width: 79.99rem)').matches) return true;
+                return this.collapsed && window.matchMedia('(min-width: 1024px)').matches;
+            },
+            /* Two columns: one module's pages at a time. Pressing the open one goes back to the page's own module. */
+            showModule(group) {
+                const wasOpen = window.Alpine.$data(group).open;
+                const root = group.closest('[data-sidebar-root]');
+                this.modules(root).forEach((other) => { window.Alpine.$data(other).open = other === group; });
+                if (wasOpen) this.settle(root);
+            },
+            modules(root) {
+                return [...root.querySelectorAll('[data-nav-group]')];
+            },
+            /* Back to the page's own module, or to none on a page outside them. The drawer always shows one. */
+            settle(root = this.$root.querySelector('[data-sidebar-root=shell], [data-sidebar-root=static]')) {
+                if (! root || this.columns !== 2) return;
+                const groups = this.modules(root);
+                const home = groups.find((group) => group.hasAttribute('data-nav-home')) ?? (root.dataset.sidebarRoot === 'drawer' ? groups[0] : null);
+                groups.forEach((group) => { window.Alpine.$data(group).open = group === home; });
+            },
+            leaveModule(event) {
+                if (! event.target.closest('[data-sidebar-root]')) this.settle();
             },
             toggle() {
                 if (this.collapsible) this.collapsed = ! this.collapsed;
@@ -313,7 +336,8 @@ document.addEventListener('alpine:init', () => {
                 const drawer = this.$root.querySelector('[data-sidebar-drawer]');
                 if (drawer && ! drawer.open) {
                     drawer.showModal();
-                    drawer.querySelector('[aria-current=page], [data-nav-item]')?.focus();
+                    this.settle(drawer);
+                    (drawer.querySelector('[aria-current=page]') ?? drawer.querySelector('[data-nav-item]'))?.focus();
                 }
             },
             closeDrawer() {
@@ -357,7 +381,9 @@ document.addEventListener('alpine:init', () => {
         open,
         tip: false,
         toggleGroup(el) {
-            if (this.railed(el)) {
+            if (this.columns === 2) {
+                this.showModule(el.closest('[data-nav-group]'));
+            } else if (this.railed(el)) {
                 this.expand();
                 this.open = true;
             } else {

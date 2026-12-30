@@ -7,7 +7,7 @@ return [
         ['Down / Up', 'Moves between nav items, wrapping.'],
         ['Home / End', 'Jumps to the first or last nav item.'],
         ['Enter / Space', 'On a group or a collapsible section, opens or closes it.'],
-        ['Escape', 'Closes the mobile drawer (a native modal dialog) and the account menu.'],
+        ['Escape', 'Closes the mobile drawer (a native modal dialog) and the account menu; in two columns it also goes back to the page\'s own module.'],
     ],
     'a11y' => [
         'The current item has `aria-current="page"` and a fill and inset ring, never an accent bar.',
@@ -17,6 +17,7 @@ return [
         'Groups and collapsible sections are disclosure buttons with `aria-expanded`.',
     ],
     'do' => [
+        'Use `columns="2"` when a portal has several modules of many pages: a module\'s pages stay in view beside it. Give every group an icon, and a `short` name when its label is over about 14 letters, so each fits one line on a phone.',
         'Feed the sidebar, the drawer and the command palette from one list of destinations.',
         'Give the shell sidebar a `persist` key that changes with its items.',
         'Use `reload` for items outside the shell layout, and keep log out and area switches as full loads.',
