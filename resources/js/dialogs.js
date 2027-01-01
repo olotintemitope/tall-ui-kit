@@ -59,6 +59,9 @@ document.addEventListener('alpine:init', () => {
         reasonError: '',
         steps: options.steps ?? 1,
         trigger: null,
+        // declared here, or Alpine keeps them on whatever is around the dialog, where the next dialog overwrites them
+        onClose: null,
+        onInput: null,
         aliases: options.aliases ?? [],
 
         init() {

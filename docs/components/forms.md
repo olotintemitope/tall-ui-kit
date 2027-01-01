@@ -187,3 +187,24 @@ Placement: `x-anchor.bottom-start.noflip.offset.6.fixed` plus `$revealBelow`, so
 ### Filter toolbar
 
 A `<form role="search">` row of `size="sm"` (32px) controls on the white page, applied as they change (no submit), with Clear when anything is set; it wraps on phones. For tables use `x-data-table`'s toolbar (search, up to three inline filters, a sheet for more, tokens, URL state).
+
+## Editor
+
+`x-ui.editor` is for text a person wants to lay out: headings, bold, lists, a quote, links. It shows the text as it will look and returns HTML. Opt in with `npm install trix` and `import '.../resources/js/editor.js'` after the kit's `index.js`.
+
+| Prop | Default | |
+|---|---|---|
+| `height` | `default` | Where it starts: `sm` 160px, `default` 240px, `lg` 360px. It grows with the text to 640px, then scrolls |
+| `width` | `full` | As on every control |
+| `value` | `''` | Starting HTML without a binding |
+| `placeholder`, `label`, `invalid`, `disabled`, `name`, `id` | | As on `x-ui.textarea` |
+
+The HTML is input from a browser: sanitise it on the server before storing or printing it. Files and pictures are refused.
+
+## More about a field
+
+`hint` is the line under the box everybody reads. `info` on `x-ui.field` adds an info button beside the label with a longer explanation (hover, focus and tap). Nothing needed to fill the field correctly should be in `info` alone.
+
+## Steps of a wizard
+
+`orientation="vertical"` on `x-ui.form-layout.wizard` puts the steps down the left side; without room it says "Step 2 of 5". A step can be `['label' => ..., 'description' => ..., 'info' => ...]`: `description` shows in the step list, `info` under that step's heading. For more than a line, use the `intro` slot.

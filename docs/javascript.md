@@ -28,6 +28,7 @@ Vite resolves `gsap` from your app's `node_modules`: `npm install gsap` (3.15 or
 | `chat.js` | `uiComposer` (x-ui.chat.composer: Enter or Shift+Enter, grows to 6 rows, one Livewire call with an idempotency key), `uiThread` (x-ui.comment-thread: one reply box, collapse), `window.uiInboxKey` (inbox arrows); `uiChat` loads `chat-core.js` lazily (1.2 KB gzip: stick to bottom, "N new messages", older messages without a jump, announcements, the image dialog). See [chat and community](components/community.md) |
 | `community.js` | Delegated listeners for likes, reactions (and the picker placed below), follows, share and poll votes; `community-core.js` (2.1 KB gzip) loads when a page has one. Optimistic with rollback on `false` |
 | `files.js` | `uiFileManager` (x-ui.file-manager; `file-manager-core.js` loads lazily, 4 KB gzip: keys, pointer, selection, rename, drag and drop), the `X-Tall-Ui-Chrome` request header (the manager's toolbar, bulk bar and dialogs are sent once), `uiFilePreview` (zoom, Left and Right), `uiFile` (x-ui.file with the v0.9 props; `file-core.js` loads lazily, 4 KB gzip: per-file checks, paste, reorder, chunked uploads with resume). See [files](components/files.md) |
+| `editor.js` | `uiEditor` (x-ui.editor). **Not in `index.js`**: run `npm install trix`, then import it after `index.js`. Trix itself loads with `import()` on the first page that has an editor |
 | `placement.js` | `$revealBelow`: keeps popups below their trigger by scrolling, never flipping |
 | `storage.js` | `storageKey(name)`: the prefixed storage key |
 

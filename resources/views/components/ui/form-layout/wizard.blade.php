@@ -16,26 +16,33 @@
     the component's restoreDraft(array) method on load. With `guard`, leaving with
     unsaved values asks first (x-ui.form guard).
 
-    Props: steps (list of labels), current (1-based), model (the Livewire step property,
+    Props: steps (list of labels, or [label, description, info]: `description` is a short line in
+    the step list, `info` what to know before filling that step, under its heading), current (1-based), model (the Livewire step property,
     for the announcement), flow (draft key, null for none), draftModel ("wizard"),
     title (the flow's name, h1-level context shown above the panel), backAction (back),
     nextAction (next), gotoAction (goTo), finishLabel ("Continue"), guard (true),
     errors (x-ui.error-summary fields for the current step), dirty (the flow holds values
     that only live in this page's state, so the guard stays on after a step is accepted),
     stepper (inline: the text list above; default: x-ui.stepper's markers, which stack
-    on narrow panels). The step list is x-ui.stepper either way. Slots: default (the step),
+    on narrow panels), orientation (horizontal: the steps above the form; vertical: down its
+    left side with the markers, and "Step 2 of 5" where there is no room). The step list is
+    x-ui.stepper either way. Slots: default (the step), intro (the step's information when it
+    is more than a line, e.g. an x-ui.prose; in place of `info`),
     aside (optional, e.g. a summary rail; below the panel on phones).
 --}}
 @props([
     'steps' => [], 'current' => 1, 'model' => 'step', 'flow' => null, 'draftModel' => 'wizard', 'title' => null,
-    'backAction' => 'back', 'nextAction' => 'next', 'gotoAction' => 'goTo', 'finishLabel' => __('Continue'), 'guard' => true, 'errors' => [], 'dirty' => false, 'stepper' => 'inline',
+    'backAction' => 'back', 'nextAction' => 'next', 'gotoAction' => 'goTo', 'finishLabel' => __('Continue'), 'guard' => true, 'errors' => [], 'dirty' => false, 'stepper' => 'inline', 'orientation' => 'horizontal',
 ])
 
 @php
-    $steps = array_values($steps);
+    $list = array_map(fn ($step): array => is_array($step) ? $step : ['label' => (string) $step], array_values($steps));
+    $steps = array_map(fn (array $step): string => (string) ($step['label'] ?? ''), $list);
+    $vertical = $orientation === 'vertical';
     $total = count($steps);
     $current = max(1, min($total, (int) $current));
     $label = $steps[$current - 1] ?? '';
+    $info = $list[$current - 1]['info'] ?? null;
     $last = $current === $total;
 @endphp
 
@@ -51,15 +58,28 @@
     <div @class(['grid grid-cols-1 items-start gap-6', 'lg:grid-cols-[minmax(0,1fr)_360px]' => isset($aside)])>
         <x-ui.form :guard="$guard" :dirty="$dirty" wire:submit="{{ $nextAction }}" class="min-w-0" data-wizard-form>
             <x-ui.panel>
-                <x-ui.stepper :variant="$stepper === 'default' ? 'default' : 'inline'" :steps="$steps" :current="$current" clickable :action="$gotoAction" :label="$title ? __(':title steps', ['title' => $title]) : __('Steps')" class="-mt-1" data-wizard-steps />
+                <div @class(['@container' => $vertical])>
+                <div @class(['flex flex-col gap-4', '@xl:grid @xl:grid-cols-[13rem_minmax(0,1fr)] @xl:gap-8' => $vertical])>
+                @if ($vertical)<p class="type-meta @xl:hidden" data-wizard-compact>{{ __('Step :step of :total', ['step' => $current, 'total' => $total]) }}</p>@endif
+                <div @class(['hidden @xl:block' => $vertical])><x-ui.stepper :variant="$stepper === 'default' || $vertical ? 'default' : 'inline'" :orientation="$orientation" :steps="$list" :current="$current" clickable :action="$gotoAction" :label="$title ? __(':title steps', ['title' => $title]) : __('Steps')" class="-mt-1" data-wizard-steps /></div>
 
+                <div class="flex min-w-0 flex-col gap-4">
                 <h2 class="type-heading rounded-sm focus-ring" tabindex="-1" wire:key="wizard-heading-{{ $current }}" x-init="arrive({{ $current }}, $el)" data-wizard-heading>{{ $label }}</h2>
+
+                @if (isset($intro) && $intro->hasActualContent())
+                    <div data-wizard-intro>{{ $intro }}</div>
+                @elseif (filled($info))
+                    <x-ui.text role="body" class="whitespace-pre-line wrap-anywhere" data-wizard-intro>{{ $info }}</x-ui.text>
+                @endif
 
                 @if ($errors)
                     <x-ui.error-summary :fields="$errors" />
                 @endif
 
                 {{ $slot }}
+                </div>
+                </div>
+                </div>
 
                 <x-slot:footer>
                     <div class="flex w-full items-center gap-2 max-sm:[&>*]:flex-1">

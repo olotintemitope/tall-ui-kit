@@ -28,9 +28,10 @@ final class Catalog
         'Forms' => [
             'form' => ['Form', ['ui.form', 'ui.form-page', 'ui.form-section', 'ui.form-actions', 'ui.panel']],
             'form-layout' => ['Form layouts', ['ui.form-layout.single', 'ui.form-layout.inline', 'ui.form-layout.split', 'ui.form-layout.section-nav', 'ui.form-layout.wizard']],
-            'field' => ['Field', ['ui.field', 'ui.field-row', 'ui.fieldset', 'ui.label', 'ui.output']],
+            'field' => ['Field', ['ui.field', 'ui.field-info', 'ui.field-row', 'ui.fieldset', 'ui.label', 'ui.output']],
             'input' => ['Input', ['ui.input', 'ui.tel', 'ui.password', 'ui.search']],
             'textarea' => ['Textarea', ['ui.textarea']],
+            'editor' => ['Editor', ['ui.editor']],
             'select' => ['Select', ['ui.select']],
             'combobox' => ['Combobox', ['ui.combobox']],
             'checkbox' => ['Checkbox', ['ui.checkbox']],
