@@ -52,6 +52,10 @@ Focus never falls to `<body>`, and the 2px `focus` ring (2px offset, `:focus-vis
 | Disclosure | Accordions, "Show all" | Focus stays on the button that toggled |
 | Checklist | `x-ui.checklist` | Collapse keeps focus on its button; a step that turns done keeps focus in its row (the row takes it if its action is gone) and a polite status names the step; Dismiss moves focus to the next control on the page, else the page heading |
 | Ring visibility | Scroll containers, sticky bars | Tabs use an inset ring; `html` scroll padding keeps focused fields clear of the top bar and the sticky form actions |
+
+## The name of an icon
+
+An icon-only button or link carries its name in `aria-label`. `resources/js/icon-names.js` (part of the kit's entry) shows that name on hover and on keyboard focus, over dialogs too, so nothing has to be wrapped in `x-ui.tooltip` for it. It leaves alone a control with words on it, a `title`, an open menu, a tip of its own (`x-ui.tooltip`, the sidebar rail) and anything inside `data-no-tip`. Touch never opens one; Escape, scrolling or pressing hides it. Use `x-ui.tooltip` when the tip says more than the name.
 # Performance budgets
 
 ## Performance

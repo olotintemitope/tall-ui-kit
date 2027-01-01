@@ -3517,3 +3517,24 @@ html[data-motion-preview='reduced']::view-transition-new(*) {
         }
     }
 }
+
+/* The name of an icon-only control (resources/js/icon-names.js), drawn like x-ui.tooltip. */
+.ui-icon-name {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    padding: 0.25rem 0.5rem;
+    max-width: 20rem;
+    border: 0;
+    border-radius: 0.375rem;
+    background: var(--color-secondary);
+    color: var(--color-on-secondary);
+    font-family: var(--font-body, inherit);
+    font-size: 0.75rem;
+    line-height: 1.125rem;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+    pointer-events: none;
+}
+
+.ui-icon-name::backdrop { display: none; }

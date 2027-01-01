@@ -20,7 +20,7 @@
     row-menu, bulk-bar, footer, pagination, states, properties, assets. Rows are printed by
     TallUiKit\Support\DataTable\RowRenderer (compact HTML, see Performance in the docs).
 
-    URL parameters: q, sort, dir, filters[key], per, page, cols, density.
+    URL parameters: q, sort, dir, filters[key], per, page, cols, density, freeze.
     Events: open-confirm and confirmed (x-ui.confirm-dialog, names "{name}-bulk-{key}" and
     "{name}-row-{key}"), toast (from the trait), open-dialog (export dialogs, kit).
     Focus: see assets.blade.php and docs/ui-kit-tables.md, Focus.
@@ -47,6 +47,7 @@
     data-dt="{{ $table->name }}"
     data-layout="{{ $table->layout }}"
     data-density="{{ $table->density }}"
+    @unless ($stack) data-frozen="{{ $table->frozen }}" @endunless
     @if ($hasBulk) data-has-check @endif
     @if ($table->rowActions !== []) data-has-actions @endif
     @if ($table->selectedCount > 0) data-selection @endif

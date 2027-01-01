@@ -30,6 +30,8 @@ final class TableView
         public readonly string $placeholder,
         public readonly string $layout,
         public readonly string $density,
+        public readonly int $frozen,
+        public readonly int $frozenDefault,
         public readonly string $pagination,
         public readonly string $search,
         public readonly string $term,

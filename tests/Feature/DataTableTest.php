@@ -358,3 +358,44 @@ class GatedActionTable extends DemoTestTable
         ];
     }
 }
+
+describe('frozen columns', function () {
+    it('freezes the first column until the person chooses more, and remembers it in the address', function () {
+        // the toolbar is sent once, with the first paint
+        expect(Livewire::test(TableGallery::class)->html())->toContain('Freeze while scrolling')->toContain('First 2 columns');
+
+        $table = galleryTable();
+        expect($table->html())->toContain('data-frozen="1"');
+
+        $table->set('frozen', 2);
+        expect($table->html())->toContain('data-frozen="2"')
+            ->and(galleryTable(['freeze' => 3])->html())->toContain('data-frozen="3"');
+    });
+
+    it('drops a number nobody offered, and goes back to the default with the columns', function () {
+        expect(galleryTable(['freeze' => 9])->get('frozen'))->toBe(0)
+            ->and(galleryTable(['freeze' => 2])->call('resetColumns')->html())->toContain('data-frozen="1"');
+    });
+});
+
+describe('a mass action that asks something first', function () {
+    it('says nothing yet and keeps the ticks; one that did the work says so and clears them', function () {
+        $component = new class extends TableGallery
+        {
+            protected function tableBulkActions(): array
+            {
+                return [
+                    Action::bulk('ask', 'Move')->handle(function () {
+                        $this->dispatch('open-dialog', name: 'move');
+                    }),
+                    Action::bulk('do', 'Archive')->handle(fn () => null),
+                ];
+            }
+        };
+        $table = Livewire::test($component::class)->call('loadTable');
+        $ids = array_slice(renderedRowIds($table), 0, 2);
+
+        $table->set('selected', $ids)->call('runBulkAction', 'ask')->assertDispatched('open-dialog', name: 'move')->assertNotDispatched('toast')->assertSet('selected', $ids);
+        $table->call('runBulkAction', 'do')->assertDispatched('toast')->assertSet('selected', []);
+    });
+});
