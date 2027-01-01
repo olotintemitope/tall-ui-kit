@@ -2360,6 +2360,62 @@ html[data-motion-preview='reduced']::view-transition-new(*) {
         color: var(--color-ink);
     }
 
+    /* Editor (x-ui.editor): a pressed tool is filled, so it does not rest on colour alone. */
+    .ui-editor-tool {
+        display: inline-flex;
+        width: 32px;
+        height: 32px;
+        align-items: center;
+        justify-content: center;
+        border-radius: 6px;
+        color: var(--color-ink-body);
+    }
+
+    .ui-editor-tool:hover:not([aria-disabled='true'], :disabled) {
+        background-color: var(--color-surface-muted);
+        color: var(--color-ink);
+    }
+
+    .ui-editor-tool[aria-pressed='true'] {
+        background-color: var(--color-secondary);
+        color: var(--color-on-secondary);
+    }
+
+    .ui-editor-tool[aria-disabled='true'],
+    .ui-editor-tool:disabled {
+        color: var(--color-ink-muted);
+        cursor: not-allowed;
+    }
+
+    /* Important: an app that also loads trix.css (unlayered) would otherwise draw every editor 70px tall, in a box of its own. */
+    .ui-editor-text {
+        max-width: none;
+        min-height: 240px !important;
+        margin: 0 !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        padding: 12px !important;
+    }
+
+    /* x-ui.prose's letters, whatever the page around gives its own headings */
+    .ui-editor-text :is(h1, h2, h3, h4) {
+        font-family: var(--font-body) !important;
+    }
+
+    .ui-editor-text[data-height='sm'] {
+        min-height: 160px !important;
+    }
+
+    .ui-editor-text[data-height='lg'] {
+        min-height: 360px !important;
+    }
+
+    .ui-editor-text:empty::before {
+        content: attr(placeholder);
+        color: var(--color-ink-muted);
+        pointer-events: none;
+    }
+
     /* Timeline: the last entry of each list has no rail; extra entries wait for "Show more". */
     .ui-timeline li:last-child > [data-timeline-rail] {
         display: none;

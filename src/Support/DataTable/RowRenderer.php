@@ -142,7 +142,8 @@ final class RowRenderer
         if ($hasCheck) {
             $out .= '<th scope="col"'.($stack ? ' role="columnheader"' : '').'>'
                 .'<input type="checkbox" class="dt-check" aria-label="'.e(__('Select all rows on this page')).'" wire:click="togglePage" data-fk="select-page"'
-                .($table->pageAllSelected ? ' checked' : '')
+                // the attribute alone does nothing once a person has clicked the box
+                .($table->pageAllSelected ? ' checked' : '').' x-bind:checked="'.($table->pageAllSelected ? 'true' : 'false').'"'
                 .' x-effect="$el.indeterminate = '.($table->pageSomeSelected ? 'true' : 'false').'"'
                 .($table->loaded ? '' : ' aria-disabled="true"').'></th>';
         }

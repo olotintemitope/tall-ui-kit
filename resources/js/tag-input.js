@@ -17,6 +17,8 @@ document.addEventListener('alpine:init', () => {
         status: '',
         problem: false,
         regex: null,
+        // declared here, or Alpine keeps it on the form around the field, where the next field overwrites it
+        el: null,
 
         init() {
             // Handlers can run on a chip that is already gone (its x-for row removed), where
