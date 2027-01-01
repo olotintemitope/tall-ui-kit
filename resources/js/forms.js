@@ -860,9 +860,11 @@ document.addEventListener('focusout', (event) => {
  * `dirty`, mirrored to data-dirty) stops a full page unload (the browser's own
  * prompt) and a wire:navigate visit (the kit confirm "unsaved-changes", or
  * window.confirm when it is not on the page). Leaving through the confirm proceeds.
+ * A form being submitted (data-saving, x-ui.form) is not asked: the page it moves to
+ * after saving arrives before the form hears that it was saved.
  */
 function dirtyGuardedForm() {
-    return document.querySelector('form[data-unsaved-guard][data-dirty="true"]');
+    return document.querySelector('form[data-unsaved-guard][data-dirty="true"]:not([data-saving])');
 }
 
 window.addEventListener('beforeunload', (event) => {
