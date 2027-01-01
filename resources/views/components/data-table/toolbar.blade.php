@@ -8,7 +8,8 @@
     Filters: 1 to 3 sit inline (from 640px); with more, or below 640px, a "Filters" button
     with a count badge opens a side sheet holding every filter, plus (below 640px) the
     columns and density controls.
-    Right: result count in meta, column menu (checkbox items, required columns disabled),
+    Right: result count in meta, column menu (checkbox items, required columns disabled; how many
+    columns stay frozen while the rest scroll, in the scroll layout),
     density (icon-only segmented), x-ui.export-menu when the component exports.
 
     The controls are rendered once (initial) inside wire:ignore and read their live state
@@ -71,6 +72,16 @@
                         {{ $column->label }}
                     </x-ui.dropdown.item>
                 @endforeach
+                @if ($table->layout !== 'stack' && count($table->allColumns) > 2)
+                    <x-ui.dropdown.separator />
+                    <x-ui.dropdown.label>{{ __('Freeze while scrolling') }}</x-ui.dropdown.label>
+                    @foreach (array_slice([1, 2, 3], 0, count($table->allColumns) - 1) as $frozen)
+                        <x-ui.dropdown.item role="menuitemradio" data-keep-open x-bind:aria-checked="($wire.frozen || {{ $table->frozenDefault }}) === {{ $frozen }} ? 'true' : 'false'" wire:click="$set('frozen', {{ $frozen }})" data-freeze="{{ $frozen }}">
+                            <x-ui.icon name="check" class="text-ink" x-bind:class="($wire.frozen || {{ $table->frozenDefault }}) === {{ $frozen }} ? '' : 'invisible'" />
+                            {{ $frozen === 1 ? __('First column') : __('First :count columns', ['count' => $frozen]) }}
+                        </x-ui.dropdown.item>
+                    @endforeach
+                @endif
                 <x-ui.dropdown.separator />
                 <x-ui.dropdown.item data-keep-open wire:click="resetColumns">{{ __('Reset to default') }}</x-ui.dropdown.item>
             </x-ui.dropdown>

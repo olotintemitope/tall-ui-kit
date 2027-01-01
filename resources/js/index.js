@@ -16,6 +16,8 @@ import './dialogs';
 import './ui';
 import './motion';
 import './widgets';
+import './icon-names';
+import './frozen-columns';
 import './chat';
 import './community';
 import './files';

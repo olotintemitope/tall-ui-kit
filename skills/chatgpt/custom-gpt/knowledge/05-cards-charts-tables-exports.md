@@ -239,7 +239,7 @@ dropped by `normalize()`, so a hand-edited URL never reaches the query.
 | `ability` (`ability()`) | string | null | Checked on the server before it runs, and before it is shown | `ability('payouts.write')` |
 | `destructive` (`destructive($title, $description, $label = 'Delete')`) | bool | false | Red, and confirms first (`x-ui.confirm-dialog`); the server refuses it unless confirmed. A delete (key or label starting delete/destroy) is drawn red without it (`isDanger()`) | |
 | `confirmTitle`, `confirmDescription`, `confirmLabel` (`confirm()`) | string | null, null, Confirm | A confirm dialog without the danger styling | |
-| `handler` (`handle()`) | Closure | null | Bulk: `fn (Builder $rows, int $count)`, rows re-scoped through `tableQuery()`. Row: `fn (Model $row)`, loaded through `tableQuery()`. A returned string is the toast | |
+| `handler` (`handle()`) | Closure | null | Bulk: `fn (Builder $rows, int $count)`, rows re-scoped through `tableQuery()`. Row: `fn (Model $row)`, loaded through `tableQuery()`. A returned string is the toast. A handler that only opens a dialog (`dispatch('open-dialog', …)`) and returns nothing is quiet: no toast, and a bulk action keeps the selection for the component to clear when the work is done | |
 | `url` (`href()`) | Closure | null | Row only: `fn (Model): string`, rendered as a link | |
 | `visibleWhen` (`visible()`) | Closure | null | Row only: `fn (Model): bool`, per-row availability, also checked on the server | `visible(fn ($p) => $p->status === 'pending')` |
 | `icon` (`icon()`) | string | null | Kit icon name | `icon('trash-2')` |
@@ -258,6 +258,7 @@ dropped by `normalize()`, so a hand-edited URL never reaches the query.
 | `page` | `page` | int | 1 | | From `WithPagination`; clamped to the last page |
 | `columns` | `cols` | string | '' (defaults) | comma-separated known keys | Visible columns, in definition order |
 | `density` | `density` | string | comfortable | comfortable, compact | 40px or 32px rows |
+| `frozen` | `freeze` | int | 0 (the table's default) | 1, 2, 3 | Columns that stay put while the rest scroll, chosen in the Columns menu (scroll layout). Below 640px only the first stays, and never so many that less than half the box is left to scroll |
 
 Not in the URL: `selected` (list of id strings on screen), `selectAllMatching` (bool: every row
 matching the current search and filters, kept as criteria, never as thousands of ids),
@@ -279,6 +280,7 @@ Search, filter, sort and page size changes reset the page and the selection.
 | `tableNoun()` | string | rows | Plural noun: "No transactions yet.", "Loading transactions" |
 | `tableSearchPlaceholder()` | string | "Search {noun}…" | |
 | `tableLayout()` | string | scroll | scroll (sideways in its box, first column pinned) or stack (cards below 640px) |
+| `tableFrozenColumns()` | int | 1 | Columns frozen until the person chooses otherwise: 1, 2 or 3 |
 | `tablePagination()` | string | length | length (counts, page numbers) or simple (previous and next, no count query) |
 | `tableDeferred()` | bool | true | First paint is a skeleton; rows load with `wire:init` |
 | `tableRowLabel($row)` | string | `#id` | Used in "Select row …" and "Actions for …" |

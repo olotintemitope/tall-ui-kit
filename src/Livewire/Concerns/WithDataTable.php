@@ -54,6 +54,9 @@ trait WithDataTable
 
     public const TABLE_DENSITIES = ['comfortable', 'compact'];
 
+    /** Columns a person may freeze. More would leave a laptop nothing to scroll. */
+    public const TABLE_FROZEN = [1, 2, 3];
+
     #[Url(as: 'q', history: true)]
     public string $search = '';
 
@@ -76,6 +79,10 @@ trait WithDataTable
 
     #[Url]
     public string $density = 'comfortable';
+
+    /** How many columns stay put while the rest scroll sideways (scroll layout). 0 means the table's own default. */
+    #[Url(as: 'freeze', except: 0)]
+    public int $frozen = 0;
 
     /** @var list<string> ids selected on screen */
     public array $selected = [];
@@ -149,6 +156,18 @@ trait WithDataTable
     protected function tableSearchPlaceholder(): string
     {
         return __('Search :what…', ['what' => $this->tableNoun()]);
+    }
+
+    /** Columns frozen until the person chooses otherwise: 1, 2 or 3 (scroll layout). */
+    protected function tableFrozenColumns(): int
+    {
+        return 1;
+    }
+
+    /** What is frozen now: the person's choice, else the table's default. */
+    protected function frozenColumns(): int
+    {
+        return in_array($this->frozen, self::TABLE_FROZEN, true) ? $this->frozen : max(1, min(3, $this->tableFrozenColumns()));
     }
 
     /** scroll (sideways inside its box, first column sticky) or stack (a card per row below 640px). */
@@ -309,6 +328,7 @@ trait WithDataTable
     public function resetColumns(): void
     {
         $this->columns = '';
+        $this->frozen = 0;
         $this->tableMemo = [];
     }
 
@@ -379,9 +399,15 @@ trait WithDataTable
             return;
         }
 
+        $dispatchedBefore = count((array) \Livewire\store($this)->get('dispatched', []));
         $result = ($action->handler)($rows, $count);
-        $this->clearSelection();
         $this->tableMemo = [];
+        // Only a question so far (Move 22 to which class?): say nothing, and keep the ticks in case the answer is Cancel.
+        // The component clears the selection when the work is done.
+        if ($result === false || ($this->openedDialogSince($dispatchedBefore) && ! is_string($result))) {
+            return;
+        }
+        $this->clearSelection();
         $this->dispatch('toast', type: 'success', message: is_string($result) ? $result : $action->label.': '.trans_choice('{1} :count row|[0,*] :count rows', $count, ['count' => number_format($count)]));
     }
 
@@ -407,13 +433,18 @@ trait WithDataTable
         // A handler that only opens a dialog or sheet (Edit, End, a reason to give) has done nothing yet: a success
         // toast then announced an outcome before the person chose it. Such a handler, or one returning false, is quiet;
         // a string it returns is still said.
-        $openedDialog = collect(array_slice((array) \Livewire\store($this)->get('dispatched', []), $dispatchedBefore))
-            ->contains(fn (mixed $event): bool => is_object($event) && method_exists($event, 'serialize')
-                && ($event->serialize()['name'] ?? null) === 'open-dialog');
-        if ($result === false || ($openedDialog && ! is_string($result))) {
+        if ($result === false || ($this->openedDialogSince($dispatchedBefore) && ! is_string($result))) {
             return;
         }
         $this->dispatch('toast', type: 'success', message: is_string($result) ? $result : $action->label.': '.$this->tableRowLabel($row));
+    }
+
+    /** Whether a handler opened a dialog or sheet, counting the events dispatched before it ran. */
+    private function openedDialogSince(int $dispatchedBefore): bool
+    {
+        return collect(array_slice((array) \Livewire\store($this)->get('dispatched', []), $dispatchedBefore))
+            ->contains(fn (mixed $event): bool => is_object($event) && method_exists($event, 'serialize')
+                && ($event->serialize()['name'] ?? null) === 'open-dialog');
     }
 
     // ---- Rendering ---------------------------------------------------------
@@ -458,6 +489,8 @@ trait WithDataTable
             placeholder: $this->tableSearchPlaceholder(),
             layout: $this->tableLayout(),
             density: $this->density,
+            frozen: $this->frozenColumns(),
+            frozenDefault: max(1, min(3, $this->tableFrozenColumns())),
             pagination: $this->tablePagination(),
             search: $this->search,
             term: TableQuery::term($this->search),
@@ -523,6 +556,7 @@ trait WithDataTable
                 ['name' => 'page', 'value' => (string) $this->getPage()],
                 ['name' => 'columns (cols)', 'value' => $this->visibleColumns()->keys()->implode(', ')],
                 ['name' => 'density', 'value' => $this->density],
+                ['name' => 'frozen (freeze)', 'value' => (string) $this->frozenColumns()],
                 ['name' => 'selected', 'value' => count($this->selectedIds()).' ids'.($this->selectAllMatching ? ', all matching' : '')],
             ],
             'Columns' => collect($this->tableColumns())->map(fn (Column $c): array => $c->describe())->values()->all(),
@@ -825,6 +859,9 @@ trait WithDataTable
     {
         if (! in_array($this->perPage, self::TABLE_PER_PAGE, true)) {
             $this->perPage = 25;
+        }
+        if ($this->frozen !== 0 && ! in_array($this->frozen, self::TABLE_FROZEN, true)) {
+            $this->frozen = 0;
         }
         if (! in_array($this->density, self::TABLE_DENSITIES, true)) {
             $this->density = 'comfortable';
