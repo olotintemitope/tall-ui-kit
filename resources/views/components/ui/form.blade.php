@@ -6,7 +6,8 @@
     wire:submit and other attributes as usual.
     Props: guard (true: an unsaved-changes guard. While dirty, closing or reloading the
     tab asks the browser's own question, and a wire:navigate link opens the kit confirm
-    "Leave without saving?"; resources/js/forms.js). The form mirrors its state as
+    "Leave without saving?"; resources/js/forms.js. A submit that saves and then moves
+    to another page is not asked). The form mirrors its state as
     data-dirty for the guard and for tests. dirty (true: unsaved from the start and kept
     after a successful submit, for flows whose values live only in the page, e.g. a
     wizard between steps).

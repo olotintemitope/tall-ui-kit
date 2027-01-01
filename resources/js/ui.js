@@ -131,13 +131,21 @@ document.addEventListener('alpine:init', () => {
 
             const componentId = this.$wire.$id;
 
-            this.unhook = window.Livewire.hook('commit', ({ component, succeed }) => {
+            // forms.js does not ask "Leave without saving?" of a form on its way to being saved
+            this.$el.addEventListener('submit', () => (this.$el.dataset.saving = '1'));
+
+            this.unhook = window.Livewire.hook('commit', ({ component, succeed, fail }) => {
                 if (component.id !== componentId || !this.submitted) {
                     return;
                 }
 
+                fail(() => {
+                    delete this.$el.dataset.saving;
+                });
+
                 succeed(() => {
                     this.submitted = false;
+                    delete this.$el.dataset.saving;
                     if (!this.$el.querySelector('[aria-invalid="true"]') && !this.$el.hasAttribute('data-keep-dirty')) {
                         this.dirty = false;
                     }
