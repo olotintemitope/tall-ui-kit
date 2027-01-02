@@ -47,6 +47,19 @@
     :root[data-sidebar='collapsed']:has([data-sidebar-root='shell'][data-sidebar-columns] [data-nav-home]) {
         --ui-sidebar-width: 17.5rem;
     }
+
+    /* The module's pages put away: the page takes their room, from the first paint. */
+    :root[data-sidebar-pages='hidden']:has([data-sidebar-root='shell'][data-sidebar-columns] [data-nav-home]) {
+        --ui-sidebar-width: 13rem;
+    }
+
+    :root[data-sidebar-pages='hidden'][data-sidebar='collapsed']:has([data-sidebar-root='shell'][data-sidebar-columns] [data-nav-home]) {
+        --ui-sidebar-width: 3.5rem;
+    }
+
+    :root[data-sidebar-pages='hidden'] [data-sidebar-root='shell'] [data-nav-home] > [data-nav-panel] {
+        display: none;
+    }
 }
 
 /* On a small laptop the first of two columns is always the icon rail, so the page keeps its width. */
@@ -57,6 +70,10 @@
 
     :root:has([data-sidebar-root='shell'][data-sidebar-columns] [data-nav-home]) {
         --ui-sidebar-width: 17.5rem;
+    }
+
+    :root[data-sidebar-pages='hidden']:has([data-sidebar-root='shell'][data-sidebar-columns] [data-nav-home]) {
+        --ui-sidebar-width: 3.5rem;
     }
 }
 

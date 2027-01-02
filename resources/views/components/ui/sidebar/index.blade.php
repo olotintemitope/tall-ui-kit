@@ -11,7 +11,8 @@
     columns (1 | 2): with 2, a group (and a collapsible section) is a module whose pages
     open in a second 224px column beside the sidebar, never under it. The page makes room
     for the second column while it belongs to a module (`--ui-sidebar-width`); browsing
-    another module shows its pages there, and Escape or a click outside goes back. From
+    another module shows its pages there, and Escape or a click outside goes back. The
+    second column can be put away (kept like the collapse); its module's icon brings it back. From
     lg to xl the first column is always the icon rail. The drawer holds both columns.
     Slots: header (x-ui.sidebar.header), nav (x-ui.sidebar.section, .item, .group),
     footer (x-ui.sidebar.account). Header and footer stay pinned while the nav scrolls.
@@ -55,7 +56,7 @@
 <div
     x-data="uiSidebar(@uiJs($config))"
     @if ($fixed)
-        x-effect="markShell(collapsed)"
+        x-effect="markShell(collapsed, pagesHidden)"
         x-on:open-sidebar-drawer.window="openDrawer()"
         x-on:resize.window.debounce.150ms="resized()"
         class="contents"
