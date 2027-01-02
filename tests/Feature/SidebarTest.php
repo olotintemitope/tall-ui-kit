@@ -160,3 +160,12 @@ it('shows an arrow on a module, which has pages beside it, and none on a page of
     expect(substr_count($html, 'lucide-chevron-right') ?: substr_count($html, 'sidebar-strip:hidden text-white/60'))->toBe(1)
         ->and($html)->not->toContain('motion-chevron');
 });
+
+it('lets the pages of a module be put away, and keeps that from the first paint', function () {
+    $html = twoColumns('variant="dark" columns="2" area="org"', current: true);
+
+    expect($html)->toContain('data-nav-panel-hide')->toContain('aria-label="Hide pages"')->toContain('markShell(collapsed, pagesHidden)')
+        ->and(twoColumns('variant="dark" area="org"', current: true))->not->toContain('data-nav-panel-hide')
+        ->and(Blade::render('<x-ui.head area="org" />'))->toContain("sidebar_org_pages') === 'true') root.dataset.sidebarPages = 'hidden'")
+        ->and(file_get_contents(__DIR__.'/../../resources/css/tall-ui-kit.css'))->toContain(":root[data-sidebar-pages='hidden'] [data-sidebar-root='shell'] [data-nav-home] > [data-nav-panel]");
+});

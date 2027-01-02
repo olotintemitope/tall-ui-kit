@@ -42,6 +42,7 @@
             if (localStorage.getItem(@js($privacyKey)) === 'hidden') root.dataset.privacy = 'hidden';
             @if ($area)
                 if (localStorage.getItem(@js($prefix.'sidebar_'.$area)) === 'true') root.dataset.sidebar = 'collapsed';
+                if (localStorage.getItem(@js($prefix.'sidebar_'.$area.'_pages')) === 'true') root.dataset.sidebarPages = 'hidden';
                 if (localStorage.getItem(@js($prefix.'focus_'.$area)) === 'on') root.dataset.focus = 'on';
             @endif
         } catch (e) {}

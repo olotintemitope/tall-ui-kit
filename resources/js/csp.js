@@ -297,6 +297,17 @@ document.addEventListener('alpine:init', () => {
             static: !! config.static,
             collapsible: !! config.collapsible,
             columns: config.columns ?? 1,
+            /* Two columns: the pages of the page's own module put away, for room. Their module's icon brings them back. */
+            pagesHidden: config.persistKey && config.columns === 2 ? this.$persist(false).as(config.persistKey + '_pages') : false,
+            init() {
+                if (this.pagesHidden) this.$nextTick(() => this.settle());
+            },
+            hidePages(el) {
+                const group = el.closest('[data-nav-group]');
+                if (group.hasAttribute('data-nav-home')) this.pagesHidden = true;
+                this.settle(group.closest('[data-sidebar-root]'));
+                group.querySelector('[data-nav-item]').focus();
+            },
             railed(el) {
                 if (el && el.closest('[data-sidebar-root=drawer], [data-nav-panel]')) return false;
                 if (this.static) return this.collapsed;
@@ -305,8 +316,10 @@ document.addEventListener('alpine:init', () => {
             },
             /* Two columns: one module's pages at a time. Pressing the open one goes back to the page's own module. */
             showModule(group) {
-                const wasOpen = window.Alpine.$data(group).open;
                 const root = group.closest('[data-sidebar-root]');
+                const own = group.hasAttribute('data-nav-home') && root.dataset.sidebarRoot === 'shell';
+                const wasOpen = window.Alpine.$data(group).open && ! (own && this.pagesHidden);
+                if (own) this.pagesHidden = wasOpen;
                 this.modules(root).forEach((other) => { window.Alpine.$data(other).open = other === group; });
                 if (wasOpen) this.settle(root);
             },
@@ -318,7 +331,8 @@ document.addEventListener('alpine:init', () => {
                 if (! root || this.columns !== 2) return;
                 const groups = this.modules(root);
                 const home = groups.find((group) => group.hasAttribute('data-nav-home')) ?? (root.dataset.sidebarRoot === 'drawer' ? groups[0] : null);
-                groups.forEach((group) => { window.Alpine.$data(group).open = group === home; });
+                const away = this.pagesHidden && root.dataset.sidebarRoot === 'shell';
+                groups.forEach((group) => { window.Alpine.$data(group).open = group === home && ! away; });
             },
             leaveModule(event) {
                 if (! event.target.closest('[data-sidebar-root]')) this.settle();
@@ -329,7 +343,8 @@ document.addEventListener('alpine:init', () => {
             expand() {
                 this.collapsed = false;
             },
-            markShell(collapsed) {
+            markShell(collapsed, pagesHidden) {
+                document.documentElement.dataset.sidebarPages = pagesHidden ? 'hidden' : 'shown';
                 document.documentElement.dataset.sidebar = collapsed ? 'collapsed' : 'expanded';
             },
             openDrawer() {

@@ -70,6 +70,9 @@
         <div x-bind:id="$id('sidebar-group')" x-show="open" @unless ($open) x-cloak @endunless data-nav-panel @class(['absolute inset-y-0 left-full z-10 flex w-56 max-w-none flex-col group-data-[sidebar-root=drawer]/sidebar:left-28 group-data-[sidebar-root=drawer]/sidebar:right-0 group-data-[sidebar-root=drawer]/sidebar:w-auto', $tone['panel']])>
             <div class="flex min-h-14 shrink-0 items-center justify-between gap-2 px-4 py-2">
                 <p @class(['type-heading min-w-0 wrap-break-word', $tone['name']])>{{ $label }}</p>
+                <button type="button" x-on:click="hidePages($el)" aria-label="{{ __('Hide pages') }}" title="{{ __('Hide pages') }}" data-nav-panel-hide @class(['hidden size-8 shrink-0 items-center justify-center rounded-md transition-colors duration-100 focus-ring group-data-[sidebar-root=shell]/sidebar:flex', $tone['control']])>
+                    <x-ui.icon name="panel-left" class="size-4" />
+                </button>
                 <button type="button" x-on:click="closeDrawer()" aria-label="{{ __('Close menu') }}" @class(['hidden size-8 shrink-0 items-center justify-center rounded-md transition-colors duration-100 focus-ring group-data-[sidebar-root=drawer]/sidebar:flex', $tone['control']])>
                     <x-ui.icon name="x" class="size-4" />
                 </button>

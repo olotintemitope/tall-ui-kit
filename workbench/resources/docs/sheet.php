@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'intro' => 'A side sheet that slides in from the right: 480px (`md`) or 640px (`lg`), full width on phones. Same events, focus and busy rules as a dialog.',
+    'intro' => 'A side sheet that slides in from the right: 480px (`md`), 640px (`lg`), 960px (`xl`) or 1400px (`full`), never more than 96% of the screen, full width on phones. Same events, focus and busy rules as a dialog.',
     'keyboard' => [
         ['Tab / Shift+Tab', 'Moves between the sheet\'s controls; the page behind is inert.'],
         ['Escape', 'Closes the sheet; focus returns to the trigger.'],
@@ -13,6 +13,7 @@ return [
     ],
     'do' => [
         'Use a sheet for a record\'s details or filters people apply beside a list.',
+        'Use a sheet for any form with more than a few fields (`x-ui.dialog.form sheet`), and for anything with a table in it.',
         'Keep actions in the footer, the main one last.',
     ],
     'dont' => [

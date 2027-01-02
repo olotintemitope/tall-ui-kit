@@ -5,7 +5,7 @@
     .ui-sheet in app.css (fade plus scale from 0.98; sheets slide), instant under
     reduced motion. `wire:ignore.self` keeps the open state through Livewire morphs.
     Props: name, title, description, size (sm 400 | md 560 | lg 720 | xl 960),
-    kind (dialog | sheet | fullscreen), sheetSize (md 480 | lg 640), role (dialog |
+    kind (dialog | sheet | fullscreen), sheetSize (sm, md 480 | lg 640 | xl 960 | full 1400), role (dialog |
     alertdialog), dismissible (the backdrop closes it: simple dialogs only), guard
     (null | dirty), initialFocus (first | cancel | title), steps, aliases (other event
     names it answers), closeButton. Slots: default (body), footer, header (after the title).
@@ -29,7 +29,7 @@
 
 @php
     $sizes = ['sm' => 'sm:max-w-[400px]', 'md' => 'sm:max-w-[560px]', 'lg' => 'sm:max-w-[720px]', 'xl' => 'sm:max-w-[960px]'];
-    $sheetSizes = ['md' => 'sm:max-w-[480px]', 'lg' => 'sm:max-w-[640px]'];
+    $sheetSizes = ['sm' => 'sm:max-w-[480px]', 'md' => 'sm:max-w-[480px]', 'lg' => 'sm:max-w-[640px]', 'xl' => 'sm:max-w-[min(960px,96vw)]', 'full' => 'sm:max-w-[min(1400px,96vw)]'];
     $titleId = $idPrefix.'-'.$name.'-title';
     $descriptionId = $description ? $idPrefix.'-'.$name.'-description' : null;
     $frame = match ($kind) {

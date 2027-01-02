@@ -91,7 +91,7 @@ function markGroup(group, tones) {
     if (group.closest('[data-sidebar-columns]')) {
         group.toggleAttribute('data-nav-home', active);
         try {
-            window.Alpine.$data(group).open = active;
+            window.Alpine.$data(group).open = active && ! (document.documentElement.dataset.sidebarPages === 'hidden' && group.closest('[data-sidebar-root=shell]'));
         } catch {
             // Not started yet, as below.
         }
