@@ -6,14 +6,15 @@
     as the error. Closing with unsaved edits asks "Discard changes?" (a confirm over
     the form, the one allowed nested modal). The backdrop does not close it.
     Props: name, title, description, size (md), action, submitLabel (Save changes),
-    cancelLabel (Cancel), submitVariant (default). Slot: the fields. Bind fields with
+    cancelLabel (Cancel), submitVariant (default), sheet (opens as a side sheet, for more than a
+    few fields; size then md | lg | xl | full). Slot: the fields. Bind fields with
     wire:model; reset them on `dialog-discarded` if needed.
 --}}
-@props(['name', 'title', 'description' => null, 'size' => 'md', 'action' => null, 'submitLabel' => __('Save changes'), 'cancelLabel' => __('Cancel'), 'submitVariant' => 'default'])
+@props(['name', 'title', 'description' => null, 'size' => 'md', 'action' => null, 'submitLabel' => __('Save changes'), 'cancelLabel' => __('Cancel'), 'submitVariant' => 'default', 'sheet' => false])
 
 @php $formId = 'dialog-'.$name.'-form'; @endphp
 
-<x-ui.dialog.base :name="$name" :title="$title" :description="$description" :size="$size" :dismissible="false" guard="dirty" {{ $attributes }}>
+<x-ui.dialog.base :name="$name" :title="$title" :description="$description" :size="$size" :kind="$sheet ? 'sheet' : 'dialog'" :sheet-size="$size" :dismissible="false" guard="dirty" {{ $attributes }}>
     <form id="{{ $formId }}" class="flex flex-col gap-4" x-on:submit.prevent="{{ $action ? 'run('.\TallUiKit\Support\Alpine::literal($action).')' : 'submitted()' }}" novalidate data-dialog-form>
         {{ $slot }}
     </form>
